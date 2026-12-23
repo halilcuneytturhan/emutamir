@@ -25,10 +25,24 @@ export function yuzeyDene(bas: number, son: number): void {
           k.damga([y.yer[t], y.yer[t + 1], y.yer[t + 2]] as V3, [y.yon[t], y.yon[t + 1], y.yon[t + 2]] as V3, 0.27, 0.6);
         }
         expect(k.tamamlaniyor, i).toBe(true);
+        let kare = 0;
+        while (!k.ilerlet(1 / 60) && kare < 90) kare++;
+        expect(k.bitti, i).toBe(true);
         // Parçalar kirlenmez ve boyanmaz.
         const p = [...y.yamaNo].findIndex((q) => e.yamalar[q].parca);
         if (p >= 0) expect([...k.maske.subarray(y.piksel[p] * 4, y.piksel[p] * 4 + 4)]).toEqual([0, 0, 0, 255]);
       }
+    });
+    it('ulaşılamayan son leke işi kilitlemez', () => {
+      const k = new Kir(y, 3), n = e.islemler.indexOf('kopuk');
+      k.adimKur(e.islemler, n);
+      let i = 0;
+      while (k.oran < 0.89 && i < y.n * 40) { const t = (i % y.n) * 3; k.damga([y.yer[t], y.yer[t + 1], y.yer[t + 2]] as V3, [y.yon[t], y.yon[t + 1], y.yon[t + 2]] as V3, 0.12, 0.5); i += 97; }
+      expect(k.tamamlaniyor).toBe(false);
+      expect(k.oran).toBeGreaterThanOrEqual(0.89);
+      for (let d = 0; d < 8; d++) k.sabret();
+      k.damga([9, 9, 9], [0, 1, 0], 0.1, 0.1);
+      expect(k.tamamlaniyor).toBe(true);
     });
   });
 }

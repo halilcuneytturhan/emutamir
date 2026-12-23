@@ -135,7 +135,7 @@ export class SayfaYoneticisi {
   // --- Usta Kart ----------------------------------------------------------
 
   usta(): void {
-    const serit = el('div', '', ['semaver', 'gramofon', 'atlikarinca', 'lokomotif', 'fener'].map((e) => `<img src="${resim(e)}" alt="">`).join(''), 'serit');
+    const serit = el('div', '', ['semaver', 'gramofon', 'atlikarinca', 'lokomotif', 'fener'].map((e) => `<img src="${resim(e)}" alt="">`).join(''), 'vitrin');
     const liste = el('ul');
     metin.ustaMadde.forEach(([b, a], i) => {
       const li = el('li', '', MADDE_IKON[i]);

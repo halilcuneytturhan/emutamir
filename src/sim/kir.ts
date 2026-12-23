@@ -44,6 +44,7 @@ export class Kir {
   private readonly boyaAgirlik: Float32Array;
   private islak: number[] = [];
   private kuruT = 0;
+  private esik = BITIS;
   private yapilan = 0;
   tamamlaniyor = false;
   bitti = false;
@@ -149,6 +150,7 @@ export class Kir {
 
   /** Eşyanın işlem listesinde `adim`ıncı işin başındaki görüntüyü kurar. */
   adimKur(l: Islem[], adim: number): void {
+    this.esik = BITIS;
     const i = l[adim], kalan = (x: Islem) => l.indexOf(x) >= adim;
     if (i && i !== 'vida' && i !== 'takma') this.islem = i;
     this.agirlik = i === 'boya' ? this.boyaAgirlik : this.yuzey.agirlik;
@@ -199,8 +201,7 @@ export class Kir {
     const eski = this.deger[i];
     if (yeni > 1) yeni = 1;
     if (yeni <= eski) return;
-    const y = this.yuzey.yamalar[this.yuzey.yamaNo[i]];
-    if (y.parca || (this.islem === 'boya' && !y.malzeme.boya)) return;
+    if (this.disinda(i)) return;
     this.deger[i] = yeni;
     this.yapilan += this.agirlik[i] * (Math.min(1, yeni / YETER) - Math.min(1, eski / YETER));
     const px = this.yuzey.piksel[i], p = px * 4, b = (yeni * 255) | 0;
@@ -242,6 +243,12 @@ export class Kir {
       this.maske[px * 4] = b;
       this.isaretle(px);
     }
+  }
+
+  /** Bu işlemin hiç dokunmadığı piksel: takılacak parça ya da boyanmayan yüzey. */
+  private disinda(i: number): boolean {
+    const y = this.yuzey.yamalar[this.yuzey.yamaNo[i]];
+    return !!y.parca || (this.islem === 'boya' && !y.malzeme.boya);
   }
 
   private parcaMi(sira: number): boolean { return !!this.yuzey.yamalar[this.yuzey.yamaNo[sira]].parca; }
@@ -299,7 +306,7 @@ export class Kir {
       });
     }
     this.gizliIlerlet();
-    if (this.yapilan >= BITIS) this.tamamla();
+    if (this.yapilan >= this.esik) this.tamamla();
     return tum ? is / tum : 0;
   }
 
@@ -312,6 +319,12 @@ export class Kir {
     } else for (const i of this.gizliPiksel) this.koy(i, o);
     this.gizliOran = o;
   }
+
+  /**
+   * Oyuncu sona geldi ama kalan yere parmağı ulaşmıyor olabilir (kolun altı, iki ayağın arası).
+   * Her denemesinde bitiş eşiği biraz iner; son leke kimseyi bekletmez.
+   */
+  sabret(): void { this.esik = Math.max(0.86, this.esik - 0.015); }
 
   private tamamla(): void {
     this.tamamlaniyor = true;
@@ -336,7 +349,7 @@ export class Kir {
       bitti = this.kalanSira.length === 0;
     } else {
       for (let i = 0; i < this.yuzey.n; i++) {
-        if (this.deger[i] < 1) {
+        if (this.deger[i] < 1 && !this.disinda(i)) {
           this.koy(i, this.deger[i] + dt * 1.6);
           if (this.deger[i] < 1) bitti = false;
         }
@@ -403,7 +416,7 @@ export class Kir {
     }
     this.gizliIlerlet();
     this.hepsiKirli();
-    if (this.yapilan >= BITIS) this.tamamla();
+    if (this.yapilan >= this.esik) this.tamamla();
   }
 }
 

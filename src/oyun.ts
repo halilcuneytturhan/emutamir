@@ -35,11 +35,11 @@ const DETAY_YER = new THREE.Vector3(0, 7.55, 0);
 
 /** Fırça: yarıçap, birim yol başına güç, saniye başına güç. */
 const FIRCA: Record<FircaIslem, { r: number; yol: number; sure: number }> = {
-  kazima: { r: 0.235, yol: 2.5, sure: 0 },
-  kopuk: { r: 0.31, yol: 2.4, sure: 0 },
-  yikama: { r: 0.23, yol: 0.5, sure: 3 },
-  boya: { r: 0.27, yol: 2.7, sure: 0 },
-  parlatma: { r: 0.28, yol: 1.7, sure: 0 },
+  kazima: { r: 0.26, yol: 2.5, sure: 0 },
+  kopuk: { r: 0.34, yol: 2.4, sure: 0 },
+  yikama: { r: 0.25, yol: 0.6, sure: 3.7 },
+  boya: { r: 0.30, yol: 3.2, sure: 0 },
+  parlatma: { r: 0.32, yol: 2.1, sure: 0 },
 };
 
 /** Leğende duran eşyanın merkezi; altı tabana değer. */
@@ -437,7 +437,7 @@ export class Oyun {
     const i = this.islem!;
     this.arayuz.metreGoster(metin.islem[i]);
     this.arayuz.metreYaz(this.oran);
-    this.dukkan.suAyarla(i === 'yikama' ? 0.04 + 0.17 * this.oran : 0, this.oran);
+    this.dukkan.suAyarla(i === 'yikama' ? 0.04 + 0.17 * this.oran : 0, i === 'yikama' ? this.oran : 1);
     if (i !== 'kazima') this.pullar.temizle();
     this.yakinlik = 1;
     this.esyaKoy(TEZGAH_YER);
@@ -681,10 +681,10 @@ export class Oyun {
   }
 
   /** Verilen yön kameraya baksın; `yan` kadar da sağa dönük dursun ki alet görünsün. */
-  private yuzeCevir(n: V3, yan: number, yukari: number): void {
+  private yuzeCevir(n: V3, yan: number, yukari: number, enCok = 1.35): void {
     const h = Math.hypot(n[0], n[2]);
     const y = (h < 0.15 ? this.g.esya.durus : -Math.atan2(n[0], n[2])) + yan;
-    this.cevirHedef(y, THREE.MathUtils.clamp(Math.atan2(n[1], h) - 0.2 - yukari, -1.15, 1.35));
+    this.cevirHedef(y, THREE.MathUtils.clamp(Math.atan2(n[1], h) - 0.2 - yukari, -1.15, enCok));
   }
   /** Eşyayı, `p` noktası ekranın ortasına yaklaşacak biçimde kaydırır. */
   private ortala(p: V3, oran: number): void {
@@ -702,7 +702,7 @@ export class Oyun {
   private yuvayaDon(): void {
     const p = this.g.esya.parcalar[this.takma.sira];
     if (!p) return;
-    this.yuzeCevir(p.yon, 0.3, 0.05);
+    this.yuzeCevir(p.yon, 0.3, 0.05, 0.55);
     this.ortala(p.merkez, 0.12);
     this.esyaHedef.y += 0.22;
   }
@@ -729,6 +729,7 @@ export class Oyun {
   private kirliYuzuBul(): void {
     const k = this.g.kir, s = k.gorunen(this.bakYon(this.yaw, this.pitch));
     const acele = k.oran > IPUCU;
+    if (acele) k.sabret();
     if (!acele && s.kalan / (s.tum || 1) > 0.14) return;
     let en = 0, y = 0, p = 0;
     for (let i = 0; i < 16; i++) for (const q of [-0.75, 0.25, 0.95]) {
@@ -1199,7 +1200,8 @@ export class Oyun {
     if (f) { k.kurut(dt); if (k.ilerlet(dt, (q) => this.pulKop(q, new THREE.Vector3(0, 0.3, 0)))) this.adimBitti(); }
     if (this.islem) this.arayuz.metreYaz(this.oran);
     this.ses.surt(f && this.hiz > 0.02 ? f : null, this.hiz, this.isOran, dt);
-    if (i === 'yikama') { this.dukkan.suAyarla(0.04 + 0.17 * k.oran, k.oran ** 1.6); this.g.camKiri(1 - k.oran); }
+    // Yıkama bu karede bittiyse kir yeni işe geçmiştir; oranı artık suyu anlatmaz.
+    if (this.islem === 'yikama') { this.dukkan.suAyarla(0.04 + 0.17 * k.oran, k.oran ** 1.6); this.g.camKiri(1 - k.oran); }
 
     this.ipucu += ((f && k.oran > IPUCU && !k.tamamlaniyor && this.bitisT < 0 ? 1 : 0) - this.ipucu) * Math.min(1, dt * 3);
     const u = this.g.d.ipucu.value, p = this.ipucu;

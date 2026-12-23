@@ -17,7 +17,7 @@ const en: Metin = {
   devam: 'Pick up where you left off',
   teslim: 'Hand it over',
   rafa: 'Put it on the shelf',
-  zil: 'Ring the bell',
+  zil: 'Ring bell',
   raf: 'Shelf',
   koli: 'Crates',
   dukkan: 'Back to the shop',
