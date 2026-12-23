@@ -3,13 +3,49 @@ import * as THREE from 'three';
 import type { Esya } from '../esya/esya';
 import { Kir } from '../sim/kir';
 import { rastgele } from '../sim/rastgele';
+import { dokuYap, tuval } from './dokular';
 import { yamaNormali, type V3, type Yuzey } from '../sim/yuzey';
 
-/** Eşyanın tek geometrisi. `oran` parça sayısını ölçekler, `kaba` ince ayrıntıyı atlar. */
-export function esyaGeometrisi(esya: Esya, y: Yuzey | null, oran: number, kaba: boolean): THREE.BufferGeometry {
-  const yer: number[] = [], yon: number[] = [], uv: number[] = [], renk: number[] = [], oz: number[] = [], ix: number[] = [];
+const KIR_NO = { bakir: 0, demir: 1, toz: 2 } as const;
+
+/** Çizimli yamalar tek dokuda kare hücrelere dizilir. */
+function resimHucre(e: Esya, yi: number): [number, number, number] | null {
+  if (!e.yamalar[yi].resim) return null;
+  const l = resimler(e), i = l.indexOf(e.yamalar[yi].resim!.ciz), k = Math.ceil(Math.sqrt(l.length));
+  return [(i % k) / k, Math.floor(i / k) / k, 1 / k];
+}
+const resimler = (e: Esya) => [...new Set(e.yamalar.flatMap((y) => (y.resim ? [y.resim.ciz] : [])))];
+
+const resimOnbellek = new Map<string, THREE.Texture>();
+let bosResim: THREE.Texture | null = null;
+export function resimDokusu(e: Esya): THREE.Texture {
+  const l = resimler(e);
+  if (!l.length) return (bosResim ??= dokuYap(tuval(2, 2)[0]));
+  let t = resimOnbellek.get(e.id);
+  if (t) return t;
+  const k = Math.ceil(Math.sqrt(l.length)), S = Math.min(512, Math.floor((k === 1 ? 512 : 1024) / k)), [c, x] = tuval(S * k, S * k);
+  l.forEach((ciz, i) => {
+    x.save();
+    x.beginPath();
+    x.rect((i % k) * S, Math.floor(i / k) * S, S, S);
+    x.clip();
+    x.translate((i % k) * S, Math.floor(i / k) * S);
+    ciz(x, S);
+    x.restore();
+  });
+  t = dokuYap(c);
+  t.flipY = false;
+  resimOnbellek.set(e.id, t);
+  return t;
+}
+
+/** Eşyanın tek geometrisi. `parca` verilirse yalnız o parça (0: gövde). `oran` parça sayısını ölçekler, `kaba` ince ayrıntıyı atlar. */
+export function esyaGeometrisi(esya: Esya, y: Yuzey | null, oran: number, kaba: boolean, parca = -1): THREE.BufferGeometry {
+  const yer: number[] = [], yon: number[] = [], uv: number[] = [], renk: number[] = [], oz: number[] = [], tur: number[] = [], ruv: number[] = [], ix: number[] = [];
   const p: V3 = [0, 0, 0], n: V3 = [0, 0, 0];
   esya.yamalar.forEach((ym, yi) => {
+    if (parca >= 0 && (ym.parca ?? 0) !== parca) return;
+    const hucre = resimHucre(esya, yi);
     const U = Math.max(8, Math.round(ym.segU * oran)), V = Math.max(5, Math.round(ym.segV * oran));
     const b = yer.length / 3;
     for (let j = 0; j <= V; j++) for (let i = 0; i <= U; i++) {
@@ -21,6 +57,11 @@ export function esyaGeometrisi(esya: Esya, y: Yuzey | null, oran: number, kaba: 
       if (y) uv.push(...y.uv(yi, u, v));
       renk.push(...ym.malzeme.renk);
       oz.push(ym.malzeme.metal, ym.malzeme.parlak, ym.malzeme.donuk);
+      tur.push(KIR_NO[ym.malzeme.kir], ym.malzeme.boya ? 1 : 0, ym.parca ? 1 : 0);
+      if (hucre && ym.resim) {
+        const [a, b] = ym.resim.uv(u, v);
+        ruv.push(hucre[0] + (0.012 + a * 0.976) * hucre[2], hucre[1] + (0.012 + b * 0.976) * hucre[2]);
+      } else ruv.push(-1, -1);
     }
     for (let j = 0; j < V; j++) for (let i = 0; i < U; i++) {
       const a = b + j * (U + 1) + i, c = a + U + 1;
@@ -30,7 +71,7 @@ export function esyaGeometrisi(esya: Esya, y: Yuzey | null, oran: number, kaba: 
   });
   const g = new THREE.BufferGeometry();
   const ek = (ad: string, d: number[], k: number) => g.setAttribute(ad, new THREE.Float32BufferAttribute(d, k));
-  ek('position', yer, 3); ek('normal', yon, 3); if (y) ek('uv', uv, 2); ek('temiz', renk, 3); ek('oz', oz, 3);
+  ek('position', yer, 3); ek('normal', yon, 3); if (y) ek('uv', uv, 2); ek('temiz', renk, 3); ek('oz', oz, 3); ek('tur', tur, 3); ek('ruv', ruv, 2);
   g.setIndex(ix);
   return g;
 }
@@ -39,6 +80,11 @@ export interface Degerler {
   maske: { value: THREE.Texture };
   desen: { value: THREE.Texture };
   ince: { value: THREE.Texture };
+  resim: { value: THREE.Texture };
+  /** 0 boya bekliyor, 1 boyanıyor, 2 boyandı. */
+  boyaModu: { value: number };
+  /** Önceki hal: pas, köpük, leke, parlaklık. */
+  eski: { value: THREE.Vector4 };
   /** Ekranda (piksel) önce/sonra sınırı; -1 kapalı. */
   bolme: { value: number };
   ipucu: { value: THREE.Vector4 };
@@ -47,11 +93,11 @@ export interface Degerler {
 }
 
 const ORTAK = /* glsl */ `
-uniform sampler2D maske, desen, ince;
-uniform float bolme, islak, zaman;
-uniform vec4 ipucu;
-varying vec2 vKir;
-varying vec3 vTemiz, vOz;
+uniform sampler2D maske, desen, ince, resim;
+uniform float bolme, islak, zaman, boyaModu;
+uniform vec4 ipucu, eski;
+varying vec2 vKir, vRuv;
+varying vec3 vTemiz, vOz, vTur;
 `;
 
 function esyaMalzemesi(d: Degerler): THREE.MeshStandardMaterial {
@@ -60,17 +106,18 @@ function esyaMalzemesi(d: Degerler): THREE.MeshStandardMaterial {
     Object.assign(s.uniforms, d);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
-attribute vec3 temiz, oz;
-varying vec2 vKir;
-varying vec3 vTemiz, vOz;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvKir = uv; vTemiz = temiz; vOz = oz;');
+attribute vec3 temiz, oz, tur;
+attribute vec2 ruv;
+varying vec2 vKir, vRuv;
+varying vec3 vTemiz, vOz, vTur;`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvKir = uv; vTemiz = temiz; vOz = oz; vTur = tur; vRuv = ruv;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>${ORTAK}
 float pasOrt(float r, float g) { return smoothstep(.22, .42, r + (g - .5) * .22); }
 // Pas kabuğunun yüksekliği; kabartma bundan türetilir.
 float kabuk(vec2 k, vec2 ek, float oncesi) {
   vec4 d = texture2D(desen, k + ek);
-  float r = max(texture2D(maske, k + ek).r, oncesi);
+  float r = mix(texture2D(maske, k + ek).r, eski.r, oncesi);
   float g = texture2D(ince, (k + ek) * 5.).r;
   float ort = pasOrt(r, g);
   float zayif = 1. - smoothstep(.6, 1., r);
@@ -79,7 +126,15 @@ float kabuk(vec2 k, vec2 ek, float oncesi) {
       .replace('#include <map_fragment>', `
 vec4 mk = texture2D(maske, vKir);
 float oncesi = step(gl_FragCoord.x, bolme);
-mk = mix(mk, vec4(1., 0., 1., 0.), oncesi);
+if (oncesi > .5 && vTur.z > .5) discard;
+mk = mix(mk, eski, oncesi);
+float bMod = mix(boyaModu, 0., oncesi);
+float boyama = step(.5, bMod) * (1. - step(1.5, bMod));
+float boyaliMi = step(.5, vTur.y);
+float boyaO = boyaliMi * mix(step(1.5, bMod), smoothstep(.12, .5, mk.g + (texture2D(ince, vKir * 5.).r - .5) * .2 * step(.02, mk.g)), boyama);
+float yas = boyama * mk.a;
+mk.a *= 1. - boyama;
+mk.g *= 1. - boyama;
 vec4 ds = texture2D(desen, vKir);
 vec3 nc = texture2D(ince, vKir * 5.).rgb;
 vec3 nc2 = texture2D(ince, vKir * 2.3 + .37).rgb;
@@ -90,6 +145,13 @@ vec3 pasRenk = mix(vec3(.052, .022, .012), vec3(.27, .095, .032), smoothstep(.2,
 pasRenk = mix(pasRenk, vec3(.40, .17, .055), smoothstep(.62, .9, ds.g) * .7);
 float yesil = smoothstep(.5, .72, ds.a + (nc.r - .5) * .34);
 pasRenk = mix(pasRenk, mix(vec3(.055, .20, .155), vec3(.23, .47, .37), nc.g * .5 + ds.g * .6), yesil * .92);
+// Demir pası yeşermez; kuru kir ise boz renkli ve daha tekdüzedir.
+float demirMi = 1. - smoothstep(.4, .6, abs(vTur.x - 1.)), tozMu = smoothstep(1.4, 1.6, vTur.x);
+vec3 demirRenk = mix(mix(vec3(.060, .022, .012), vec3(.30, .092, .026), smoothstep(.2, .8, ds.r * .5 + nc.r * .5)), vec3(.46, .20, .055), smoothstep(.55, .85, ds.a * .6 + ds.g * .4) * .75);
+vec3 tozRenk = mix(vec3(.075, .054, .040), vec3(.235, .180, .128), smoothstep(.2, .85, ds.r * .5 + ds.g * .35 + nc.g * .15));
+pasRenk = mix(pasRenk, demirRenk, demirMi);
+pasRenk = mix(pasRenk, tozRenk, tozMu);
+yesil *= (1. - demirMi) * (1. - tozMu);
 float catlak = 1. - smoothstep(.0, .3, ds.b);
 pasRenk *= 1. - catlak * (.32 + .5 * zayif);
 pasRenk = mix(pasRenk, pasRenk * 1.5 + vec3(.05, .035, .025), zayif * .75);
@@ -98,13 +160,21 @@ float lekeDesen = .5 + .5 * smoothstep(.25, .75, ds.a * .6 + ds.g * .4);
 float leke = smoothstep(.12, .8, mk.b + (ds.g - .5) * .35 * step(.02, mk.b)) * lekeDesen;
 // Donuk metal yıkanınca, parlak metal bezle ortaya çıkar.
 float par = smoothstep(.05, .92, mk.a + (nc2.r - .5) * .16 * step(.01, mk.a) * (1. - mk.a));
-vec3 donukRenk = mix(vTemiz, vec3(dot(vTemiz, vec3(.35, .5, .15))), .22) * (.5 + .16 * ds.r);
-vec3 metalRenk = mix(donukRenk, vTemiz, par);
-vec3 lekeRenk = mix(vec3(.030, .020, .015), vTemiz * .16, .45 + .3 * nc.r);
+vec4 cizim = vRuv.x >= 0. ? texture2D(resim, vRuv) : vec4(0.);
+vec3 temizR = mix(vTemiz, cizim.rgb, cizim.a);
+// Boyanmamış yüzey: boyası atmış, yer yer astarı ve demiri görünen eski kat.
+float soyuk = smoothstep(.56, .66, ds.g * .5 + ds.a * .35 + nc.r * .2);
+vec3 eskiBoya = mix(mix(temizR, vec3(dot(temizR, vec3(.3, .5, .2))), .35) * .6 + .055, mix(vec3(.20, .165, .14), vec3(.10, .075, .062), smoothstep(.5, .75, ds.g * .6 + nc.g * .4)), soyuk);
+temizR = mix(temizR, eskiBoya, boyaliMi * (1. - boyaO));
+vec3 donukRenk = mix(temizR, vec3(dot(temizR, vec3(.35, .5, .15))), .22) * (mix(.8, .5, vOz.x) + .16 * ds.r);
+donukRenk = mix(donukRenk, temizR, boyaO * .85);
+vec3 metalRenk = mix(donukRenk, temizR, par);
+vec3 lekeRenk = mix(vec3(.030, .020, .015), mix(temizR * .34, temizR * .16, vOz.x), .45 + .3 * nc.r);
 vec3 taban = mix(metalRenk, lekeRenk, leke * .93);
 float iz = nc.b * (1. - par * .75);
 float puruz = mix(mix(vOz.z + (ds.r - .5) * .16, vOz.y, par) + iz * .12, .74, leke);
 float metalik = mix(vOz.x, vOz.x * .45, leke);
+puruz = mix(puruz, .09, yas * boyaO);
 puruz = mix(puruz, puruz * .42, islak * (1. - par) * (1. - oncesi));
 taban = mix(taban, pasRenk, pas);
 puruz = mix(puruz, .93 - yesil * .08, pas);
@@ -132,23 +202,59 @@ diffuseColor.rgb = taban;`)
   normal = normalize(abs(det) * normal - gr);
 }`)
       .replace('#include <emissivemap_fragment>', `
-float kalan = clamp(ipucu.x * smoothstep(.2, .5, mk.r) + ipucu.y * (1. - smoothstep(.3, .6, mk.g))
-  + ipucu.z * smoothstep(.4, .7, mk.b) + ipucu.w * (1. - smoothstep(.3, .6, mk.a)), 0., 1.) * (1. - oncesi);
+float kalan = clamp(ipucu.x * smoothstep(.2, .5, mk.r) + ipucu.y * mix(1. - smoothstep(.3, .6, mk.g), boyaliMi * (1. - boyaO), boyama)
+  + ipucu.z * smoothstep(.4, .7, mk.b) + ipucu.w * (1. - smoothstep(.3, .6, mk.a)), 0., 1.) * (1. - oncesi) * (1. - vTur.z);
 totalEmissiveRadiance += vec3(1., .62, .18) * kalan * (.16 + .12 * sin(zaman * 3.4));`);
   };
   return m;
 }
 
+/** Önce/sonra sınırının solunda görünmeyen malzeme: önceki halde vida ve parça yoktu. */
+function sinirli(d: Degerler, m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  m.onBeforeCompile = (s) => {
+    s.uniforms.bolme = d.bolme;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float bolme;')
+      .replace('#include <map_fragment>', 'if (gl_FragCoord.x < bolme) discard;');
+  };
+  return m;
+}
+
+function vidaGeo(): [THREE.BufferGeometry, THREE.BufferGeometry] {
+  // Yarıçapı 1, ekseni +Y; başı düz yarıklı.
+  const g = new THREE.LatheGeometry([[0, 0.34], [0.55, 0.32], [0.86, 0.2], [1, 0.02], [0.98, -0.06], [0.42, -0.1], [0.4, -1.9], [0, -2.1]].map(([a, b]) => new THREE.Vector2(a, b)), 28);
+  const y = new THREE.BoxGeometry(1.75, 0.1, 0.24);
+  y.translate(0, 0.32, 0);
+  return [g, y];
+}
+
+function camMalzemesi(d: Degerler, renk: number): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ color: renk, roughness: 0.04, transparent: true, opacity: 0.2, envMapIntensity: 1.7, depthWrite: false, side: THREE.DoubleSide });
+  const kir = (m.userData.kir = { value: 1 });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { bolme: d.bolme, camKir: kir });
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float bolme, camKir;')
+      .replace('#include <map_fragment>', 'float ck = max(camKir, step(gl_FragCoord.x, bolme));\ndiffuseColor = mix(diffuseColor, vec4(.20, .15, .10, .72), ck);')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, .8, ck);');
+  };
+  return m;
+}
+export const rafCami = (renk: number) => new THREE.MeshStandardMaterial({ color: renk, roughness: 0.04, transparent: true, opacity: 0.2, envMapIntensity: 1.7, depthWrite: false, side: THREE.DoubleSide });
+
+export const vidaBoy = (r: number) => Math.max(0.085, r * 1.15);
+const YUKARI = new THREE.Vector3(0, 1, 0), donQ = new THREE.Quaternion();
+
 /** Raftaki temiz eşya: maske taşımaz, onlarcası yan yana durabilir. */
-export function rafMalzemesi(): THREE.MeshStandardMaterial {
+export function rafMalzemesi(resim: THREE.Texture): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1, envMapIntensity: 1.15 });
   m.onBeforeCompile = (s) => {
+    s.uniforms.resim = { value: resim };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 temiz, oz; varying vec3 vTemiz, vOz;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTemiz = temiz; vOz = oz;');
+      .replace('#include <common>', '#include <common>\nattribute vec3 temiz, oz; attribute vec2 ruv; varying vec3 vTemiz, vOz; varying vec2 vRuv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTemiz = temiz; vOz = oz; vRuv = ruv;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vTemiz, vOz;')
-      .replace('#include <map_fragment>', 'diffuseColor.rgb = vTemiz;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D resim; varying vec3 vTemiz, vOz; varying vec2 vRuv;')
+      .replace('#include <map_fragment>', 'vec4 cizim = vRuv.x >= 0. ? texture2D(resim, vRuv) : vec4(0.); diffuseColor.rgb = mix(vTemiz, cizim.rgb, cizim.a);')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vOz.y;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vOz.x;');
   };
@@ -162,12 +268,11 @@ function kopukMalzemesi(d: Degerler): THREE.MeshStandardMaterial {
     Object.assign(s.uniforms, d);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
-attribute vec3 temiz, oz;
 uniform sampler2D maske, ince;
-varying vec2 vKir;
-varying vec3 vTemiz, vOz;`)
+varying vec2 vKir, vRuv;
+varying vec3 vTemiz, vOz, vTur;`)
       .replace('#include <begin_vertex>', `
-vKir = uv; vTemiz = temiz; vOz = oz;
+vKir = uv; vRuv = uv; vTemiz = vOz = vTur = vec3(0.);
 float kp = texture2D(maske, uv).g;
 float kb = texture2D(ince, uv * 3.).r;
 vec3 transformed = position + normal * (kp * (.012 + kb * .05) - .008);`);
@@ -197,6 +302,9 @@ export class EsyaGorunum {
   readonly ag: THREE.Mesh;
   /** Işın atılan sade ağ; ekrana çizilmez. */
   readonly vekil: THREE.Mesh;
+  /** Takılacak parçaların ağları; takılınca yerlerine oturur. */
+  readonly parcaAg: THREE.Mesh[];
+  private readonly camlar: THREE.Mesh[];
   readonly d: Degerler;
   private readonly maskeDoku: THREE.DataTexture;
   private readonly kopuk: THREE.Mesh;
@@ -219,15 +327,35 @@ export class EsyaGorunum {
     // Kirli satırlar ancak ekran kartına gerçekten yüklenince unutulur.
     this.maskeDoku.onUpdate = () => kir.temizlendi();
     this.d = {
-      maske: { value: this.maskeDoku }, desen: { value: dt(kir.desen) }, ince: { value: ince },
+      maske: { value: this.maskeDoku }, desen: { value: dt(kir.desen) }, ince: { value: ince }, resim: { value: resimDokusu(esya) }, boyaModu: { value: 0 },
+      eski: { value: new THREE.Vector4(esya.islemler.includes('kazima') ? 1 : 0, 0, 1, 0) },
       bolme: { value: -1 }, ipucu: { value: new THREE.Vector4(0, 0, 0, 0) }, islak: { value: 0 }, zaman: { value: 0 },
     };
-    const g = esyaGeometrisi(esya, y, 1, false);
-    this.ag = new THREE.Mesh(g, esyaMalzemesi(this.d));
+    const g = esyaGeometrisi(esya, y, 1, false, 0);
+    const em = esyaMalzemesi(this.d);
+    this.ag = new THREE.Mesh(g, em);
     this.ag.castShadow = true;
+    this.parcaAg = esya.parcalar.map((p, i) => {
+      const a = new THREE.Mesh(esyaGeometrisi(esya, y, 1, false, i + 1), em);
+      // Parça kendi ortasından taşınır; yuvası gövdeye göre sabittir.
+      const o = this.yerel(p.merkez);
+      a.geometry.translate(-o.x, -o.y, -o.z);
+      a.position.copy(o);
+      a.castShadow = true;
+      this.grup.add(a);
+      return a;
+    });
+    this.camlar = esya.camlar.map((c) => {
+      const a = new THREE.Mesh(esyaGeometrisi({ ...esya, yamalar: [c.yama] }, null, 1, true), camMalzemesi(this.d, c.renk));
+      a.renderOrder = 2;
+      this.grup.add(a);
+      return a;
+    });
     this.kopuk = new THREE.Mesh(g, kopukMalzemesi(this.d));
-    this.vekil = new THREE.Mesh(esyaGeometrisi(esya, y, 0.2, true), new THREE.MeshBasicMaterial());
+    this.vekil = new THREE.Mesh(esyaGeometrisi(esya, y, 0.3, true, 0), new THREE.MeshBasicMaterial());
     this.vekil.visible = false;
+
+    this.vidaKur();
 
     // Köpük topakları: yüzeye serpilmiş noktalarda maskeye göre şişip söner.
     const K = 1500, r = rastgele(kir.tohum + 3);
@@ -253,6 +381,50 @@ export class EsyaGorunum {
     this.guncelle(1);
   }
 
+  /** Vida başları; tur 0'da dışarı çıkık, 1'de oturmuş. */
+  readonly vidalar: THREE.Group[] = [];
+  private hayaletAg: THREE.Mesh | null = null;
+  private readonly hayaletM = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.3, depthWrite: false });
+
+  private vidaKur(): void {
+    if (!this.esya.islemler.includes('vida')) return;
+    const [g, y] = vidaGeo(), m = sinirli(this.d, new THREE.MeshStandardMaterial({ color: 0xe8c47a, metalness: 1, roughness: 0.2 })), k = sinirli(this.d, new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.9 }));
+    for (const v of this.esya.vidalar) {
+      const t = new THREE.Group(), a = new THREE.Mesh(g, m);
+      a.castShadow = true;
+      t.add(a, new THREE.Mesh(y, k));
+      t.scale.setScalar(vidaBoy(v.r));
+      t.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...v.yon));
+      t.userData.q = t.quaternion.clone();
+      this.grup.add(t);
+      this.vidalar.push(t);
+    }
+    this.vidaGoster(null);
+  }
+  vidaGoster(tur: number[] | null): void {
+    this.vidalar.forEach((t, i) => {
+      t.visible = !!tur;
+      if (!tur) return;
+      const v = this.esya.vidalar[i], b = vidaBoy(v.r), n = (1 - tur[i]) * b * 1.7 + b * 0.05;
+      t.position.copy(this.yerel([v.yer[0] + v.yon[0] * n, v.yer[1] + v.yon[1] * n, v.yer[2] + v.yon[2] * n]));
+      t.quaternion.copy(t.userData.q as THREE.Quaternion).multiply(donQ.setFromAxisAngle(YUKARI, -tur[i] * Math.PI * 5.2));
+    });
+  }
+  /** Parçanın oturacağı yerde nabız gibi atan iz. */
+  hayalet(i: number, guc: number): void {
+    if (i < 0) { if (this.hayaletAg) this.hayaletAg.visible = false; return; }
+    const p = this.parcaAg[i];
+    if (!this.hayaletAg) { this.hayaletAg = new THREE.Mesh(p.geometry, this.hayaletM); this.hayaletAg.renderOrder = 3; this.grup.add(this.hayaletAg); }
+    this.hayaletAg.geometry = p.geometry;
+    this.hayaletAg.visible = true;
+    this.hayaletAg.position.copy(this.yerel(this.esya.parcalar[i].merkez));
+    this.hayaletM.opacity = guc;
+  }
+
+  kopuklu = true;
+  /** Camın kirliliği, 1 → 0. */
+  camKiri(v: number): void { for (const c of this.camlar) (c.material as THREE.MeshStandardMaterial).userData.kir.value = v; }
+
   /** Eşya uzayındaki bir noktayı grubun yerel uzayına taşır. */
   yerel(p: V3): THREE.Vector3 {
     const m = this.esya.merkez;
@@ -269,7 +441,7 @@ export class EsyaGorunum {
       t.needsUpdate = true;
     }
     this.d.zaman.value += dt;
-    const acik = k.islem === 'kopuk' || k.islem === 'yikama';
+    const acik = this.kopuklu && (k.islem === 'kopuk' || k.islem === 'yikama');
     this.kopuk.visible = acik;
     let var_ = false;
     const m = new THREE.Matrix4(), M = k.maske, P = k.yuzey.piksel, z = this.d.zaman.value;
@@ -294,7 +466,8 @@ export class EsyaGorunum {
     this.ag.geometry.dispose();
     this.vekil.geometry.dispose();
     this.kabarcik.geometry.dispose();
-    for (const m of [this.ag, this.kopuk, this.vekil, this.kabarcik]) (m.material as THREE.Material).dispose();
+    for (const p of [...this.parcaAg, ...this.camlar]) p.geometry.dispose();
+    for (const m of [this.ag, this.kopuk, this.vekil, this.kabarcik, ...this.camlar]) (m.material as THREE.Material).dispose();
     this.maskeDoku.dispose();
     this.d.desen.value.dispose();
   }

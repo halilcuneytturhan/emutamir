@@ -1,11 +1,11 @@
 /**
  * Eşyanın üstündeki kir. Maske RGBA: R pas, G köpük, B leke, A parlaklık.
+ * Boya adımında G boyayı, A ıslaklığı taşır.
  * Yüzde, değişen piksellerin ağırlığıyla artımlı tutulur; GPU'dan geri okuma yoktur.
  */
 import { katmanli, gurultu, rastgele } from './rastgele';
+import type { FircaIslem, Islem } from './islem';
 import type { V3, Yuzey } from './yuzey';
-
-export type Islem = 'kazima' | 'kopuk' | 'yikama' | 'parlatma';
 
 /** İşlem bu orana gelince kalan kısım kendiliğinden biter. */
 export const BITIS = 0.96;
@@ -14,8 +14,9 @@ export const IPUCU = 0.85;
 /** Bir pikselin tamam sayıldığı değer; fırça kenarındaki yarım izler yüzünden 1 değil. */
 const YETER = 0.6;
 const KUCUK = 128;
+const SIRALI: Islem[] = ['kazima', 'kopuk', 'yikama', 'boya', 'parlatma'];
 
-export interface Kopan { yer: V3; yon: V3; boy: number; ton: number }
+export interface Kopan { yer: V3; yon: V3; boy: number; ton: number; tur: 'bakir' | 'demir' | 'toz' }
 
 export class Kir {
   readonly maske: Uint8Array;
@@ -37,7 +38,12 @@ export class Kir {
   private readonly gizliHucre: number[] = [];
   private readonly gizliPiksel: number[] = [];
   private gizliOran = 0;
-  islem: Islem = 'kazima';
+  islem: FircaIslem = 'kazima';
+  /** Etkin işlemin piksel ağırlıkları: boyada yalnız boyanan yüzeyler sayılır. */
+  private agirlik: Float32Array;
+  private readonly boyaAgirlik: Float32Array;
+  private islak: number[] = [];
+  private kuruT = 0;
   private yapilan = 0;
   tamamlaniyor = false;
   bitti = false;
@@ -48,6 +54,11 @@ export class Kir {
 
   constructor(readonly yuzey: Yuzey, readonly tohum: number) {
     const { n, N, yer, yon, agirlik } = yuzey;
+    this.agirlik = agirlik;
+    this.boyaAgirlik = new Float32Array(n);
+    let boyaT = 0;
+    for (let i = 0; i < n; i++) if (yuzey.yamalar[yuzey.yamaNo[i]].malzeme.boya) { this.boyaAgirlik[i] = agirlik[i]; boyaT += agirlik[i]; }
+    if (boyaT > 0) for (let i = 0; i < n; i++) this.boyaAgirlik[i] /= boyaT;
     const r = rastgele(tohum);
     this.maske = new Uint8Array(N * N * 4);
     this.desen = new Uint8Array(N * N * 4);
@@ -129,31 +140,35 @@ export class Kir {
     for (let i = 0; i < n; i++) this.hucreIc[im[this.hucre[i]]++] = i;
     for (let h = 0; h < H; h++) if (this.hucreAgirlik[h] < 1e-7) this.gizliHucre.push(h);
     // Kenar payı pikselleri de ağırlıksızdır ama fırçayla boyanır; yalnız geniş iç alanlar alınır.
-    for (let i = 0; i < n; i++) if (this.hucreAgirlik[this.hucre[i]] < 1e-7) this.gizliPiksel.push(i);
+    for (let i = 0; i < n; i++) if (this.hucreAgirlik[this.hucre[i]] < 1e-7 && !yuzey.yamalar[yuzey.yamaNo[i]].parca) this.gizliPiksel.push(i);
     this.baslat('kazima');
   }
 
-  /** İşlemi baştan kurar; önceki işlemler bitmiş sayılır. */
-  baslat(islem: Islem): void {
-    this.islem = islem;
+  /** İşlemi tek başına kurar; öncekiler bitmiş sayılır. */
+  baslat(islem: FircaIslem): void { this.adimKur(SIRALI, SIRALI.indexOf(islem)); }
+
+  /** Eşyanın işlem listesinde `adim`ıncı işin başındaki görüntüyü kurar. */
+  adimKur(l: Islem[], adim: number): void {
+    const i = l[adim], kalan = (x: Islem) => l.indexOf(x) >= adim;
+    if (i && i !== 'vida' && i !== 'takma') this.islem = i;
+    this.agirlik = i === 'boya' ? this.boyaAgirlik : this.yuzey.agirlik;
     this.yapilan = this.gizliOran = 0;
-    this.bitti = false;
-    this.tamamlaniyor = false;
+    this.bitti = this.tamamlaniyor = false;
+    this.islak = [];
     this.deger.fill(0);
     this.can.fill(1);
-    const { n, piksel } = this.yuzey, m = this.maske;
-    const c = islem === 'kazima' ? [255, 0, 255, 0]
-      : islem === 'kopuk' ? [0, 0, 255, 0]
-        : islem === 'yikama' ? [0, 255, 255, 0] : [0, 0, 0, 0];
-    for (let i = 0; i < n; i++) m.set(c, piksel[i] * 4);
+    const { n, piksel, yamaNo, yamalar } = this.yuzey, m = this.maske;
+    const c = [kalan('kazima') ? 255 : 0, i === 'yikama' ? 255 : 0, kalan('yikama') ? 255 : 0, i === 'boya' || kalan('parlatma') ? 0 : 255];
+    // Eksik parça sandıkta sarılı durmuştur: temizdir.
+    const temiz = [0, 0, 0, 255];
+    for (let k = 0; k < n; k++) m.set(yamalar[yamaNo[k]].parca ? temiz : c, piksel[k] * 4);
     this.hepsiKirli();
   }
 
   /** Her şeyi bitmiş hale getirir. */
   parlat(): void {
-    this.baslat('parlatma');
-    const { n, piksel } = this.yuzey;
-    for (let i = 0; i < n; i++) this.maske[piksel[i] * 4 + 3] = 255;
+    this.adimKur(SIRALI, SIRALI.length);
+    this.islem = 'parlatma';
     this.deger.fill(1);
     this.yapilan = 1;
     this.bitti = true;
@@ -184,16 +199,37 @@ export class Kir {
     const eski = this.deger[i];
     if (yeni > 1) yeni = 1;
     if (yeni <= eski) return;
+    const y = this.yuzey.yamalar[this.yuzey.yamaNo[i]];
+    if (y.parca || (this.islem === 'boya' && !y.malzeme.boya)) return;
     this.deger[i] = yeni;
-    this.yapilan += this.yuzey.agirlik[i] * (Math.min(1, yeni / YETER) - Math.min(1, eski / YETER));
+    this.yapilan += this.agirlik[i] * (Math.min(1, yeni / YETER) - Math.min(1, eski / YETER));
     const px = this.yuzey.piksel[i], p = px * 4, b = (yeni * 255) | 0;
     if (this.islem === 'kopuk') this.maske[p + 1] = b;
     else if (this.islem === 'parlatma') this.maske[p + 3] = b;
-    else if (this.islem === 'yikama') {
+    else if (this.islem === 'boya') {
+      this.maske[p + 1] = b;
+      if (this.maske[p + 3] === 0) this.islak.push(p);
+      this.maske[p + 3] = 255;
+    } else if (this.islem === 'yikama') {
       this.maske[p + 1] = 255 - Math.min(255, b * 1.25);
       this.maske[p + 2] = 255 - b;
     }
     this.isaretle(px);
+  }
+
+  /** Taze boya birkaç saniyede kurur ve matlaşır. */
+  kurut(dt: number): void {
+    if (this.islem !== 'boya' || !this.islak.length) return;
+    // Her karede bütün maskeyi yollamamak için birkaç karede bir işler.
+    this.kuruT += dt;
+    if (this.kuruT < 0.06) return;
+    const d = Math.max(1, Math.round(this.kuruT * 110)), m = this.maske;
+    this.kuruT = 0;
+    this.islak = this.islak.filter((p) => {
+      m[p + 3] = Math.max(0, m[p + 3] - d);
+      return m[p + 3] > 0;
+    });
+    this.hepsiKirli();
   }
 
   private hucreYaz(h: number): void {
@@ -201,15 +237,24 @@ export class Kir {
     // Zayıflayan pulun değeri düşer, gölgelendirici onu solgun ve çatlak gösterir.
     const b = c <= 0 ? 0 : Math.round(140 + 115 * c);
     for (let s = this.hucreBas[h]; s < this.hucreBas[h + 1]; s++) {
+      if (this.parcaMi(this.hucreIc[s])) continue;
       const px = this.yuzey.piksel[this.hucreIc[s]];
       this.maske[px * 4] = b;
       this.isaretle(px);
     }
   }
 
+  private parcaMi(sira: number): boolean { return !!this.yuzey.yamalar[this.yuzey.yamaNo[sira]].parca; }
+  /** Bütünüyle takılacak parçanın üstünde kalan pul: ortada olmadığı için kopmaz. */
+  private parcaHucre(h: number): boolean {
+    for (let s = this.hucreBas[h]; s < this.hucreBas[h + 1]; s++) if (!this.parcaMi(this.hucreIc[s])) return false;
+    return true;
+  }
+
   private hucreVur(h: number, vurus: number, kopan?: (k: Kopan) => void): boolean {
     const eski = this.can[h];
     if (eski <= 0) return false;
+    if (this.parcaHucre(h)) { this.can[h] = 0; return false; }
     const yeni = Math.max(0, eski - vurus);
     this.can[h] = yeni;
     const katki = (c: number) => (c <= 0 ? 1 : (1 - c) * 0.5);
@@ -221,6 +266,7 @@ export class Kir {
         yer: [this.hucreYer[k], this.hucreYer[k + 1], this.hucreYer[k + 2]],
         yon: [this.hucreYon[k], this.hucreYon[k + 1], this.hucreYon[k + 2]],
         boy: this.hucreBoy[h],
+        tur: this.yuzey.yamalar[this.yuzey.yamaNo[i ?? 0]].malzeme.kir,
         ton: i === undefined ? 0.5 : this.desen[this.yuzey.piksel[i] * 4 + 3] / 255,
       });
     }
@@ -246,6 +292,7 @@ export class Kir {
     } else {
       this.yuzey.yakin(p, n, r, (i, d2) => {
         const f = 1 - d2 / (r * r);
+        if (this.agirlik[i] === 0 && this.islem === 'boya') return;
         tum++;
         if (this.deger[i] < 0.98) is++;
         this.koy(i, this.deger[i] + guc * f * 1.4);
@@ -304,7 +351,7 @@ export class Kir {
 
   /** Verilen bakış yönünden (eşya uzayında, eşyadan göze) görünen toplam ve kalan iş. */
   gorunen(b: V3): { kalan: number; tum: number } {
-    const { n, yon, agirlik, yamaNo, yamalar } = this.yuzey;
+    const { n, yon, yamaNo, yamalar } = this.yuzey, agirlik = this.agirlik;
     let kalan = 0, tum = 0;
     for (let i = 0; i < n; i += 23) {
       const w = agirlik[i];
@@ -337,9 +384,9 @@ export class Kir {
   }
 
   /** `sakla` çıktısını geri yükler; veri bu eşyaya uymuyorsa işlem baştan başlar. */
-  yukle(islem: Islem, veri: Uint8Array): void {
-    this.baslat(islem);
-    if (islem === 'kazima') {
+  yukle(l: Islem[], adim: number, veri: Uint8Array): void {
+    this.adimKur(l, adim);
+    if (this.islem === 'kazima') {
       if (veri.length !== this.hucreSayisi) return;
       for (let h = 0; h < veri.length; h++) if (veri[h] < 255) this.hucreVur(h, 1 - veri[h] / 255);
     } else {

@@ -1,0 +1,17 @@
+<!-- Geliştirme kataloğu: npm run dev, sonra /arac/katalog.html?d=koliler&a=0,6 -->
+<body style="margin:0;background:#a86"><script type="module">
+import * as THREE from 'three';
+import {Yuzey} from '/src/sim/yuzey.ts'; import {Kir} from '/src/sim/kir.ts';
+import {EsyaGorunum} from '/src/sahne/esyaGorunum.ts'; import {inceGurultu} from '/src/sahne/dokular.ts'; import {ortamHaritasi} from '/src/sahne/ortam.ts';
+const q=new URLSearchParams(location.search); const mod=await import('/src/esya/'+q.get('d')+'.ts'); let L=Object.values(mod).find(Array.isArray); const [a,b]=(q.get('a')||'0,6').split(',').map(Number); L=L.slice(a,b);
+await document.fonts.load('700 20px "Baloo 2"').catch(()=>{});
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(innerWidth,innerHeight); document.body.append(r.domElement);
+r.toneMapping=THREE.NeutralToneMapping; r.setClearColor(0xb98a5c);
+const s=new THREE.Scene(); s.environment=ortamHaritasi(r); s.environmentIntensity=.66; const l=new THREE.DirectionalLight(0xffe9cc,2.3); l.position.set(-6,7,7); s.add(l);
+const n=L.length, W=n*2.9; const c=new THREE.OrthographicCamera(-W/2,W/2,W/2*innerHeight/innerWidth,-W/2*innerHeight/innerWidth,.1,60); c.position.set(0,4,20); c.lookAt(0,0,0);
+const ince=inceGurultu(); const bilgi=[];
+L.forEach((e,i)=>{ const t=performance.now(); const y=new Yuzey(e.yamalar); const t2=performance.now(); const sat=q.get('m')?q.get('m').split(','):['0','boya','son']; sat.forEach((m,j)=>{const k=new Kir(y,5+i); let bm=0; if(m==='son'){k.parlat();bm=2} else if(m==='boya')k.adimKur(e.islemler,Math.max(0,e.islemler.indexOf('yikama')+1)); else k.adimKur(e.islemler,+m);
+ const g=new EsyaGorunum(e,k,ince); g.d.boyaModu.value=bm; g.camKiri(m==='son'?0:1); if(m==='boya')g.parcaAg.forEach(p=>p.visible=false); g.guncelle(.03); g.grup.position.set((i-(n-1)/2)*2.9,((sat.length-1)/2-j)*2.75,0); g.grup.rotation.set(.12,e.durus,0,'XYZ'); s.add(g.grup);});
+ let z=0;for(let i2=0;i2<y.n;i2++)if(y.agirlik[i2]>0)z++; bilgi.push(e.id+' y'+e.yamalar.length+' yz'+Math.round(t2-t)+' px'+z)});
+r.render(s,c); console.log('uc '+r.info.render.triangles+' '+bilgi.join(' | ')); document.title='ok';
+</script>

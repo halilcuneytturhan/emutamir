@@ -12,6 +12,16 @@ export interface Malzeme {
   /** Parlatılmış ve donuk pürüz. */
   parlak: number;
   donuk: number;
+  /** Üstündeki kabuk: bakır yeşili, demir pası ya da kir. */
+  kir: 'bakir' | 'demir' | 'toz';
+  /** Boya adımında boyanacak yüzey; `renk` boyanın rengidir. */
+  boya?: boolean;
+}
+
+/** Yüzeye basılan çizim (kadran, etiket); `uv` yamayı düz resme eşler. */
+export interface Resim {
+  ciz: (c: CanvasRenderingContext2D, boy: number) => void;
+  uv: (u: number, v: number) => [number, number];
 }
 
 export interface Yama {
@@ -29,6 +39,9 @@ export interface Yama {
   ters?: boolean;
   /** Bu yama ancak bu yönden bakınca görünür (kabın içi gibi). */
   aciklik?: { eksen: V3; esik: number };
+  resim?: Resim;
+  /** 0 gövde; 1 ve üstü sonradan takılan parça. */
+  parca?: number;
 }
 
 export interface Dikdortgen { x: number; y: number; w: number; h: number }
@@ -146,7 +159,8 @@ export class Yuzey {
     this.pikseldenSira = new Int32Array(N * N).fill(-1);
 
     const p: V3 = [0, 0, 0], q: V3 = [0, 0, 0];
-    let k = 0, toplam = 0;
+    let k = 0;
+    let toplam = 0;
     yamalar.forEach((y, yi) => {
       const a = en![yi];
       for (let j = -KENAR; j < a.h + KENAR; j++) {
@@ -163,9 +177,8 @@ export class Yuzey {
           this.yamaNo[k] = yi;
           this.yer.set(p, k * 3);
           this.yon.set(q, k * 3);
-          const w = icerde ? alan * (y.agirlik ? y.agirlik(u, v) : 1) : 0;
+          const w = icerde && !y.parca ? alan * (y.agirlik ? y.agirlik(u, v) : 1) : 0;
           this.agirlik[k] = w;
-          toplam += w;
           for (let e = 0; e < 3; e++) {
             this.min[e] = Math.min(this.min[e], p[e]);
             this.max[e] = Math.max(this.max[e], p[e]);
@@ -174,6 +187,7 @@ export class Yuzey {
         }
       }
     });
+    toplam = this.gorunurluk();
     for (let i = 0; i < n; i++) this.agirlik[i] /= toplam;
 
     // Uzamsal kutular: fırça yalnız yakınındaki piksellere bakar.
@@ -191,10 +205,43 @@ export class Yuzey {
     for (let i = 0; i < n; i++) this.ic[imlec[kut[i]]++] = i;
   }
 
+  /**
+   * İç içe geçmiş parçalarda örtülü kalan yerler oyuncudan beklenmez. Pikseller nokta bulutu
+   * gibi çevreden bakılan derinlik tamponlarına dökülür; hiçbir yönden görünmeyenin ağırlığı sıfırlanır.
+   */
+  private gorunurluk(): number {
+    const { n, yer, yon, agirlik } = this, B = 110, say = new Uint8Array(n), d = new Float32Array(B * B), hu = new Int32Array(n), z = new Float32Array(n);
+    const m = [0, 1, 2].map((e) => (this.min[e] + this.max[e]) / 2);
+    const R = Math.hypot(...m.map((x, e) => this.max[e] - x)) || 1, k = (B - 2) / 2 / R, eps = 0.045;
+    for (const p of [-0.55, 0.1, 0.6, 1.15]) for (let a = 0; a < 10; a++) {
+      const f = ((a + (p > 0.3 ? 0.5 : 0)) / 10) * Math.PI * 2, cp = Math.cos(p), sp = Math.sin(p), cf = Math.cos(f), sf = Math.sin(f);
+      const g = [sf * cp, sp, cf * cp], s = [cf, 0, -sf], u = [-sf * sp, cp, -cf * sp];
+      d.fill(-1e9);
+      for (let i = 0; i < n; i++) {
+        const j = i * 3, x = yer[j] - m[0], y = yer[j + 1] - m[1], w = yer[j + 2] - m[2];
+        const h = ((x * u[0] + y * u[1] + w * u[2]) * k + B / 2 | 0) * B + ((x * s[0] + w * s[2]) * k + B / 2 | 0);
+        hu[i] = h;
+        z[i] = x * g[0] + y * g[1] + w * g[2];
+        if (z[i] > d[h]) d[h] = z[i];
+      }
+      for (let i = 0; i < n; i++) {
+        const j = i * 3;
+        if (agirlik[i] && z[i] > d[hu[i]] - eps && yon[j] * g[0] + yon[j + 1] * g[1] + yon[j + 2] * g[2] > 0.2) say[i]++;
+      }
+    }
+    let t = 0;
+    for (let i = 0; i < n; i++) {
+      // Alttan görünen yerler de az sayılır; kimse eşyayı ters çevirmek zorunda kalmasın.
+      agirlik[i] *= Math.min(1, say[i] / 3) * (yon[i * 3 + 1] < -0.8 ? 0.25 : 1);
+      t += agirlik[i];
+    }
+    return t;
+  }
+
   private kutu(x: number, y: number, z: number): number {
-    const a = Math.floor((x - this.min[0]) / KUTU);
-    const b = Math.floor((y - this.min[1]) / KUTU);
-    const c = Math.floor((z - this.min[2]) / KUTU);
+    // Konumlar 32 bite yuvarlanır; sınırdaki piksel eksi kutuya düşmesin.
+    const k = (t: number, e: number) => Math.min(this.boy[e] - 1, Math.max(0, Math.floor((t - this.min[e]) / KUTU)));
+    const a = k(x, 0), b = k(y, 1), c = k(z, 2);
     return (c * this.boy[1] + b) * this.boy[0] + a;
   }
 

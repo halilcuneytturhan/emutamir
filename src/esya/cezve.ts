@@ -3,9 +3,9 @@ import { egri, percin, yumusak } from './bicim';
 import type { Esya } from './esya';
 import type { Malzeme, V3, Yama } from '../sim/yuzey';
 
-const BAKIR: Malzeme = { renk: [0.92, 0.385, 0.215], metal: 1, parlak: 0.13, donuk: 0.5 };
-const KALAY: Malzeme = { renk: [0.66, 0.63, 0.58], metal: 1, parlak: 0.24, donuk: 0.55 };
-const PIRINC: Malzeme = { renk: [0.88, 0.60, 0.21], metal: 1, parlak: 0.15, donuk: 0.5 };
+const BAKIR: Malzeme = { renk: [0.92, 0.385, 0.215], metal: 1, parlak: 0.13, donuk: 0.5, kir: 'bakir' };
+const KALAY: Malzeme = { renk: [0.66, 0.63, 0.58], metal: 1, parlak: 0.24, donuk: 0.55, kir: 'bakir' };
+const PIRINC: Malzeme = { renk: [0.88, 0.60, 0.21], metal: 1, parlak: 0.15, donuk: 0.5, kir: 'bakir' };
 const TAU = Math.PI * 2;
 
 // Gövde kesiti (r, y): taban merkezinden ağız kenarına.
@@ -142,8 +142,13 @@ const pr = (y: number, z: number, i: number): Yama => {
 export const cezve: Esya = {
   id: 'cezve',
   yamalar: [disYama, icYama, levha, sap, halka, pr(0.78, 0, 1), pr(1.02, 0.15, 2), pr(1.02, -0.15, 3)],
+  camlar: [],
   merkez: [0.4, 0.7, 0],
-  /** Raftaki ve tezgâhtaki ilk duruş (yatay açı). */
+  alt: 0,
+  boyut: [2.8, 1.55, 1.85],
   durus: -0.62,
   islemler: ['kazima', 'kopuk', 'yikama', 'parlatma'],
+  vidalar: [],
+  parcalar: [],
+  imza: 'kaynar',
 };

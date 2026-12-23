@@ -1,41 +1,57 @@
 import './stil.css';
 import { Preferences } from '@capacitor/preferences';
 import { ESYALAR } from './esya/hepsi';
-import { tr } from './metin/tr';
+import { SayfaYoneticisi } from './arayuz/sayfalar';
+import { Magaza } from './magaza';
+import { cihazDili, dilSec } from './metin/metin';
 import { Oyun } from './oyun';
 import { kayitOku, type Kayit } from './sim/kayit';
 
 const ANAHTAR = 'emutamir.kayit';
+/** Dil değişince sayfa yenilenir; o açılışta splash beklenmez. */
+const ATLA = 'emutamir.atla';
+const HATA = ['Bu cihazda 3B görüntü açılamadı. Uygulamayı kapatıp yeniden açmayı dene.', 'The 3D view couldn’t start. Close the app and open it again.'];
 const splash = document.getElementById('splash')!;
 const bekle = (ms: number) => new Promise<void>((c) => setTimeout(c, ms));
 
 /** Yazmalar sıraya girer; son yazılan her zaman son kayıttır. */
 let sira = Promise.resolve();
-function kaydet(k: Kayit): void {
+function kaydet(k: Kayit): Promise<void> {
   const value = JSON.stringify(k);
   sira = sira.then(() => Preferences.set({ key: ANAHTAR, value })).catch(() => {});
+  return sira;
 }
 
 async function baslat(): Promise<void> {
   const bas = performance.now();
-  const atla = new Promise<void>((c) => splash.addEventListener('pointerdown', () => c(), { once: true }));
+  const hizli = sessionStorage.getItem(ATLA) !== null;
+  sessionStorage.removeItem(ATLA);
+  const atla = hizli ? Promise.resolve() : new Promise<void>((c) => splash.addEventListener('pointerdown', () => c(), { once: true }));
   await Promise.all([...splash.querySelectorAll('img')].map((i) => i.decode().catch(() => {})));
-  const metin = await Preferences.get({ key: ANAHTAR }).then((x) => x.value).catch(() => null);
-  const k = kayitOku(metin, ESYALAR);
+  const kayit = await Preferences.get({ key: ANAHTAR }).then((x) => x.value).catch(() => null);
+  const k = kayitOku(kayit, ESYALAR);
+  dilSec(k.dil ?? cihazDili());
   await bekle(0);
-  const oyun = new Oyun(document.getElementById('sahne') as HTMLCanvasElement, document.getElementById('arayuz')!, k, kaydet);
+  const oyun = new Oyun(document.getElementById('sahne') as HTMLCanvasElement, document.getElementById('arayuz')!, k, (x) => void kaydet(x));
+  const magaza = new Magaza((v) => oyun.ustaOldu(v));
+  new SayfaYoneticisi(oyun, k, magaza, () => {
+    k.dil = document.documentElement.lang === 'tr' ? 'en' : 'tr';
+    sessionStorage.setItem(ATLA, '1');
+    void kaydet(k).then(() => location.reload());
+  });
   await Promise.all([oyun.hazirla(), document.fonts.ready]);
   await Promise.race([atla, bekle(Math.max(0, 2150 - (performance.now() - bas)))]);
   oyun.basla();
+  void magaza.denetle();
   splash.classList.add('bitti');
   setTimeout(() => splash.remove(), 400);
-  if (import.meta.env.DEV) Object.assign(window, { oyun });
+  if (import.meta.env.DEV) Object.assign(window, { oyun, magaza });
 }
 
 baslat().catch((e) => {
   console.error(e);
   const p = document.createElement('p');
-  p.textContent = tr.hata;
+  p.textContent = navigator.language.startsWith('tr') ? HATA[0] : HATA[1];
   p.style.cssText = 'position:absolute;left:32px;right:32px;bottom:12%;text-align:center;color:#FFF0D6;font:500 18px/1.4 Figtree,sans-serif';
   splash.append(p);
 });

@@ -8,15 +8,19 @@ import type { Zemin } from './parcacik';
 
 export const DUVAR_Z = -3.4;
 export const RAF_Y = [6.0, 7.2, 8.4];
-export const RAF_BOY = 0.56;
 const LEGEN_R = 1.5, LEGEN_H = 0.4, LEGEN_Z = 0.15;
 
+export const RAF_SAYFA = 12;
+/** Sayfadaki sırası (0-11) → raf üstündeki yeri. */
 export function rafYeri(i: number): THREE.Vector3 {
   // Önce orta raf, göz hizası dolsun.
   const kat = [1, 0, 2][Math.floor(i / 4) % 3];
   return new THREE.Vector3(-1.62 + (i % 4) * 1.08, RAF_Y[kat] + 0.045, DUVAR_Z + 0.5);
 }
 
+
+/** Krem, adaçayı, gül kurusu, gece mavisi. */
+const DUVARLAR = [0xcdb08c, 0x9fae88, 0xcf9a86, 0x3f5a78];
 
 export class Dukkan implements Zemin {
   readonly g = new THREE.Group();
@@ -33,6 +37,12 @@ export class Dukkan implements Zemin {
   private zilT = 9;
   private readonly dolgu: THREE.Group[] = [];
   private z = 0;
+  private readonly sivaM: THREE.MeshStandardMaterial;
+  private readonly isiklar = new THREE.Group();
+  private readonly ampul: THREE.MeshStandardMaterial[] = [];
+  private readonly kedi = new THREE.Group();
+  private readonly kediGovde = new THREE.Group();
+  private kuyruk!: THREE.Mesh;
 
   constructor(private readonly hareketAz: boolean) {
     const g = this.g;
@@ -45,7 +55,8 @@ export class Dukkan implements Zemin {
     };
 
     // Duvar: alt yarısı kiremit lambri, üstü krem sıva.
-    const siva = new THREE.Mesh(new THREE.PlaneGeometry(26, 16), mal(0xcdb08c, 0.95));
+    this.sivaM = new THREE.MeshStandardMaterial({ color: DUVARLAR[0], roughness: 0.95 });
+    const siva = new THREE.Mesh(new THREE.PlaneGeometry(26, 16), this.sivaM);
     siva.position.set(0, 9.6, DUVAR_Z);
     siva.receiveShadow = true;
     const alt = new THREE.Mesh(new THREE.PlaneGeometry(26, 6), mal(0x86261a, 0.8));
@@ -189,7 +200,8 @@ export class Dukkan implements Zemin {
     tg.setAttribute('position', new THREE.BufferAttribute(tp, 3));
     this.toz = new THREE.Points(tg, new THREE.PointsMaterial({ map: isikLekesi(), size: 0.045, transparent: true, opacity: 0.5, color: 0xffdca4, depthWrite: false, blending: THREE.AdditiveBlending }));
     g.add(this.toz);
-    birlestir(g, [this.zil, this.rafHedef, this.su, this.toz, leke, logo, ...this.dolgu]);
+    this.susKur();
+    birlestir(g, [this.isiklar, this.kedi, this.zil, this.rafHedef, this.su, this.toz, leke, logo, ...this.dolgu]);
   }
 
   /** Boş raf yerlerinde duran atölye eşyası; tamir edilen eşya gelince yerini verir. */
@@ -240,6 +252,80 @@ export class Dukkan implements Zemin {
       this.dolgu.push(g);
       this.g.add(g);
     }
+  }
+
+  /** Usta Kart süsleri: pano üstünde ampul dizisi, tezgâhın köşesinde uyuyan kedi. */
+  private susKur(): void {
+    const tel = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => new THREE.Vector3(-2.75 + i * 0.6875, i % 2 ? 5.02 : 5.36, DUVAR_Z + 0.42)));
+    this.isiklar.add(new THREE.Mesh(new THREE.TubeGeometry(tel, 90, 0.014, 6), mal(0x2b1a13, 0.7)));
+    const ag = new THREE.LatheGeometry(new THREE.SplineCurve([[0, -0.15], [0.055, -0.125], [0.075, -0.07], [0.04, 0], [0, 0.005]].map(([a, b]) => new THREE.Vector2(a, b))).getPoints(16), 16);
+    [0xffc65a, 0xff9a4a, 0xffe2a0].forEach((r) => this.ampul.push(new THREE.MeshStandardMaterial({ color: r, emissive: r, emissiveIntensity: 1.1, roughness: 0.3 })));
+    for (let i = 0; i < 15; i++) {
+      const p = tel.getPointAt((i + 0.5) / 15), a = new THREE.Mesh(ag, this.ampul[i % 3]);
+      a.position.copy(p).add(new THREE.Vector3(0, -0.05, 0));
+      const d = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.06, 10), mal(0x2b1a13, 0.7));
+      d.position.copy(p).add(new THREE.Vector3(0, -0.03, 0));
+      this.isiklar.add(a, d);
+    }
+    birlestir(this.isiklar);
+    // Kıvrılmış tekir
+    const post = mal(0xd98a45, 0.95), koyu = mal(0xa85f2a, 0.95), ak = mal(0xfff0d6, 0.95), pembe = mal(0xd98a80, 0.7);
+    const top = (g: THREE.Group, m: THREE.Material, x: number, y: number, z: number, a: number, b: number, c: number, rz = 0, ry = 0) => {
+      const k = new THREE.Mesh(new THREE.SphereGeometry(1, 26, 18), m);
+      k.position.set(x, y, z);
+      k.scale.set(a, b, c);
+      k.rotation.set(0, ry, rz);
+      k.castShadow = true;
+      g.add(k);
+      return k;
+    };
+    const G = this.kediGovde, B = new THREE.Group();
+    top(G, post, 0, 0.17, 0, 0.42, 0.21, 0.32);
+    for (let i = 0; i < 4; i++) {
+      const s = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.028, 8, 24, Math.PI * 0.8), koyu);
+      s.position.set(-0.2 + i * 0.13, 0.17, 0);
+      s.scale.set(1.45 - Math.abs(i - 1.5) * 0.08, 1.05, 1);
+      s.rotation.set(0, Math.PI / 2, 0.31);
+      G.add(s);
+    }
+    top(B, post, 0.31, 0.16, 0.19, 0.18, 0.15, 0.165);
+    for (const s of [-1, 1]) {
+      const k = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.12, 4), post);
+      k.position.set(0.31 + s * 0.1, 0.3, 0.15);
+      k.rotation.set(-0.15, 0.78, -s * 0.22);
+      B.add(k);
+      const g = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.0075, 6, 14, Math.PI), mal(0x2b1a13, 0.7));
+      g.position.set(0.31 + s * 0.072, 0.17, 0.345);
+      g.rotation.z = Math.PI;
+      B.add(g);
+    }
+    top(B, ak, 0.31, 0.12, 0.31, 0.075, 0.05, 0.055);
+    top(B, pembe, 0.31, 0.142, 0.363, 0.018, 0.013, 0.012);
+    top(B, ak, 0.16, 0.045, 0.33, 0.12, 0.045, 0.055, 0, 0.3);
+    const ky = new THREE.CatmullRomCurve3([[-0.36, 0.1, -0.1], [-0.5, 0.07, 0.12], [-0.34, 0.07, 0.34], [-0.05, 0.07, 0.4], [0.05, 0.08, 0.37]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
+    this.kuyruk = new THREE.Mesh(new THREE.TubeGeometry(ky, 30, 0.055, 12), koyu);
+    this.kuyruk.castShadow = true;
+    birlestir(G);
+    birlestir(B);
+    // Minder
+    const mn = new THREE.Mesh(new RoundedBoxGeometry(1.05, 0.12, 0.85, 4, 0.055), mal(0x2f5d8a, 0.95));
+    mn.position.y = 0.05;
+    mn.castShadow = mn.receiveShadow = true;
+    const ic = new THREE.Group();
+    ic.position.y = 0.09;
+    ic.add(G, B, this.kuyruk);
+    this.kedi.add(mn, ic);
+    this.kedi.position.set(-1.62, 0, 1.72);
+    this.kedi.rotation.y = 0.3;
+    this.g.add(this.isiklar, this.kedi);
+    this.susle(null);
+  }
+
+  /** null: kart yok, sade dükkân. */
+  susle(s: { duvar: number; isik: boolean; kedi: boolean } | null): void {
+    this.sivaM.color.setHex(DUVARLAR[s?.duvar ?? 0]);
+    this.isiklar.visible = !!s?.isik;
+    this.kedi.visible = !!s?.kedi;
   }
 
   rafDolu(kac: number): void {
@@ -303,6 +389,12 @@ export class Dukkan implements Zemin {
 
   guncelle(dt: number): void {
     this.z += dt;
+    if (this.kedi.visible) {
+      const n = Math.sin(this.z * 1.5) * 0.5 + 0.5;
+      this.kediGovde.scale.set(1, 1 + n * 0.045, 1 + n * 0.02);
+      this.kuyruk.rotation.y = 0.05 * Math.sin(this.z * 0.6) ** 9;
+    }
+    if (this.isiklar.visible && !this.hareketAz) this.ampul.forEach((a, i) => { a.emissiveIntensity = 0.95 + 0.25 * Math.sin(this.z * 1.1 + i * 2.1); });
     this.suSeviye += (this.suHedef - this.suSeviye) * Math.min(1, dt * 1.6);
     this.su.visible = this.suSeviye > 0.006;
     if (this.su.visible) {

@@ -9,7 +9,7 @@ export function tuval(w: number, h: number): [HTMLCanvasElement, CanvasRendering
   return [c, c.getContext('2d')!];
 }
 
-function dokuYap(c: HTMLCanvasElement, renk = true): THREE.CanvasTexture {
+export function dokuYap(c: HTMLCanvasElement, renk = true): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
   if (renk) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;

@@ -1,7 +1,18 @@
 /** Müşteri emu: tüylü gövde, kıvrılan boyun, kırpan gözler. */
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { birlestir, mal } from './birlestir';
+import type { Musteri } from '../esya/hepsi';
 import { rastgele } from '../sim/rastgele';
+
+/** Boy, tüy rengi ve ses kalınlığı; aksesuarlar aşağıda kurulur. */
+const HUY: Record<Musteri, { boy: number; tuy: number; ses: number }> = {
+  sukran: { boy: 1, tuy: 0xffffff, ses: 1.12 },
+  nuri: { boy: 1.02, tuy: 0xffe2b8, ses: 0.95 },
+  kaptan: { boy: 1.07, tuy: 0xd2d6da, ses: 0.8 },
+  defne: { boy: 0.72, tuy: 0xffd9ae, ses: 1.7 },
+  hikmet: { boy: 0.97, tuy: 0xc8a58c, ses: 1.0 },
+};
 
 
 function tuy(): THREE.BufferGeometry {
@@ -22,6 +33,11 @@ export class Emu {
   private readonly boyun: THREE.Mesh;
   private readonly kapak: THREE.Mesh[] = [];
   private readonly inci: THREE.Mesh[] = [];
+  /** Müşteriye göre görünen baş ve boyun takıları. */
+  private readonly basTaki = {} as Record<Musteri, THREE.Group>;
+  private readonly boyunTaki = {} as Record<Musteri, THREE.Group>;
+  private readonly tuyM = [mal(0xffffff, 0.95).clone(), mal(0xffffff, 0.95).clone()] as THREE.MeshStandardMaterial[];
+  kim: Musteri = 'sukran';
   private readonly boyunTuy: THREE.InstancedMesh;
   private readonly boyunTuyV: { t: number; a: number; b: number }[] = [];
   private z = Math.random() * 9;
@@ -42,7 +58,7 @@ export class Emu {
     govde.position.y = 0.85;
     // Tüyler alttan üste sıralanır, kiremit gibi üst üste biner.
     const N = 760, tg = tuy();
-    const tuyler = new THREE.InstancedMesh(tg, mal(0xffffff, 0.95), N);
+    const tuyler = new THREE.InstancedMesh(tg, this.tuyM[0], N);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), n = new THREE.Vector3(), asagi = new THREE.Vector3();
     const x = new THREE.Vector3(), y = new THREE.Vector3(), p = new THREE.Vector3();
     for (let i = 0; i < N; i++) {
@@ -75,7 +91,7 @@ export class Emu {
     this.boyun.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array((S + 1) * (U + 1) * 3), 3));
     this.boyun.geometry.setIndex(ix);
     const BT = 230;
-    this.boyunTuy = new THREE.InstancedMesh(tg, mal(0xffffff, 0.95), BT);
+    this.boyunTuy = new THREE.InstancedMesh(tg, this.tuyM[1], BT);
     this.boyunTuy.frustumCulled = false;
     for (let i = 0; i < BT; i++) {
       const t = (i / BT) ** 1.55 * 0.9;
@@ -85,7 +101,9 @@ export class Emu {
     }
 
     this.yapBas(r);
-    birlestir(this.bas, [this.alt, ...this.kapak]);
+    this.takilar();
+    birlestir(this.bas, [this.alt, ...this.kapak, ...Object.values(this.basTaki)]);
+    for (const t of [...Object.values(this.basTaki), ...Object.values(this.boyunTaki)]) birlestir(t);
     this.g.add(govde, tuyler, this.boyun, this.boyunTuy, this.bas);
     // Şükran Hanım'ın inci kolyesi.
     const im = mal(0xf6ecdc, 0.22);
@@ -94,12 +112,14 @@ export class Emu {
       this.inci.push(k);
       this.g.add(k);
     }
+    this.g.add(...Object.values(this.boyunTaki));
     this.g.position.set(6, 0, -2.35);
+    this.ol('sukran');
     this.guncelle(0.016);
   }
 
   private yapBas(r: () => number): void {
-    const b = this.bas, deri = mal(0x9db4bb, 0.75), koyu = mal(0x2c211c, 0.95);
+    const gz = new THREE.Group(), b = this.bas, deri = mal(0x9db4bb, 0.75), koyu = mal(0x2c211c, 0.95);
     const k = new THREE.Mesh(new THREE.SphereGeometry(0.33, 32, 24), deri);
     k.scale.set(0.95, 0.92, 1.12);
     k.castShadow = true;
@@ -160,11 +180,11 @@ export class Emu {
       const sap = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.36, 8), cam.material);
       sap.position.set(s * 0.325, 0.09, 0.18);
       sap.rotation.x = Math.PI / 2;
-      b.add(cam, sap);
+      gz.add(cam, sap);
     }
     const kopru = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.011, 8, 16, Math.PI), mal(0xe0ac4c, 0.25, 1));
     kopru.position.set(0, 0.075, 0.4);
-    b.add(kopru);
+    gz.add(kopru);
     // Yakasına değil tepesine taktığı kırmızı çiçek
     const cic = new THREE.Group(), yp = mal(0xbe4228, 0.7);
     for (let i = 0; i < 6; i++) {
@@ -178,8 +198,85 @@ export class Emu {
     cic.add(o);
     cic.position.set(0.25, 0.24, 0.1);
     cic.rotation.set(-0.35, 0.75, 0);
-    b.add(cic);
+    gz.add(cic);
+    this.basTaki.sukran = gz;
+    b.add(gz);
   }
+
+  /** Öteki müşterilerin takıları. Baş takıları baş, boyun takıları boyun halkası uzayındadır. */
+  private takilar(): void {
+    const ag = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, k?: (m: THREE.Mesh) => void) => {
+      const a = new THREE.Mesh(g, m);
+      a.position.set(x, y, z);
+      k?.(a);
+      return a;
+    };
+    const torna = (n: [number, number][]) => new THREE.LatheGeometry(new THREE.SplineCurve(n.map(([a, b]) => new THREE.Vector2(a, b))).getPoints(36), 36);
+    const grup = () => new THREE.Group();
+    const KIREMIT = mal(0xbe4228, 0.75), KREM = mal(0xfff0d6, 0.75), LACI = mal(0x2f5d8a, 0.7), ALTIN = mal(0xf6b840, 0.6), PIR = mal(0xe0ac4c, 0.25, 1), KECE = mal(0x5a3524, 0.9);
+
+    // Nuri: kiremit-krem çizgili atkı ve bere
+    const nb = grup(), bere = torna([[0, 0.4], [0.16, 0.38], [0.29, 0.26], [0.345, 0.1], [0.335, 0.04]]);
+    nb.add(ag(bere, KIREMIT, 0, 0.05, -0.03, (m) => { m.rotation.x = -0.24; }), ag(new THREE.TorusGeometry(0.335, 0.045, 12, 40), KREM, 0, 0.12, -0.035, (m) => { m.rotation.x = Math.PI / 2 - 0.24; }),
+      ag(new THREE.IcosahedronGeometry(0.085, 2), KREM, 0, 0.48, -0.14));
+    this.basTaki.nuri = nb;
+    const na = grup();
+    for (let i = 0; i < 3; i++) na.add(ag(new THREE.TorusGeometry(0.33 + i * 0.012, 0.075, 12, 40), i % 2 ? KREM : KIREMIT, 0, 0.1 - i * 0.105, 0, (m) => { m.rotation.x = Math.PI / 2; }));
+    for (let i = 0; i < 8; i++) na.add(ag(new RoundedBoxGeometry(0.2, 0.115, 0.05, 2, 0.02), i % 2 ? KREM : KIREMIT, 0.13 + i * 0.008, -0.2 - i * 0.105, 0.4 + Math.min(i, 4) * 0.035, (m) => { m.rotation.set(-0.25, 0, 0.07); }));
+    this.boyunTaki.nuri = na;
+
+    // Kaptan: beyaz şapka, lacivert fular
+    const kb = grup();
+    kb.add(ag(torna([[0, 0.3], [0.3, 0.29], [0.43, 0.24], [0.42, 0.18], [0.335, 0.12]]), mal(0xf7f0e4, 0.6), 0, 0.06, -0.04, (m) => { m.rotation.x = -0.12; }),
+      ag(new THREE.CylinderGeometry(0.338, 0.338, 0.12, 40, 1, true), mal(0x1f3550, 0.7), 0, 0.14, -0.035, (m) => { m.rotation.x = -0.12; }),
+      ag(new THREE.TorusGeometry(0.339, 0.014, 8, 40), PIR, 0, 0.1, -0.03, (m) => { m.rotation.x = Math.PI / 2 - 0.12; }),
+      ag(new THREE.SphereGeometry(0.34, 32, 10, 0.35, Math.PI - 0.7, 1.35, 0.3), mal(0x1a1614, 0.25, 0, { side: THREE.DoubleSide }), 0, 0.02, 0.09, (m) => { m.scale.set(1, 0.6, 1.25); m.rotation.x = 0.1; }));
+    // Şapkanın önünde küçük çapa
+    const cp = grup();
+    cp.add(ag(new THREE.CylinderGeometry(0.01, 0.01, 0.11, 8), PIR, 0, 0, 0), ag(new THREE.TorusGeometry(0.018, 0.007, 8, 16), PIR, 0, 0.066, 0), ag(new THREE.TorusGeometry(0.045, 0.01, 8, 18, Math.PI), PIR, 0, -0.012, 0, (m) => { m.rotation.z = Math.PI; }), ag(new THREE.CylinderGeometry(0.008, 0.008, 0.07, 8), PIR, 0, 0.035, 0, (m) => { m.rotation.z = Math.PI / 2; }));
+    cp.position.set(0, 0.245, 0.35);
+    cp.rotation.x = 0.12;
+    kb.add(cp);
+    this.basTaki.kaptan = kb;
+    const ka = grup();
+    ka.add(ag(new THREE.TorusGeometry(0.31, 0.06, 12, 40), LACI, 0, 0, 0, (m) => { m.rotation.x = Math.PI / 2 + 0.12; }), ag(new THREE.SphereGeometry(0.08, 16, 12), LACI, 0, -0.05, 0.36),
+      ...[-1, 1].map((s) => ag(new THREE.ConeGeometry(0.1, 0.3, 14), LACI, s * 0.08, -0.2, 0.4, (m) => { m.scale.z = 0.35; m.rotation.set(-0.2, 0, s * 0.4); })));
+    this.boyunTaki.kaptan = ka;
+
+    // Defne: kocaman kurdele, boynunda düdük
+    const db = grup();
+    for (const s of [-1, 1]) db.add(ag(new THREE.SphereGeometry(0.17, 20, 16), KIREMIT, s * 0.17, 0.42, 0.02, (m) => { m.scale.set(1, 0.72, 0.42); m.rotation.z = s * 0.42; }), ag(new THREE.ConeGeometry(0.075, 0.2, 12), KIREMIT, s * 0.07, 0.31, 0.06, (m) => { m.scale.z = 0.4; m.rotation.z = s * 0.5; }));
+    db.add(ag(new THREE.SphereGeometry(0.066, 16, 12), ALTIN, 0, 0.4, 0.06));
+    this.basTaki.defne = db;
+    const da = grup();
+    da.add(ag(new THREE.TorusGeometry(0.31, 0.02, 10, 40), ALTIN, 0, 0, 0, (m) => { m.rotation.x = Math.PI / 2 + 0.25; }), ag(new THREE.CylinderGeometry(0.07, 0.07, 0.07, 20), PIR, 0, -0.16, 0.38, (m) => { m.rotation.z = Math.PI / 2; }), ag(new RoundedBoxGeometry(0.06, 0.05, 0.15, 2, 0.01), PIR, 0, -0.12, 0.45));
+    this.boyunTaki.defne = da;
+
+    // Hikmet: fötr şapka, tek gözlük, papyon
+    const hb = grup();
+    hb.add(ag(torna([[0, 0.36], [0.17, 0.4], [0.25, 0.36], [0.29, 0.14], [0.33, 0.1], [0.5, 0.12], [0.52, 0.1], [0.5, 0.085], [0.3, 0.07]]), KECE, 0, 0.1, -0.05, (m) => { m.rotation.set(-0.16, 0, 0.09); }),
+      ag(new THREE.CylinderGeometry(0.283, 0.296, 0.08, 36, 1, true), KIREMIT, -0.015, 0.265, -0.075, (m) => { m.rotation.set(-0.16, 0, 0.09); }),
+      ag(new THREE.TorusGeometry(0.142, 0.014, 10, 40), PIR, 0.178, 0.068, 0.385, (m) => { m.rotation.y = 0.28; }));
+    const zn = new THREE.CatmullRomCurve3([[0.31, 0.03, 0.35], [0.36, -0.15, 0.3], [0.32, -0.38, 0.2]].map((p) => new THREE.Vector3(...(p as [number, number, number]))));
+    hb.add(ag(new THREE.TubeGeometry(zn, 20, 0.008, 6), PIR, 0, 0, 0));
+    this.basTaki.hikmet = hb;
+    const ha = grup();
+    for (const s of [-1, 1]) ha.add(ag(new THREE.ConeGeometry(0.115, 0.2, 18), LACI, s * 0.11, -0.03, 0.38, (m) => { m.rotation.z = s * Math.PI / 2; m.scale.z = 0.5; }));
+    ha.add(ag(new THREE.SphereGeometry(0.052, 14, 10), ALTIN, 0, -0.03, 0.4), ag(new THREE.TorusGeometry(0.3, 0.028, 10, 40), LACI, 0, 0, 0, (m) => { m.rotation.x = Math.PI / 2 + 0.1; }));
+    this.boyunTaki.hikmet = ha;
+    this.boyunTaki.sukran = grup();
+    for (const [k, t] of Object.entries(this.basTaki)) if (k !== 'sukran') this.bas.add(t);
+  }
+
+  /** Sahneye giren müşteriyi seçer. */
+  ol(kim: Musteri): void {
+    this.kim = kim;
+    for (const t of [this.basTaki, this.boyunTaki]) for (const [k, g] of Object.entries(t)) g.visible = k === kim;
+    for (const i of this.inci) i.visible = kim === 'sukran';
+    this.g.scale.setScalar(HUY[kim].boy);
+    for (const m of this.tuyM) m.color.setHex(HUY[kim].tuy);
+  }
+  get ses(): number { return HUY[this.kim].ses; }
 
   gel(): void { this.hedefX = 0; }
   git(): void { this.hedefX = 6; }
@@ -254,7 +351,15 @@ export class Emu {
       this.boyunTuy.setMatrixAt(i, m.compose(h, q, bo.setScalar(v.b)));
     });
     this.boyunTuy.instanceMatrix.needsUpdate = true;
-    this.inci.forEach((k, i) => {
+    const tk = this.boyunTaki[this.kim];
+    if (tk) {
+      yer(0.6, 0, 0, h);
+      tk.position.copy(o);
+      y.copy(t).normalize();
+      zz.crossVectors(X, y).normalize();
+      tk.quaternion.setFromRotationMatrix(m.makeBasis(X, y, zz));
+    }
+    if (this.kim === 'sukran') this.inci.forEach((k, i) => {
       const f = (i / this.inci.length) * Math.PI * 2 - Math.PI / 2;
       yer(0.5 - 0.055 * Math.sin(f) * -1, f, cap(0.5) + 0.085, h);
       k.position.copy(h);

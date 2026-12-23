@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { cezve } from '../src/esya/cezve';
 import { ESYALAR } from '../src/esya/hepsi';
-import { BITIS, Kir, type Islem } from '../src/sim/kir';
+import { BITIS, Kir } from '../src/sim/kir';
+import type { FircaIslem as Islem } from '../src/sim/islem';
 import { b64Oku, b64Yaz, bosKayit, kayitOku, rafaKoy } from '../src/sim/kayit';
 import { Yuzey, yamaNormali, type V3 } from '../src/sim/yuzey';
 
+const L = cezve.islemler;
 const yuzey = new Yuzey(cezve.yamalar);
 const kir = new Kir(yuzey, 5);
 const nokta = (i: number): [V3, V3] => [
@@ -104,11 +106,11 @@ describe('işlemler', () => {
     for (let i = 0; i < yuzey.n; i += 700) { const [p, n] = nokta(i); kir.damga(p, n, 0.15, 0.6); }
     const o = kir.oran, v = b64Oku(b64Yaz(kir.sakla()))!;
     expect(o).toBeGreaterThan(0.1);
-    kir.yukle(islem, v);
+    kir.yukle(L, L.indexOf(islem), v);
     expect(Math.abs(kir.oran - o)).toBeLessThan(0.03);
   });
   it('uymayan veri işlemi baştan başlatır', () => {
-    kir.yukle('kopuk', new Uint8Array(3));
+    kir.yukle(L, 1, new Uint8Array(3));
     expect(kir.oran).toBe(0);
   });
 });

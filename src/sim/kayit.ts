@@ -1,5 +1,5 @@
 /** Kayıt biçimi. Bozuk ya da eski kayıt oyunu asla durdurmaz, okunabilen kısmı alınır. */
-import type { Islem } from './kir';
+import type { Islem } from './islem';
 
 export interface YarimIs { esya: string; tohum: number; adim: number; veri: string | null }
 export interface BitenEsya { esya: string; tohum: number; tarih: string; kac: number }
@@ -10,12 +10,19 @@ export interface Kayit {
   ayar: { ses: boolean; muzik: boolean; titresim: boolean };
   /** Gösterilmiş öğretici adımları. */
   ogrenildi: string[];
+  dil: 'tr' | 'en' | null;
+  /** Son bilinen abonelik; mağaza cevap verene kadar geçerlidir. */
+  usta: boolean;
+  /** Koli takviminin başladığı gün. */
+  koliBas: string | null;
+  gun: { tarih: string; say: number; son: string } | null;
+  /** Usta Kart kendiliğinden bir kez gösterilir. */
+  teklif: boolean;
+  sus: { duvar: number; isik: boolean; kedi: boolean };
 }
 
-export const ISLEMLER: Islem[] = ['kazima', 'kopuk', 'yikama', 'parlatma'];
-
 export function bosKayit(): Kayit {
-  return { surum: 1, is: null, raf: [], ayar: { ses: true, muzik: true, titresim: true }, ogrenildi: [] };
+  return { surum: 1, is: null, raf: [], ayar: { ses: true, muzik: true, titresim: true }, ogrenildi: [], dil: null, usta: false, koliBas: null, gun: null, teklif: false, sus: { duvar: 0, isik: true, kedi: true } };
 }
 
 type Nesne = Record<string, unknown>;
@@ -48,6 +55,18 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
   const a = nesne(h.ayar);
   if (a) for (const s of ['ses', 'muzik', 'titresim'] as const) if (typeof a[s] === 'boolean') k.ayar[s] = a[s];
   if (Array.isArray(h.ogrenildi)) k.ogrenildi = h.ogrenildi.filter((x): x is string => typeof x === 'string');
+  if (h.dil === 'tr' || h.dil === 'en') k.dil = h.dil;
+  k.usta = h.usta === true;
+  k.teklif = h.teklif === true;
+  const gunMu = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
+  if (gunMu(h.koliBas)) k.koliBas = h.koliBas;
+  const g = nesne(h.gun);
+  if (g && gunMu(g.tarih) && tam(g.say)) k.gun = { tarih: g.tarih, say: g.say, son: var_(g.son) ? g.son : '' };
+  const s = nesne(h.sus);
+  if (s) {
+    if (tam(s.duvar) && s.duvar < 4) k.sus.duvar = s.duvar;
+    for (const q of ['isik', 'kedi'] as const) if (typeof s[q] === 'boolean') k.sus[q] = s[q];
+  }
   return k;
 }
 
