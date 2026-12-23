@@ -11,12 +11,12 @@ Eski eşyaları temizleyip onardığın, süresiz ve kaybetmesiz 3D oyun (iOS, A
 Vite + TypeScript + Three.js + Capacitor (iOS, SPM); Emu Kent ile aynı kurulum. Arayüz HTML/CSS, sahne WebGL.
 Kayıt `@capacitor/preferences`, titreşim `@capacitor/haptics`, abonelik RevenueCat (`@revenuecat/purchases-capacitor`). Hesap ve reklam yok.
 Dikey ekran, tek elle oynanır. Hedef 60 fps; piksel oranı en çok 2.
-Komutlar kurulumla birlikte gelecek: `npm run dev`, `npm test`, `npm run build`, `npm run ios`.
+Komutlar: `npm run dev`, `npm test`, `npm run build`. `npm run ios` iOS projesiyle birlikte (7. adım) gelecek.
 
 ## Durum
 - [x] Marka: `brand/logo.py` → `public/brand/*`, `brand/ikon_1024.png`, `brand/splash_2732.png`. Örnek kare: `brand/splash_ornek.png`
 - [x] Yazı tipleri: `public/fonts` (Baloo 2, Figtree)
-- [ ] 1. Kurulum: Vite, TypeScript, Three.js, vitest
+- [x] 1. Kurulum: Vite, TypeScript, Three.js, vitest
 - [ ] 2. **Dikey dilim: tek eşya (bakır cezve), pas kazıma + köpük + yıkama + parlatma.** Bu his iyi olmadan içerik üretme
 - [ ] 3. Splash, dükkân ekranı, raf, kayıt, öğretici
 - [ ] 4. Kalan işlemler ve 12 eşyalık başlangıç koleksiyonu
