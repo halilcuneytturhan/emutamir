@@ -1,0 +1,42 @@
+import type { Islem } from '../sim/kir';
+
+export const tr = {
+  islem: { kazima: 'Pası kazı', kopuk: 'Köpükle', yikama: 'Yıka', parlatma: 'Parlat' } satisfies Record<Islem, string>,
+  once_alet: { kazima: 'Önce pas kazınacak.', kopuk: 'Sıra köpükte.', yikama: 'Önce durulanacak.', parlatma: 'Sıra bezde.' } satisfies Record<Islem, string>,
+  ogret: {
+    kazima: 'Pasın üstünde parmağını gezdir',
+    cevir: 'Boş yerden tutup çevir',
+    alet: 'Sıradaki alet panoda',
+  },
+  tezgaha: 'Tezgâha al',
+  devam: 'Kaldığın yerden devam et',
+  dinle: 'Buyurun',
+  teslim: 'Teslim et',
+  rafa: 'Rafa koy',
+  zil: 'Zili çal',
+  raf: 'Raf',
+  dukkan: 'Dükkâna dön',
+  once: 'Önce',
+  sonra: 'Sonra',
+  ses: 'Ses',
+  muzik: 'Müzik',
+  titresim: 'Titreşim',
+  kapat: 'Kapat',
+  ayarlar: 'Ayarlar',
+  bosDukkan: 'Dükkân sakin. Zili çalarsan duyan gelir.',
+  rafIpucu: 'Eşyaya dokun',
+  acilis: 'Emu Tamir açılıyor',
+  hata: 'Bu cihazda 3B görüntü açılamadı. Uygulamayı kapatıp yeniden açmayı dene.',
+  kacKez: (n: number) => (n > 1 ? `${n} kez tamir edildi` : ''),
+  esya: {
+    cezve: {
+      ad: 'Bakır cezve',
+      musteri: 'Şükran Hanım',
+      dert: ['Daha dün aldım bunu.', 'Dünden beri de ocakta unutmuşum.'],
+      yine: ['Daha dün yaptırdım.', 'Akşam yine ocakta unutmuşum.'],
+      teslim: ['Aldığım günkü gibi olmuş. Yani dünkü gibi.', 'Evde ocak tehlikeli, bu sende kalsın.'],
+      yineTeslim: ['Bu sefer gözüm üstünde olacaktı.', 'En iyisi sende dursun.'],
+      hikaye: 'Şükran Hanım’a göre dün alınmış. Altındaki pas en az yirmi yıllıktı, üstüne gitmedik.',
+    },
+  } as Record<string, { ad: string; musteri: string; dert: string[]; yine: string[]; teslim: string[]; yineTeslim: string[]; hikaye: string }>,
+};

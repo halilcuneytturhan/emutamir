@@ -17,13 +17,22 @@ Komutlar: `npm run dev`, `npm test`, `npm run build`. `npm run ios` iOS projesiy
 - [x] Marka: `brand/logo.py` → `public/brand/*`, `brand/ikon_1024.png`, `brand/splash_2732.png`. Örnek kare: `brand/splash_ornek.png`
 - [x] Yazı tipleri: `public/fonts` (Baloo 2, Figtree)
 - [x] 1. Kurulum: Vite, TypeScript, Three.js, vitest
-- [ ] 2. **Dikey dilim: tek eşya (bakır cezve), pas kazıma + köpük + yıkama + parlatma.** Bu his iyi olmadan içerik üretme
-- [ ] 3. Splash, dükkân ekranı, raf, kayıt, öğretici
+- [x] 2. **Dikey dilim: tek eşya (bakır cezve), pas kazıma + köpük + yıkama + parlatma.** Bu his iyi olmadan içerik üretme
+- [x] 3. Splash, dükkân ekranı, raf, kayıt, öğretici
 - [ ] 4. Kalan işlemler ve 12 eşyalık başlangıç koleksiyonu
 - [ ] 5. Usta Kart (abonelik), ayarlar, TR/EN
 - [ ] 6. 8 haftalık koli (haftada 3 eşya)
 - [ ] 7. iOS projesi, ikon seti, TestFlight akışı, gizlilik sayfası, mağaza metinleri
 - [ ] 8. Baştan sona oynayarak test, ekran görüntüleri
+
+### Kodun düzeni
+- `src/sim`: yüzey atlası (`yuzey`), kir ve işlemler (`kir`), kayıt. `src/esya`: eşya modelleri, saf fonksiyon; `hepsi.ts` sırayı tutar.
+- `src/sahne`: three tarafı. `src/oyun.ts`: akış, girdi, kamera. `src/arayuz`: HTML. `src/metin/tr.ts`: bütün metinler.
+- Maske işlemcide tutulur (512², `Kir.maske`), değişen satırlar GPU'ya yüklenir; geri okuma yoktur. Fırça 3B uzaklıkla çalışır.
+- Yeni eşya: `cezve.ts` gibi yamalar yaz, `hepsi.ts`e ve `tr.ts`e ekle. `agirlik: 0` yerler kendiliğinden temizlenir.
+- Görünen yüz bitince eşya kirli yüzünü kendisi döner; %80'den sonra fırça genişler.
+- Yeni eşya kalmayınca zil, eski müşteriyi aynı eşyayla geri getirir.
+- Henüz gerçek iPhone'da denenmedi: kare hızı, açılış süresi (hedef 2,5 sn), ses ve titreşim cihazda ayarlanacak.
 
 ## Oyun
 Akış: müşteri emu gelir, eşyayı bırakır ve iki cümlelik derdini anlatır → tezgâhta işlemler → önce/sonra karşılaştırması → müşteri teslim alır ya da "sende kalsın" der → raf.
