@@ -9,7 +9,7 @@ Eski eşyaları temizleyip onardığın, süresiz ve kaybetmesiz 3D oyun (iOS, A
 
 ## Teknoloji
 Vite + TypeScript + Three.js + Capacitor (iOS, SPM); Emu Kent ile aynı kurulum. Arayüz HTML/CSS, sahne WebGL.
-Kayıt `@capacitor/preferences`, titreşim `@capacitor/haptics`, abonelik RevenueCat (`@revenuecat/purchases-capacitor`). Hesap ve reklam yok.
+Kayıt `@capacitor/preferences`, titreşim `@capacitor/haptics`, abonelik RevenueCat (`@revenuecat/purchases-capacitor`), reklam AdMob (`src/reklam.ts` + `plugins/reklam`, resmî SDK). Hesap yok.
 Dikey ekran, tek elle oynanır. Hedef 60 fps; piksel oranı en çok 2.
 Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: derler, eşitler, Xcode'u açar). Capacitor CLI Node 24 ister.
 
@@ -22,8 +22,9 @@ Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: der
 - [x] 4. Kalan işlemler ve 12 eşyalık başlangıç koleksiyonu
 - [x] 5. Usta Kart (abonelik), ayarlar, TR/EN
 - [x] 6. 8 haftalık koli (haftada 3 eşya)
+- [x] 6b. Reklam: günlük hak bitince ödüllü reklam (+1 eşya, günde 3), iş bitip dükkâna dönünce geçiş reklamı
 - [x] 7. iOS projesi, ikon seti, TestFlight akışı, gizlilik sayfası, mağaza metinleri
-- [x] 8. Baştan sona oynayarak test, ekran görüntüleri (`magaza/ekran`, 1320×2868). 36 eşya tarayıcıda botla bitirildi; iPhone denemesi bekliyor
+- [x] 8. Baştan sona oynayarak test, ekran görüntüleri (`magaza/ekran/6.9` 1320×2868, `magaza/ekran/6.3` 1206×2622; `arac/ekran_cek.mjs` + `ekran_kur.mjs` üretir). 36 eşya tarayıcıda botla bitirildi; iPhone denemesi bekliyor
 
 ### Kodun düzeni
 - `src/sim`: yüzey atlası (`yuzey`), fırçalı işler (`kir`), vida ve parça (`elisi`), kayıt, erişim kuralları (`erisim`: günlük hak, koli takvimi, teklif zamanı).
@@ -74,10 +75,15 @@ Eşyalarda gerçek marka, logo ya da tanınan bir ürünün birebir tasarımı k
 
 ## Usta Kart (abonelik)
 - **Ücretsiz:** başlangıç koleksiyonu, ardından günde 1 eşya. Biten eşyalar hep oyuncuda kalır.
-- **Usta Kart:** sınırsız tamir, her hafta yeni koli, özel aletler, dükkân süsleri. Haftalık ve yıllık seçenek; fiyatlar mağazadan okunur, koda yazılmaz.
+- **Usta Kart:** reklamsız, sınırsız tamir, her hafta yeni koli, özel aletler, dükkân süsleri. Haftalık, aylık ve yıllık seçenek; fiyatlar mağazadan okunur, koda yazılmaz.
 - İlk teklif en erken 3. eşyadan sonra gösterilir. Kapat düğmesi baştan görünür. Yenilenme koşulu, fiyat, geri yükleme, gizlilik ve şartlar bağlantıları ekranda. Sahte geri sayım ve sahte indirim yok.
 - Abonelik biterse ilerleme silinmez, yalnız yeni abone içeriği kapanır.
 - Mağazada "her hafta yeni koli" vaadi, yalnız hazır koliler kadar verilebilir. 8 koli bitmeden yayına çıkma.
+
+## Reklam (kullanıcı kararı, 24 Aralık 2026)
+- Yalnız iki yer: günlük hak dolunca isteğe bağlı ödüllü reklam (+1 eşya, günde en çok 3) ve eşya rafa konup dükkâna dönülünce geçiş reklamı (ilk 3 eşyada yok, en sık 4 dakikada bir). Tamir sırasında reklam çıkmaz.
+- Usta Kart varken SDK hiç başlatılmaz. Kişiselleştirilmemiş (npa=1), G derecesi, ATT istenmez; AB'de Google onay formu.
+- Kimlikler koda yazılmaz: `ADMOB_APP_ID_IOS`, `ADMOB_REWARDED_IOS`, `ADMOB_INTERSTITIAL_IOS`. Kimlik yoksa reklam hiç görünmez; tarayıcıda deneme perdesi çıkar.
 
 ## Görsel dil
 - Renkler: kiremit `#86261A` (splash zemini), açık kiremit `#BE4228`, altın `#F6B840`, krem `#FFF0D6`, ceviz `#5A3524`, usta tulumu mavisi `#2F5D8A` (az, vurgu için).
@@ -94,5 +100,5 @@ Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hız�
 
 ## Yayın
 - `halilcuneytturhan/emuastro` deposundaki `.github/workflows/ios-testflight.yml` akışını Capacitor'a uyarla (imzasız arşiv + bulut imzalama).
-  Secret'lar: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`, `REVENUECAT_IOS_KEY`. Değerlerini kullanıcı girer; koda ya da sohbete yazılmaz.
+  Secret'lar: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`, `REVENUECAT_IOS_KEY` ve üç AdMob kimliği. Değerlerini kullanıcı girer; koda ya da sohbete yazılmaz.
 - Önerilen paket kimliği: `com.emutamir.app`. "Emu Tamir" adı App Store Connect'te alınarak kesinleşir.

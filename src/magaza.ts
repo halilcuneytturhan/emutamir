@@ -5,7 +5,7 @@ import type { CustomerInfo, PurchasesPackage } from '@revenuecat/purchases-capac
 export const HAK = 'usta';
 const ANAHTAR: string = import.meta.env.VITE_REVENUECAT_IOS_KEY ?? '';
 
-export interface Paket { sure: 'hafta' | 'yil'; fiyat: string; paket: PurchasesPackage | null }
+export interface Paket { sure: 'hafta' | 'ay' | 'yil'; fiyat: string; paket: PurchasesPackage | null }
 export type AlisSonucu = 'oldu' | 'vazgecti' | 'bekliyor' | 'hata';
 
 export class Magaza {
@@ -38,9 +38,10 @@ export class Magaza {
   }
 
   async paketler(): Promise<Paket[]> {
-    if (this.deneme) return [{ sure: 'yil', fiyat: '₺000,00', paket: null }, { sure: 'hafta', fiyat: '₺00,00', paket: null }];
+    if (this.deneme) return [{ sure: 'yil', fiyat: '₺449,99', paket: null }, { sure: 'ay', fiyat: '₺49,99', paket: null }, { sure: 'hafta', fiyat: '₺29,99', paket: null }];
     const o = (await (await this.baglan()).P.getOfferings()).current, l: Paket[] = [];
     if (o?.annual) l.push({ sure: 'yil', fiyat: o.annual.product.priceString, paket: o.annual });
+    if (o?.monthly) l.push({ sure: 'ay', fiyat: o.monthly.product.priceString, paket: o.monthly });
     if (o?.weekly) l.push({ sure: 'hafta', fiyat: o.weekly.product.priceString, paket: o.weekly });
     if (!l.length) throw new Error('teklif boş');
     return l;

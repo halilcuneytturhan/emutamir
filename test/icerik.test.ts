@@ -3,7 +3,7 @@ import { ESYALAR, ICERIK, MUSTERI } from '../src/esya/hepsi';
 import en from '../src/metin/en';
 import tr from '../src/metin/tr';
 import { elisiOku, elisiYaz, Takma, Vidalama } from '../src/sim/elisi';
-import { basladi, esyaDurumu, gunDoldu, gunFarki, koliBaslat, koliKalan, siradaki, teklifZamani } from '../src/sim/erisim';
+import { basladi, EK_HAK, ekHakKalan, ekHakVer, esyaDurumu, gunDoldu, gunFarki, koliBaslat, koliKalan, siradaki, teklifZamani } from '../src/sim/erisim';
 import type { Islem } from '../src/sim/islem';
 import { bosKayit, kayitOku, rafaKoy } from '../src/sim/kayit';
 
@@ -113,8 +113,37 @@ describe('erişim', () => {
   });
   it('yeni alanlar kayıtta gidip gelir', () => {
     const k = bitir(['cezve']);
-    Object.assign(k, { dil: 'en', usta: true, koliBas: G, teklif: true, gun: { tarih: G, say: 1, son: 'cezve' }, sus: { duvar: 3, isik: false, kedi: true } });
+    Object.assign(k, { dil: 'en', usta: true, koliBas: G, teklif: true, gun: { tarih: G, say: 1, son: 'cezve', ek: 2 }, sus: { duvar: 3, isik: false, kedi: true } });
     expect(kayitOku(JSON.stringify(k), ESYALAR)).toEqual(k);
     expect(kayitOku('{"raf":[],"sus":{"duvar":99},"koliBas":"dün","gun":5,"dil":"xx"}', ESYALAR)).toEqual(bosKayit());
+  });
+});
+
+describe('reklamla ek hak', () => {
+  const dolu = () => { const k = bitir(ICERIK.sandik); koliBaslat(k, ICERIK, false, G); return k; };
+  it('her izleme bir eşya açar, günde en çok üç kez', () => {
+    const k = dolu();
+    for (let i = 0; i < EK_HAK; i++) {
+      basladi(k, ICERIK, 'cezve', G);
+      expect(gunDoldu(k, ICERIK, false, G)).toBe(true);
+      expect(ekHakKalan(k, G)).toBe(EK_HAK - i);
+      ekHakVer(k, G);
+      expect(gunDoldu(k, ICERIK, false, G)).toBe(false);
+      expect(siradaki(k, ICERIK, false, G)).not.toBeNull();
+    }
+    basladi(k, ICERIK, 'cezve', G);
+    ekHakVer(k, G);
+    expect(gunDoldu(k, ICERIK, false, G)).toBe(true);
+    expect(k.gun!.ek).toBe(EK_HAK);
+  });
+  it('ertesi gün sıfırlanır, eski kayıtta alan yoksa 0 sayılır', () => {
+    const k = dolu();
+    basladi(k, ICERIK, 'cezve', G);
+    ekHakVer(k, G);
+    expect(ekHakKalan(k, '2026-03-02')).toBe(EK_HAK);
+    expect(gunDoldu(k, ICERIK, false, '2026-03-02')).toBe(false);
+    const eski = JSON.parse(JSON.stringify(k));
+    delete eski.gun.ek;
+    expect(kayitOku(JSON.stringify(eski), ESYALAR).gun!.ek).toBe(0);
   });
 });

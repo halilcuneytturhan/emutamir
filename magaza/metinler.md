@@ -28,13 +28,13 @@ Pası kazırsın, pul pul leğene dökülür. Köpük kabarır, su önce kararı
 • Huyu suyu belli müşteriler: 1987’den beri skoru bekleyen Nuri Emu, her şeyi dün almış Şükran Hanım, hep pazarlık eden Hikmet
 • Süre yok, can yok, kaybetmek yok
 • Biten eşya rafta durur; dokun, hikâyesini oku, önceki haline bak
-• Hesap yok, reklam yok, internetsiz de oynanır
+• Hesap yok, internetsiz de oynanır
 
 ÜCRETSİZ
-12 eşyalık Dedenin Sandığı baştan sona ücretsiz. Sonra her gün bir eşya tamir edebilirsin.
+12 eşyalık Dedenin Sandığı baştan sona ücretsiz. Sonra her gün bir eşya tamir edebilir, istersen kısa bir reklam izleyip bir tane daha alabilirsin. Tamirin ortasında reklam çıkmaz.
 
 USTA KART
-İsteğe bağlı abonelik, haftalık ya da yıllık. Sınırsız tamir, haftada bir açılan 8 koli (üçer eşya), pirinç alet takımı ve dükkân süsleri.
+İsteğe bağlı abonelik: haftalık, aylık ya da yıllık. Reklamsız dükkân, sınırsız tamir, haftada bir açılan 8 koli (üçer eşya), pirinç alet takımı ve dükkân süsleri.
 Ödeme, onayladığında Apple hesabından alınır. Dönem bitmeden en az 24 saat önce iptal edilmezse abonelik aynı tutarla yenilenir. App Store hesabındaki Abonelikler’den yönetir, iptal edersin. Abonelik biterse tamir ettiklerin sende kalır.
 
 Gizlilik: https://halilcuneytturhan.github.io/emutamir/gizlilik.html
@@ -61,13 +61,13 @@ Rust comes off in flakes and rattles into the basin. Foam puffs up. The water ru
 • Regulars with habits: Nuri has been waiting for a score since 1987, Mrs Shukran bought everything yesterday, Hikmet always haggles
 • No timer, no lives, no losing
 • Finished items stay on your shelf; tap one for its story and its “before”
-• No account, no ads, works offline
+• No account needed, works offline
 
 FREE
-Grandad’s Trunk, all 12 items, is free from start to finish. After that you can fix one item a day.
+Grandad’s Trunk, all 12 items, is free from start to finish. After that you can fix one item a day, and watch a short ad if you want another. Ads never interrupt a repair.
 
 WORKSHOP PASS
-An optional weekly or yearly subscription: unlimited repairs, 8 crates of three items with one opening each week, the brass tool set and shop decorations.
+An optional weekly, monthly or yearly subscription: no ads, unlimited repairs, 8 crates of three items with one opening each week, the brass tool set and shop decorations.
 Payment is charged to your Apple account when you confirm. The subscription renews at the same price unless you cancel at least 24 hours before the period ends. Manage or cancel under Subscriptions in your App Store account. If it ends, everything you fixed stays yours.
 
 Privacy: https://halilcuneytturhan.github.io/emutamir/gizlilik.html
@@ -75,18 +75,34 @@ Terms: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 
 ## App Privacy cevapları
 
-- Veri toplanıyor mu: Evet → **Satın Alma Geçmişi** (Purchases → Purchase History)
-- Amaç: Uygulama işlevselliği · Kimliğe bağlı: Hayır · Takip: Hayır
+- Veri toplanıyor mu: Evet
+- **Purchase History** (RevenueCat): amaç App Functionality
+- **Coarse Location, Device ID, Product Interaction, Advertising Data, Crash Data, Performance Data, Other Diagnostic Data** (Google AdMob): amaç Third-Party Advertising ve Analytics
+- Hepsinde kimliğe bağlı: Hayır · Takip (tracking): Hayır
+- Yaş derecelendirmesinde Advertising: **Yes**
 
-RevenueCat ya da oyunun kaydettiği veri değişirse bu bölüm, `docs/gizlilik.html` ve `ios/App/App/PrivacyInfo.xcprivacy` birlikte güncellenir.
+RevenueCat, AdMob ya da oyunun kaydettiği veri değişirse bu bölüm, `docs/gizlilik.html` ve `ios/App/App/PrivacyInfo.xcprivacy` birlikte güncellenir.
 
 ## İnceleme notu (App Review)
 
-> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12.
+> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12, and can watch an optional rewarded ad for one more item (up to 3 a day). An interstitial ad may appear only after a finished item, when returning to the shop, at most once every 4 minutes and never during the first three items. Ads are non-personalised Google AdMob ads; no tracking is used, so there is no ATT prompt. Subscribers see no ads.
 
 ## Abonelik kurulumu
 
-1. App Store Connect → Abonelikler: bir grup, iki ürün (1 hafta, 1 yıl). Fiyatı sen belirlersin; oyun mağazadan okur.
-2. RevenueCat: iOS uygulaması `com.emutamir.app`, entitlement kimliği **`usta`**, iki ürün de ona bağlı.
-3. RevenueCat → Offerings: geçerli (current) teklifte **Weekly** ve **Annual** paketleri.
+1. App Store Connect → Abonelikler: bir grup (Usta Kart), üç ürün; hepsi Level 1. Oyun fiyatı mağazadan okur.
+
+   | Ürün kimliği | Süre | Türkiye fiyatı |
+   |---|---|---|
+   | `emutamir_usta_weekly` | 1 hafta | ₺29,99 |
+   | `emutamir_usta_monthly` | 1 ay | ₺49,99 |
+   | `emutamir_usta_yearly` | 1 yıl | ₺449,99 |
+
+2. RevenueCat: iOS uygulaması `com.emutamir.app`, entitlement kimliği **`usta`**, üç ürün de ona bağlı.
+3. RevenueCat → Offerings: geçerli (current) teklifte **Weekly**, **Monthly** ve **Annual** paketleri.
 4. `appl_` ile başlayan herkese açık anahtarı GitHub secret `REVENUECAT_IOS_KEY` olarak gir.
+
+## Reklam kurulumu (AdMob)
+
+1. AdMob → Uygulamalar → iOS, Emu Tamir. Uygulama kimliği → GitHub secret `ADMOB_APP_ID_IOS`.
+2. Ödüllü reklam birimi → `ADMOB_REWARDED_IOS`; geçiş reklamı birimi → `ADMOB_INTERSTITIAL_IOS`.
+3. Gizlilik ve mesajlaşma → Avrupa düzenlemeleri (GDPR) mesajını bu uygulama için yayınla. IDFA mesajı açılmaz (takip yok).

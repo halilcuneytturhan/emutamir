@@ -15,7 +15,8 @@ export interface Kayit {
   usta: boolean;
   /** Koli takviminin başladığı gün. */
   koliBas: string | null;
-  gun: { tarih: string; say: number; son: string } | null;
+  /** `ek`: o gün reklam izleyerek kazanılan haklar. */
+  gun: { tarih: string; say: number; son: string; ek: number } | null;
   /** Usta Kart kendiliğinden bir kez gösterilir. */
   teklif: boolean;
   sus: { duvar: number; isik: boolean; kedi: boolean };
@@ -61,7 +62,7 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
   const gunMu = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
   if (gunMu(h.koliBas)) k.koliBas = h.koliBas;
   const g = nesne(h.gun);
-  if (g && gunMu(g.tarih) && tam(g.say)) k.gun = { tarih: g.tarih, say: g.say, son: var_(g.son) ? g.son : '' };
+  if (g && gunMu(g.tarih) && tam(g.say)) k.gun = { tarih: g.tarih, say: g.say, son: var_(g.son) ? g.son : '', ek: tam(g.ek) ? g.ek : 0 };
   const s = nesne(h.sus);
   if (s) {
     if (tam(s.duvar) && s.duvar < 4) k.sus.duvar = s.duvar;

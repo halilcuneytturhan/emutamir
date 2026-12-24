@@ -122,8 +122,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 .usta li { display: grid; grid-template-columns: 30px 1fr; gap: 0 12px; font-size: 15.5px; line-height: 1.35; }
 .usta li svg { width: 28px; height: 28px; grid-row: span 2; color: var(--acik-kiremit); }
 .usta li b { font: 700 18px/1.2 'Baloo 2'; }
-.planlar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.plan { min-height: 78px; border-radius: 18px; border: 3px solid #DDBF93; padding: 10px 8px 8px; text-align: center; }
+.planlar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 9px; }
+.plan { min-height: 78px; border-radius: 18px; border: 3px solid #DDBF93; padding: 10px 4px 8px; text-align: center; }
 .plan b { display: block; font: 700 19px/1.1 'Baloo 2'; }
 .plan span { font-size: 15.5px; font-weight: 700; }
 .plan[aria-checked=true] { border-color: var(--mavi); background: #FFFAF0; }
@@ -132,6 +132,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 .kosul { font-size: 13px; line-height: 1.45; color: #6B4530; margin: 12px 0 0; }
 .durumY { min-height: 78px; display: grid; place-items: center; text-align: center; font-size: 16px; margin: 0; }
 .hataY { margin: 8px 0 0; font-weight: 700; color: var(--acik-kiremit); text-align: center; }
+
+/* Günlük hak doldu */
+.gunD .giris { margin: 0 0 14px; font-size: 18px; }
+.secim .dugme { display: block; width: 100%; max-width: none; margin: 0 0 12px; }
+.secim .dugme.ikinci { background: #F3DDB9; }
+.secim .kosul { text-align: center; margin: 0 0 16px; font-size: 14px; }
 
 /* Süsler */
 .renkler { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 14px; }

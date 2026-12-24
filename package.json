@@ -16,6 +16,7 @@
     "@capacitor/ios": "^9.2.1",
     "@capacitor/preferences": "^9.0.3",
     "@revenuecat/purchases-capacitor": "^15.5.0",
+    "emutamir-reklam": "file:plugins/reklam",
     "three": "^0.188.0"
   },
   "devDependencies": {

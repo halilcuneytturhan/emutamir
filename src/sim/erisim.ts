@@ -4,6 +4,8 @@ import type { Kayit } from './kayit';
 export const KOLI_ESYA = 3;
 /** İlk teklif bundan önce gösterilmez. */
 export const TEKLIF_ESIGI = 3;
+/** Reklam izleyerek bir günde kazanılabilecek ek hak. */
+export const EK_HAK = 3;
 export interface Icerik { sandik: string[]; koliler: { id: string; esyalar: string[] }[] }
 
 const GUN = 86400000;
@@ -41,8 +43,14 @@ export function esyaDurumu(k: Kayit, i: Icerik, esya: string, usta: boolean, bug
 }
 
 const gunluk = (k: Kayit, bugun: string) => (k.gun?.tarih === bugun ? k.gun.say : 0);
+const ek = (k: Kayit, bugun: string) => (k.gun?.tarih === bugun ? k.gun.ek : 0);
 /** Ücretsiz oyuncunun günlük hakkı doldu mu? Sandık bitene kadar sınır yoktur. */
-export const gunDoldu = (k: Kayit, i: Icerik, usta: boolean, bugun: string) => !usta && sandikBitti(k, i) && gunluk(k, bugun) >= 1;
+export const gunDoldu = (k: Kayit, i: Icerik, usta: boolean, bugun: string) => !usta && sandikBitti(k, i) && gunluk(k, bugun) >= 1 + ek(k, bugun);
+export const ekHakKalan = (k: Kayit, bugun: string) => Math.max(0, EK_HAK - ek(k, bugun));
+/** Reklam sonuna kadar izlendi: bugün bir eşya daha. */
+export function ekHakVer(k: Kayit, bugun: string): void {
+  if (ekHakKalan(k, bugun)) k.gun = { tarih: bugun, say: gunluk(k, bugun), son: k.gun?.son ?? '', ek: ek(k, bugun) + 1 };
+}
 
 /** Zil çalınca gelecek eşya; bugünlük hak bittiyse null. */
 export function siradaki(k: Kayit, i: Icerik, usta: boolean, bugun: string): string | null {
@@ -59,7 +67,7 @@ export function siradaki(k: Kayit, i: Icerik, usta: boolean, bugun: string): str
 /** İş tezgâha alındığında günün hakkı düşer; sandıktakiler sayılmaz. */
 export function basladi(k: Kayit, i: Icerik, esya: string, bugun: string): void {
   const say = gunluk(k, bugun) + (sandikBitti(k, i) ? 1 : 0);
-  k.gun = { tarih: bugun, say, son: esya };
+  k.gun = { tarih: bugun, say, son: esya, ek: ek(k, bugun) };
 }
 
 export const teklifZamani = (k: Kayit, usta: boolean) => !usta && !k.teklif && k.raf.length >= TEKLIF_ESIGI;

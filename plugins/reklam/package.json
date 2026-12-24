@@ -1,0 +1,8 @@
+{
+  "name": "emutamir-reklam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Emu Tamir: Google AdMob (resmî SDK) köprüsü",
+  "license": "UNLICENSED",
+  "capacitor": { "ios": { "src": "ios" } }
+}

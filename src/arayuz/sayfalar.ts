@@ -4,6 +4,7 @@ import { ICERIK } from '../esya/hepsi';
 import type { AlisSonucu, Magaza, Paket } from '../magaza';
 import { metin } from '../metin/metin';
 import type { Oyun } from '../oyun';
+import type { Reklam } from '../reklam';
 import { esyaDurumu, koliKalan, tarihYaz, type Durum } from '../sim/erisim';
 import type { Kayit } from '../sim/kayit';
 import { el, svg } from './arayuz';
@@ -13,6 +14,7 @@ const ABONELIKLER = 'https://apps.apple.com/account/subscriptions';
 const CENTIK = svg('<path d="M5 12.5 10 17.5 19 7"/>');
 const KILIT = svg('<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>');
 const MADDE_IKON = [
+  svg('<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M10.500 9.500v5l4-2.500zM4 20.500 20 3.500"/>'),
   svg('<path d="M14.5 6.5a4 4 0 0 0-5.3 5L4 16.7 7.3 20l5.2-5.2a4 4 0 0 0 5-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>'),
   svg('<path d="M4 8.5 12 4.5l8 4v8l-8 4-8-4zM4 8.5l8 4 8-4M12 12.5v8M8 6.5l8 4"/>'),
   svg('<path d="M9 13.5h6V20H9zM10 13.5V9.5L8.5 7V4h7v3L14 9.500v4"/>'),
@@ -26,8 +28,8 @@ export const resim = (id: string) => `./esya/${id}.webp`;
 export class SayfaYoneticisi {
   private acikAlis = false;
 
-  constructor(private readonly oyun: Oyun, private readonly k: Kayit, private readonly magaza: Magaza, private readonly dilDegis: () => void) {
-    oyun.sayfalar = { koliler: () => this.koliler(), usta: () => this.usta() };
+  constructor(private readonly oyun: Oyun, private readonly k: Kayit, private readonly magaza: Magaza, private readonly reklam: Reklam, private readonly dilDegis: () => void) {
+    oyun.sayfalar = { koliler: () => this.koliler(), usta: () => this.usta(), gunDoldu: (e) => this.gunDoldu(e) };
     oyun.arayuz.ayarD.onclick = () => { this.a.tikla(); this.ayarlar(); };
   }
   private get a() { return this.oyun.arayuz; }
@@ -60,7 +62,8 @@ export class SayfaYoneticisi {
       this.satir(metin.dil, metin.dilAdi, this.dilDegis),
       this.satir(metin.susler, '', () => (k.usta ? this.susler() : this.usta())),
       this.satir(metin.ustaKart, '', () => this.usta()),
-      this.baglar([metin.gizlilik, () => this.gizlilik()], [metin.sartlar, () => ac(SARTLAR)]),
+      this.baglar([metin.gizlilik, () => this.gizlilik()], [metin.sartlar, () => ac(SARTLAR)],
+        ...(this.reklam.gizlilikGerek ? [[metin.reklamGizlilik, () => void this.reklam.gizlilik()] as [string, () => void]] : [])),
     ]);
   }
 
@@ -132,6 +135,27 @@ export class SayfaYoneticisi {
     return b;
   }
 
+  /** Günlük hak dolunca: reklam izle ya da Usta Kart. */
+  gunDoldu(istenen?: string): void {
+    void this.reklam.baslat();
+    const kalan = this.oyun.ekHakKaldi, g = el('div', '', '', 'secim'), usta = yaz('button', metin.ustaSinirsiz, 'dugme');
+    usta.onclick = () => { this.a.tikla(); this.usta(); };
+    if (this.reklam.odulVar && kalan > 0) {
+      const izle = yaz('button', metin.reklamIzle, 'dugme') as HTMLButtonElement;
+      usta.classList.add('ikinci');
+      izle.onclick = async () => {
+        this.a.tikla();
+        izle.disabled = true;
+        const r = await this.reklam.odul();
+        izle.disabled = false;
+        if (r === 'kazandi') { this.a.levhaKapat(); this.oyun.ekHak(istenen); } else this.uyari(g, r === 'yarida' ? metin.reklamYarida : metin.reklamYok);
+      };
+      g.append(izle, yaz('p', metin.reklamKalan(kalan), 'kosul'));
+    }
+    g.append(usta);
+    this.a.levha(metin.birDaha, [yaz('p', metin.gunBitti, 'giris'), g], 'gunD');
+  }
+
   // --- Usta Kart ----------------------------------------------------------
 
   usta(): void {
@@ -161,19 +185,24 @@ export class SayfaYoneticisi {
       if (!this.magaza.web) { const d = yaz('button', metin.yeniden, 'dugme'); d.onclick = () => { this.a.tikla(); void this.fiyatlar(g); }; g.append(d); }
       return;
     }
+    const SURE = {
+      yil: { ad: metin.yillik, fiyat: metin.yilda, her: metin.herYil },
+      ay: { ad: metin.aylik, fiyat: metin.ayda, her: metin.herAy },
+      hafta: { ad: metin.haftalik, fiyat: metin.haftada, her: metin.herHafta },
+    };
     let secili = l[0];
     const planlar = el('div', '', '', 'planlar'), kosul = yaz('p', '', 'kosul'), al = yaz('button', metin.ustaOl, 'dugme') as HTMLButtonElement;
-    const fiyat = (p: Paket) => (p.sure === 'yil' ? metin.yilda : metin.haftada)(p.fiyat);
     const sec = (p: Paket) => {
       secili = p;
       [...planlar.children].forEach((c, i) => c.setAttribute('aria-checked', String(l[i] === p)));
-      kosul.textContent = `${metin.ustaKosul(fiyat(p), p.sure === 'yil' ? metin.herYil : metin.herHafta)} ${metin.ustaDevam}`;
+      kosul.textContent = `${metin.ustaKosul(SURE[p.sure].fiyat(p.fiyat), SURE[p.sure].her)} ${metin.ustaDevam}`;
     };
     planlar.setAttribute('role', 'radiogroup');
     for (const p of l) {
       const b = el<HTMLButtonElement>('button', '', '', 'plan');
       b.setAttribute('role', 'radio');
-      b.append(yaz('b', p.sure === 'yil' ? metin.yillik : metin.haftalik), yaz('span', fiyat(p)));
+      b.setAttribute('aria-label', `${SURE[p.sure].ad}, ${SURE[p.sure].fiyat(p.fiyat)}`);
+      b.append(yaz('b', SURE[p.sure].ad), yaz('span', p.fiyat));
       b.onclick = () => { this.a.tikla(); sec(p); };
       planlar.append(b);
     }

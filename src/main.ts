@@ -5,6 +5,7 @@ import { SayfaYoneticisi } from './arayuz/sayfalar';
 import { Magaza } from './magaza';
 import { cihazDili, dilSec } from './metin/metin';
 import { Oyun } from './oyun';
+import { Reklam } from './reklam';
 import { kayitOku, type Kayit } from './sim/kayit';
 
 const ANAHTAR = 'emutamir.kayit';
@@ -33,8 +34,11 @@ async function baslat(): Promise<void> {
   dilSec(k.dil ?? cihazDili());
   await bekle(0);
   const oyun = new Oyun(document.getElementById('sahne') as HTMLCanvasElement, document.getElementById('arayuz')!, k, (x) => void kaydet(x));
-  const magaza = new Magaza((v) => oyun.ustaOldu(v));
-  new SayfaYoneticisi(oyun, k, magaza, () => {
+  const reklam = new Reklam({ usta: () => k.usta, dur: (v) => oyun.reklamAcik(v) });
+  let acildi = false;
+  const magaza = new Magaza((v) => { oyun.ustaOldu(v); if (acildi) void reklam.baslat(); });
+  oyun.araVer = () => void reklam.gecis();
+  new SayfaYoneticisi(oyun, k, magaza, reklam, () => {
     k.dil = document.documentElement.lang === 'tr' ? 'en' : 'tr';
     sessionStorage.setItem(ATLA, '1');
     void kaydet(k).then(() => location.reload());
@@ -42,10 +46,11 @@ async function baslat(): Promise<void> {
   await Promise.all([oyun.hazirla(), document.fonts.ready]);
   await Promise.race([atla, bekle(Math.max(0, 2150 - (performance.now() - bas)))]);
   oyun.basla();
-  void magaza.denetle();
+  // Önce kart sorulur: abonede reklam SDK'sı hiç başlamaz. Mağaza yavaşsa son bilinen durum yeter.
+  void Promise.race([magaza.denetle(), bekle(4000)]).then(() => { acildi = true; return reklam.baslat(); });
   splash.classList.add('bitti');
   setTimeout(() => splash.remove(), 400);
-  if (import.meta.env.DEV) Object.assign(window, { oyun, magaza });
+  if (import.meta.env.DEV) Object.assign(window, { oyun, magaza, reklam });
 }
 
 baslat().catch((e) => {

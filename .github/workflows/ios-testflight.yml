@@ -13,6 +13,9 @@
 #                           (anahtar rolü: Admin, bulut imzalama için)
 #   APPLE_TEAM_ID           developer.apple.com → Membership → Team ID
 #   REVENUECAT_IOS_KEY      RevenueCat → Emu Tamir iOS public anahtarı (appl_...)
+#   ADMOB_APP_ID_IOS        AdMob'da Emu Tamir'in uygulama kimliği (ca-app-pub-…~…)
+#   ADMOB_REWARDED_IOS      Ödüllü reklam birimi (ca-app-pub-…/…)
+#   ADMOB_INTERSTITIAL_IOS  Geçiş reklamı birimi (ca-app-pub-…/…)
 #
 # Yapı numarası: 100 + çalıştırma sayısı. Gizli değerler bu dosyaya yazılmaz.
 # ====================================================================
@@ -71,9 +74,12 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
+          ADMOB_APP_ID_IOS: ${{ secrets.ADMOB_APP_ID_IOS }}
+          ADMOB_REWARDED_IOS: ${{ secrets.ADMOB_REWARDED_IOS }}
+          ADMOB_INTERSTITIAL_IOS: ${{ secrets.ADMOB_INTERSTITIAL_IOS }}
         run: |
           missing=0
-          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID REVENUECAT_IOS_KEY; do
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID REVENUECAT_IOS_KEY ADMOB_APP_ID_IOS ADMOB_REWARDED_IOS ADMOB_INTERSTITIAL_IOS; do
             if [ -z "$(printenv "$name")" ]; then
               echo "::error::Eksik secret: $name"
               missing=1
@@ -83,6 +89,15 @@ jobs:
             appl_*) ;;
             *) echo "::error::REVENUECAT_IOS_KEY hatalı (appl_ ile başlamalı, sk_ değil)"; missing=1 ;;
           esac
+          # Test kimliğiyle yayına çıkılmaz; uygulama kimliği ~, reklam birimi / içerir.
+          for name in ADMOB_APP_ID_IOS ADMOB_REWARDED_IOS ADMOB_INTERSTITIAL_IOS; do
+            case "$(printenv "$name")" in
+              *3940256099942544*) echo "::error::$name Google TEST kimliği"; missing=1 ;;
+              *ca-app-pub-*~*) [ "$name" = ADMOB_APP_ID_IOS ] || { echo "::error::$name uygulama kimliği girilmiş, reklam birimi olmalı"; missing=1; } ;;
+              *ca-app-pub-*/*) [ "$name" != ADMOB_APP_ID_IOS ] || { echo "::error::$name reklam birimi girilmiş, uygulama kimliği olmalı"; missing=1; } ;;
+              *) echo "::error::$name hatalı (ca-app-pub- ile başlamalı)"; missing=1 ;;
+            esac
+          done
           exit $missing
 
       # Kopyalarken gelen boşluk, satır sonu ya da görünmez karakterler temizlenir; sonraki adımlar
@@ -151,9 +166,18 @@ jobs:
           PY
 
       - name: Web derlemesi ve iOS eşitleme
+        env:
+          RAW_APP: ${{ secrets.ADMOB_APP_ID_IOS }}
+          RAW_REW: ${{ secrets.ADMOB_REWARDED_IOS }}
+          RAW_INT: ${{ secrets.ADMOB_INTERSTITIAL_IOS }}
         run: |
-          VITE_REVENUECAT_IOS_KEY="$REVENUECAT_IOS_KEY" npm run build
+          temiz() { printf '%s' "$1" | LC_ALL=C tr -cd 'a-z0-9~/-'; }
+          export VITE_REVENUECAT_IOS_KEY="$REVENUECAT_IOS_KEY"
+          export VITE_ADMOB_REWARDED="$(temiz "$RAW_REW")"
+          export VITE_ADMOB_INTERSTITIAL="$(temiz "$RAW_INT")"
+          npm run build
           npx cap sync ios
+          /usr/libexec/PlistBuddy -c "Set :GADApplicationIdentifier $(temiz "$RAW_APP")" ios/App/App/Info.plist
 
       # Arşiv İMZASIZ alınır: otomatik imzalama arşivde geliştirme profili (kayıtlı cihaz) ister,
       # "Apple Distribution" zorlanınca da SPM hedefleriyle çakışır. Dağıtım imzasını bir sonraki
