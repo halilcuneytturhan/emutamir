@@ -1,4 +1,6 @@
 import type { Musteri } from '../esya/hepsi';
+import type { OdulId } from '../sim/ilerleme';
+import { trHikaye } from './hikaye';
 import type { Islem } from '../sim/islem';
 
 /** ad, dert (2 cümle), teslim (2 cümle), hikâye */
@@ -6,6 +8,7 @@ export type EsyaMetni = [string, string, string, string, string, string];
 type Ikili = [string, string];
 
 const tr = {
+  ...trHikaye,
   dilKodu: 'tr-TR',
   islem: { kazima: 'Pası kazı', kopuk: 'Köpükle', yikama: 'Yıka', vida: 'Vidaları sık', takma: 'Parçayı tak', boya: 'Boya', parlatma: 'Parlat' } as Record<Islem, string>,
   onceAlet: { kazima: 'Önce kazınacak.', kopuk: 'Sıra köpükte.', yikama: 'Önce durulanacak.', vida: 'Sıra vidalarda.', takma: 'Önce parça yerine oturacak.', boya: 'Sıra boyada.', parlatma: 'Sıra bezde.' } as Record<Islem, string>,
@@ -23,7 +26,57 @@ const tr = {
   rafa: 'Rafa koy',
   dukkaniAc: 'Dükkânı aç',
   siradaki: 'Sıradaki müşteri',
-  tamirSayisi: (n: number, t: number) => `${n} / ${t} eşya tamir edildi`,
+  esyaSayisi: (n: number, t: number) => `${n} / ${t} eşya`,
+  rutbeler: ['Çırak', 'Eli yatkın çırak', 'Kalfa', 'Başkalfa', 'Ustabaşı'],
+  odulKalan: (n: number, ad: string) => `${n} tamir sonra: ${ad}`,
+  odulTamam: 'Dükkânda eksik kalmadı',
+  dukkanBaslik: 'Dükkân',
+  dukkanGiris: 'Tamir ettikçe dükkâna bir şeyler gelir. Gelen bir daha gitmez.',
+  odulSira: (n: number) => `${n}. tamirde gelir`,
+  odulGeldi: 'Dükkâna geldi',
+  yeniRutbe: (ad: string) => `Artık ${ad.toLocaleLowerCase('tr')} sayılırsın`,
+  tamamD: 'Yerini sevdi',
+  odul: {
+    nazar: ['Nazar boncuğu', 'Şükran Hanım astı. “Dün taktım” diyor, çivi hâlâ sıcak.'],
+    cay: ['İnce belli çay', 'Kahveden geldi. Hesabı kim açtı, belli değil.'],
+    saat: ['Duvar saati', 'Doğru gösteriyor. Bu dükkânda bir ilk.'],
+    sardunya: ['Sardunya', 'Defne getirdi. Adı Mehmet’miş, suyu unutulmayacakmış.'],
+    belge: ['Kalfalık belgesi', 'Mühür gerçek, imza okunmuyor. Zaten hiçbirinde okunmaz.'],
+    lamba: ['Tezgâh lambası', 'Kaptan Rıfat’ın teknesinden. Artık küçük vidalar da saklanamaz.'],
+    kilim: ['Kilim', 'Hikmet “müzelik” dedi, sonra duvardaki deliği sordu.'],
+    takvim: ['Yapraklı takvim', 'Her sabah biri yaprağını koparıyor. Kim olduğunu bulamadık.'],
+    kanarya: ['Kanarya', 'Nuri Emu’dan emanet. Gol olunca ötüyor, yani pek ötmüyor.'],
+    heykel: ['Pirinç emu', 'Müşteriler aralarında toplayıp yaptırmış. Kime benzediği tartışılıyor.'],
+  } as Record<OdulId, Ikili>,
+
+  yarinGelen: (ad: string) => `Yarın gelecek: ${ad}`,
+  siradaGelen: (ad: string) => `Sırada: ${ad}`,
+  yarinIpucu: {
+    sukran: 'Bir şey getirecekmiş. Daha dün almış.',
+    nuri: 'Maç bitince uğrar. Elinde bir şey olacak.',
+    kaptan: 'Kıyıya çıkınca gelecek. Getirdiği şey biraz ıslak.',
+    defne: 'Bir şey bulmuş. Nerede bulduğunu söylemiyor.',
+    hikmet: 'Bir parça getirecek. İndirimi şimdiden istedi.',
+  } as Record<Musteri, string>,
+  bugunIs: (ad: string) => `Bugünün işi: ${ad}`,
+  isiAl: 'İşi al',
+  istek: (r: string) => `İstenen renk: ${r}`,
+  haberVer: 'Yarın haber ver',
+  haberKurulu: 'Yarın haber vereceğiz.',
+  haberAcildi: 'Tamam. Günde en çok bir haber.',
+  haberYok: 'Bildirim izni kapalı. iPhone Ayarlar’dan açabilirsin.',
+  haber: 'Müşteri haberi',
+  haberMusteri: {
+    sukran: 'Şükran Hanım kapıda. Elindekini dün almış.',
+    nuri: 'Nuri Emu geldi, elinde bir şey var. Maçı sorma.',
+    kaptan: 'Kaptan Rıfat kapıda. Elindeki şeyden su damlıyor.',
+    defne: 'Defne bir şey bulmuş. Kapıda bekliyor, sabrı az.',
+    hikmet: 'Antikacı Hikmet geldi. Pazarlığa kapıda başladı.',
+  } as Record<Musteri, string>,
+  haberYarim: (ad: string) => `${ad} tezgâhta yarım duruyor. Bıraktığın yerde.`,
+  haberKoli: (ad: string) => `Dükkâna yeni koli geldi: ${ad}.`,
+  haberUc: 'Dükkân üç gündür kapalı. Şükran Hanım’a sorarsan dündü.',
+  haberYedi: 'Zil bir haftadır çalmadı. Tozunu alan da yok.',
   raf: 'Raf',
   koli: 'Koliler',
   geri: 'Geri',

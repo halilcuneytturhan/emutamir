@@ -1,6 +1,8 @@
 /** Bir eşyanın ağı, kir gölgelendiricisi ve köpüğü. */
 import * as THREE from 'three';
 import type { Esya, VidaYeri } from '../esya/esya';
+import { rnk } from '../esya/kit';
+import type { KirId } from '../sim/istek';
 import { Kir } from '../sim/kir';
 import { rastgele } from '../sim/rastgele';
 import { dokuYap, tuval } from './dokular';
@@ -40,10 +42,21 @@ export function resimDokusu(e: Esya): THREE.Texture {
   return t;
 }
 
+/** Boyalı eşyanın ana rengi: ilk boya yamasının malzemesi. */
+const anaBoya = (e: Esya) => e.yamalar.find((y) => y.malzeme.boya)?.malzeme;
+/** Eşyanın ana boyası istenen renkte olan kopyası; biçimi ve atlası aynıdır. */
+export function boyali(e: Esya, renk: number | null): Esya {
+  const ana = anaBoya(e);
+  if (renk === null || !ana) return e;
+  const yeni = { ...ana, renk: rnk(renk) };
+  return { ...e, yamalar: e.yamalar.map((y) => (y.malzeme === ana ? { ...y, malzeme: yeni } : y)) };
+}
+
 /** Eşyanın tek geometrisi. `parca` verilirse yalnız o parça (0: gövde). `oran` parça sayısını ölçekler, `kaba` ince ayrıntıyı atlar. */
 export function esyaGeometrisi(esya: Esya, y: Yuzey | null, oran: number, kaba: boolean, parca = -1): THREE.BufferGeometry {
   const yer: number[] = [], yon: number[] = [], uv: number[] = [], renk: number[] = [], oz: number[] = [], tur: number[] = [], ruv: number[] = [], ix: number[] = [];
   const p: V3 = [0, 0, 0], n: V3 = [0, 0, 0];
+  const ana = anaBoya(esya);
   esya.yamalar.forEach((ym, yi) => {
     if (parca >= 0 && (ym.parca ?? 0) !== parca) return;
     const hucre = resimHucre(esya, yi);
@@ -58,7 +71,7 @@ export function esyaGeometrisi(esya: Esya, y: Yuzey | null, oran: number, kaba: 
       if (y) uv.push(...y.uv(yi, u, v));
       renk.push(...ym.malzeme.renk);
       oz.push(ym.malzeme.metal, ym.malzeme.parlak, ym.malzeme.donuk);
-      tur.push(KIR_NO[ym.malzeme.kir], ym.malzeme.boya ? 1 : 0, ym.parca ? 1 : 0);
+      tur.push(KIR_NO[ym.malzeme.kir], ym.malzeme === ana ? 2 : ym.malzeme.boya ? 1 : 0, ym.parca ? 1 : 0);
       if (hucre && ym.resim) {
         const [a, b] = ym.resim.uv(u, v);
         ruv.push(hucre[0] + (0.012 + a * 0.976) * hucre[2], hucre[1] + (0.012 + b * 0.976) * hucre[2]);
@@ -86,6 +99,10 @@ export interface Degerler {
   boyaModu: { value: number };
   /** Önceki hal: pas, köpük, leke, parlaklık. */
   eski: { value: THREE.Vector4 };
+  /** Yeniden boyanmadan önceki ana renk. */
+  eskiRenk: { value: THREE.Vector3 };
+  /** Pasın yerini alan kir: renk ve gücü. */
+  kirRenk: { value: THREE.Vector4 };
   /** Ekranda (piksel) önce/sonra sınırı; -1 kapalı. */
   bolme: { value: number };
   ipucu: { value: THREE.Vector4 };
@@ -96,7 +113,8 @@ export interface Degerler {
 const ORTAK = /* glsl */ `
 uniform sampler2D maske, desen, ince, resim;
 uniform float bolme, islak, zaman, boyaModu;
-uniform vec4 ipucu, eski;
+uniform vec4 ipucu, eski, kirRenk;
+uniform vec3 eskiRenk;
 varying vec2 vKir, vRuv;
 varying vec3 vTemiz, vOz, vTur;
 `;
@@ -153,6 +171,8 @@ vec3 tozRenk = mix(vec3(.075, .054, .040), vec3(.235, .180, .128), smoothstep(.2
 pasRenk = mix(pasRenk, demirRenk, demirMi);
 pasRenk = mix(pasRenk, tozRenk, tozMu);
 yesil *= (1. - demirMi) * (1. - tozMu);
+pasRenk = mix(pasRenk, kirRenk.rgb * (.45 + 1.1 * (ds.r * .5 + nc.r * .5)), kirRenk.a);
+yesil *= 1. - kirRenk.a;
 float catlak = 1. - smoothstep(.0, .3, ds.b);
 pasRenk *= 1. - catlak * (.32 + .5 * zayif);
 pasRenk = mix(pasRenk, pasRenk * 1.5 + vec3(.05, .035, .025), zayif * .75);
@@ -165,13 +185,16 @@ vec4 cizim = vRuv.x >= 0. ? texture2D(resim, vRuv) : vec4(0.);
 vec3 temizR = mix(vTemiz, cizim.rgb, cizim.a);
 // Boyanmamış yüzey: boyası atmış, yer yer astarı ve demiri görünen eski kat.
 float soyuk = smoothstep(.56, .66, ds.g * .5 + ds.a * .35 + nc.r * .2);
-vec3 eskiBoya = mix(mix(temizR, vec3(dot(temizR, vec3(.3, .5, .2))), .35) * .6 + .055, mix(vec3(.20, .165, .14), vec3(.10, .075, .062), smoothstep(.5, .75, ds.g * .6 + nc.g * .4)), soyuk);
+vec3 eskiR = mix(temizR, mix(eskiRenk, cizim.rgb, cizim.a), step(1.5, vTur.y));
+vec3 eskiBoya = mix(mix(eskiR, vec3(dot(eskiR, vec3(.3, .5, .2))), .35) * .6 + .055, mix(vec3(.20, .165, .14), vec3(.10, .075, .062), smoothstep(.5, .75, ds.g * .6 + nc.g * .4)), soyuk);
 temizR = mix(temizR, eskiBoya, boyaliMi * (1. - boyaO));
 vec3 donukRenk = mix(temizR, vec3(dot(temizR, vec3(.35, .5, .15))), .22) * (mix(.8, .5, vOz.x) + .16 * ds.r);
 donukRenk = mix(donukRenk, temizR, boyaO * .85);
 vec3 metalRenk = mix(donukRenk, temizR, par);
 vec3 lekeRenk = mix(vec3(.030, .020, .015), mix(temizR * .34, temizR * .16, vOz.x), .45 + .3 * nc.r);
 vec3 taban = mix(metalRenk, lekeRenk, leke * .93);
+// Kazınmayan eşyada özel kiri yalnız bu film taşır.
+lekeRenk = mix(lekeRenk, kirRenk.rgb * (.5 + .5 * nc.r), kirRenk.a * .7);
 float iz = nc.b * (1. - par * .75);
 float puruz = mix(mix(vOz.z + (ds.r - .5) * .16, vOz.y, par) + iz * .12, .74, leke);
 float metalik = mix(vOz.x, vOz.x * .45, leke);
@@ -297,6 +320,10 @@ diffuseColor.rgb = mix(vec3(.80, .77, .72), vec3(.99, .97, .93), kn.r * .6 + kn.
   return m;
 }
 
+const KIR_RENK: Record<KirId, [number, number, number]> = { camur: [0.17, 0.1, 0.052], tuz: [0.68, 0.67, 0.62], is: [0.012, 0.012, 0.015], recel: [0.34, 0.028, 0.045] };
+/** Günün işinin görünüşü: eski rengi ve kiri. */
+export interface Kilik { eskiRenk: number | null; kir: KirId | null }
+
 export class EsyaGorunum {
   readonly grup = new THREE.Group();
   readonly ag: THREE.Mesh;
@@ -315,7 +342,7 @@ export class EsyaGorunum {
   private readonly kabHiz: Float32Array;
   private readonly kabYer: Float32Array;
 
-  constructor(readonly esya: Esya, readonly kir: Kir, ince: THREE.Texture) {
+  constructor(readonly esya: Esya, readonly kir: Kir, ince: THREE.Texture, kilik: Kilik = { eskiRenk: null, kir: null }) {
     const y = kir.yuzey, N = y.N;
     const dt = (v: Uint8Array) => {
       const t = new THREE.DataTexture(v, N, N);
@@ -329,6 +356,8 @@ export class EsyaGorunum {
     this.d = {
       maske: { value: this.maskeDoku }, desen: { value: dt(kir.desen) }, ince: { value: ince }, resim: { value: resimDokusu(esya) }, boyaModu: { value: 0 },
       eski: { value: new THREE.Vector4(esya.islemler.includes('kazima') ? 1 : 0, 0, 1, 0) },
+      eskiRenk: { value: new THREE.Vector3(...(kilik.eskiRenk === null ? (anaBoya(esya)?.renk ?? [0, 0, 0]) : rnk(kilik.eskiRenk))) },
+      kirRenk: { value: kilik.kir ? new THREE.Vector4(...KIR_RENK[kilik.kir], 1) : new THREE.Vector4() },
       bolme: { value: -1 }, ipucu: { value: new THREE.Vector4(0, 0, 0, 0) }, islak: { value: 0 }, zaman: { value: 0 },
     };
     const g = esyaGeometrisi(esya, y, 1, false, 0);

@@ -25,6 +25,9 @@ export const goster = (e: HTMLElement, v: boolean) => {
   e.inert = !v;
 };
 
+/** Ana sayfadaki müşteri kartı. */
+export interface Misafir { resim: string; baslik: string; ipucu: string; dugme: string; acik: boolean; bas: () => void; kapat: (() => void) | null }
+
 export class Arayuz {
   readonly geri = el<HTMLButtonElement>('button', '', IKON.geri, 'kose sol');
   readonly ayarD = el<HTMLButtonElement>('button', '', IKON.ayar, 'kose sag');
@@ -37,7 +40,7 @@ export class Arayuz {
   private readonly kart = el('div', 'kart', '<h2></h2><p></p><small></small>');
   private readonly levhaI = el('div', 'levha', '', 'dokun');
   private readonly hat = this.karsi.querySelector<HTMLElement>('.hat')!;
-  private readonly evI = el('div', 'ev', '<div class="tabela"><i></i><i></i><div><img src="./brand/logo.png" alt="Emu Tamir"></div></div><div class="altev"><div class="ilerle"><span></span><div><b></b></div></div><button class="dugme"></button><div class="uc"></div></div>');
+  private readonly evI = el('div', 'ev', '<div class="tabela"><i></i><i></i><div><img src="./brand/logo.png" alt="Emu Tamir"></div></div><div class="altev"><div class="misafir"><img alt=""><div><b></b><p></p><button></button></div></div><button class="ilerle"><span></span><em></em><i><b></b></i><small></small></button><button class="dugme"></button><div class="uc"></div></div>');
   private notT = 0;
   /** Sınırın ekrandaki yeri, 0..1. */
   bolme = 0.5;
@@ -102,12 +105,17 @@ export class Arayuz {
   }
 
   /** Ana sayfa: 3B dükkânın üstünde tabela, ilerleme ve düğmeler. Başka düğme gösterilince kapanır. */
-  ev(e: { ana: string; is: () => void; tamir: string; oran: number; raf: () => void; koli: () => void; usta: () => void }): void {
+  ev(e: { ana: string; is: () => void; rutbe: string; esya: string; oran: number; sonraki: string; dukkan: () => void; misafir: Misafir | null; raf: () => void; koli: () => void; usta: () => void }): void {
     goster(this.alt, false);
     const ana = this.evI.querySelector<HTMLButtonElement>('.dugme')!;
     ana.textContent = e.ana;
     ana.onclick = () => { this.tikla(); e.is(); };
-    this.evI.querySelector('.ilerle span')!.textContent = e.tamir;
+    const il = this.evI.querySelector<HTMLButtonElement>('.ilerle')!;
+    il.querySelector('span')!.textContent = e.rutbe;
+    il.querySelector('em')!.textContent = e.esya;
+    il.querySelector('small')!.textContent = e.sonraki;
+    il.onclick = () => { this.tikla(); e.dukkan(); };
+    this.misafirGoster(e.misafir);
     this.evI.querySelector<HTMLElement>('.ilerle b')!.style.transform = `scaleX(${e.oran})`;
     this.evI.querySelector('.uc')!.replaceChildren(...([[metin.raf, IKON.raf, e.raf], [metin.koli, IKON.koli, e.koli], [metin.ustaKart, IKON.usta, e.usta]] as const).map(([ad, ikon, is]) => {
       const b = el<HTMLButtonElement>('button', '', `${ikon}<span></span>`);
@@ -116,6 +124,25 @@ export class Arayuz {
       return b;
     }));
     goster(this.evI, true);
+  }
+
+  private misafirGoster(m: Misafir | null): void {
+    const k = this.evI.querySelector<HTMLElement>('.misafir')!;
+    k.hidden = !m;
+    k.querySelector('.carpi')?.remove();
+    if (!m) return;
+    k.querySelector('img')!.src = `./esya/${m.resim}.webp`;
+    k.querySelector('b')!.textContent = m.baslik;
+    k.querySelector('p')!.textContent = m.ipucu;
+    const d = k.querySelector<HTMLButtonElement>('div button')!;
+    d.textContent = m.dugme;
+    d.disabled = m.acik;
+    d.onclick = () => { this.tikla(); d.disabled = true; m.bas(); };
+    if (!m.kapat) return;
+    const c = el<HTMLButtonElement>('button', '', IKON.kapat, 'carpi');
+    c.setAttribute('aria-label', metin.kapat);
+    c.onclick = () => { this.tikla(); m.kapat!(); };
+    k.append(c);
   }
 
   dugmeler(...l: { yazi: string; ikinci?: boolean; is: () => void }[]): void {
@@ -132,11 +159,15 @@ export class Arayuz {
     }));
   }
 
-  soyle(kim: string, satirlar: string[] | null): void {
+  soyle(kim: string, satirlar: string[] | null, istek: { renk: string; yazi: string } | null = null): void {
     goster(this.balon, !!satirlar);
     if (!satirlar) return;
     this.balon.querySelector('b')!.textContent = kim;
     this.balon.querySelector('div')!.replaceChildren(...satirlar.map((s) => { const p = el('p'); p.textContent = s; return p; }));
+    if (!istek) return;
+    const i = el('small', '', `<i style="background:${istek.renk}"></i>`);
+    i.append(istek.yazi);
+    this.balon.querySelector('div')!.append(i);
   }
 
   /** Balonun kuyruğu verilen ekran yüksekliğinin hemen üstünde biter. */

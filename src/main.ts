@@ -1,5 +1,6 @@
 import './stil.css';
 import { Preferences } from '@capacitor/preferences';
+import { Bildirim } from './bildirim';
 import { ESYALAR } from './esya/hepsi';
 import { SayfaYoneticisi } from './arayuz/sayfalar';
 import { Magaza } from './magaza';
@@ -33,7 +34,9 @@ async function baslat(): Promise<void> {
   const k = kayitOku(kayit, ESYALAR);
   dilSec(k.dil ?? cihazDili());
   await bekle(0);
-  const oyun = new Oyun(document.getElementById('sahne') as HTMLCanvasElement, document.getElementById('arayuz')!, k, (x) => void kaydet(x));
+  const bildirim = new Bildirim(k);
+  const oyun = new Oyun(document.getElementById('sahne') as HTMLCanvasElement, document.getElementById('arayuz')!, k, (x) => { void kaydet(x); bildirim.tazele(); });
+  oyun.haberAyarla = (v) => bildirim.ayarla(v).then((r) => { void kaydet(k); return r; });
   const reklam = new Reklam({ usta: () => k.usta, dur: (v) => oyun.reklamAcik(v) });
   let acildi = false;
   const magaza = new Magaza((v) => { oyun.ustaOldu(v); if (acildi) void reklam.baslat(); });
@@ -48,9 +51,10 @@ async function baslat(): Promise<void> {
   oyun.basla();
   // Önce kart sorulur: abonede reklam SDK'sı hiç başlamaz. Mağaza yavaşsa son bilinen durum yeter.
   void Promise.race([magaza.denetle(), bekle(4000)]).then(() => { acildi = true; return reklam.baslat(); });
+  void bildirim.kur();
   splash.classList.add('bitti');
   setTimeout(() => splash.remove(), 400);
-  if (import.meta.env.DEV) Object.assign(window, { oyun, magaza, reklam });
+  if (import.meta.env.DEV) Object.assign(window, { oyun, magaza, reklam, bildirim });
 }
 
 baslat().catch((e) => {

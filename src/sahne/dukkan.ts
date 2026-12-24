@@ -187,7 +187,7 @@ export class Dukkan implements Zemin {
 
     // Tezgâhın arka köşesinde duran ıvır zıvır
     this.kavanoz(2.05, 0, -1.25, 0.9, 1);
-    this.yagdanlik(-2.0, 0, -1.2);
+    this.yagdanlik(-2.3, 0, -1.2);
 
     // Toz zerreleri
     const n = 90, r = rastgele(5), tp = new Float32Array(n * 3);

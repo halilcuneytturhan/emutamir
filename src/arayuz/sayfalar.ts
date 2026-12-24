@@ -6,6 +6,7 @@ import { metin } from '../metin/metin';
 import type { Oyun } from '../oyun';
 import type { Reklam } from '../reklam';
 import { esyaDurumu, koliKalan, tarihYaz, type Durum } from '../sim/erisim';
+import { ODULLER, rutbe, tamirSayisi } from '../sim/ilerleme';
 import type { Kayit } from '../sim/kayit';
 import { el, svg } from './arayuz';
 
@@ -29,7 +30,7 @@ export class SayfaYoneticisi {
   private acikAlis = false;
 
   constructor(private readonly oyun: Oyun, private readonly k: Kayit, private readonly magaza: Magaza, private readonly reklam: Reklam, private readonly dilDegis: () => void) {
-    oyun.sayfalar = { koliler: () => this.koliler(), usta: () => this.usta(), gunDoldu: (e) => this.gunDoldu(e) };
+    oyun.sayfalar = { dukkan: () => this.dukkan(), koliler: () => this.koliler(), usta: () => this.usta(), gunDoldu: (e) => this.gunDoldu(e) };
     oyun.arayuz.ayarD.onclick = () => { this.a.tikla(); this.ayarlar(); };
   }
   private get a() { return this.oyun.arayuz; }
@@ -59,12 +60,38 @@ export class SayfaYoneticisi {
     const k = this.k;
     this.a.levha(metin.ayarlar, [
       ...(['ses', 'muzik', 'titresim'] as const).map((x) => this.anahtar(metin[x], k.ayar[x], (v) => { k.ayar[x] = v; this.oyun.ayarla(); })),
+      this.haberAnahtari(),
       this.satir(metin.dil, metin.dilAdi, this.dilDegis),
       this.satir(metin.susler, '', () => (k.usta ? this.susler() : this.usta())),
       this.satir(metin.ustaKart, '', () => this.usta()),
       this.baglar([metin.gizlilik, () => this.gizlilik()], [metin.sartlar, () => ac(SARTLAR)],
         ...(this.reklam.gizlilikGerek ? [[metin.reklamGizlilik, () => void this.reklam.gizlilik()] as [string, () => void]] : [])),
     ]);
+  }
+
+  /** Kapalıyken açmak izin ister; izin çıkmazsa anahtar geri döner. */
+  private haberAnahtari(): HTMLElement {
+    const kap = el('div'), a = this.anahtar(metin.haber, this.k.ayar.bildirim, (v) => {
+      kap.querySelector('.hataY')?.remove();
+      void this.oyun.haberAyarla(v).then((oldu) => {
+        if (oldu) return;
+        kap.replaceChildren(this.haberAnahtari());
+        this.uyari(kap, metin.haberYok);
+      });
+    });
+    kap.append(a);
+    return kap;
+  }
+
+  /** Tamir ettikçe gelenler: ne geldi, ne kaldı. */
+  private dukkan(): void {
+    const n = tamirSayisi(this.k), l = el('ul', '', '', 'gelenler');
+    l.append(...ODULLER.map((o) => {
+      const geldi = n >= o.kac, li = el('li', '', geldi ? CENTIK : '', geldi ? 'geldi' : ''), m = metin.odul[o.id];
+      li.append(yaz('b', m[0]), yaz('span', geldi ? m[1] : metin.odulSira(o.kac)));
+      return li;
+    }));
+    this.a.levha(metin.dukkanBaslik, [yaz('p', `${metin.rutbeler[rutbe(n)]}. ${metin.dukkanGiris}`, 'giris'), l], 'dukkanS');
   }
 
   private gizlilik(): void {

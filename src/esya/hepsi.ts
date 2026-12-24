@@ -7,6 +7,9 @@ import { SANDIK } from './sandik';
 const hepsi: Esya[] = [cezve, ...SANDIK, ...KOLI_ESYALARI];
 export const ESYALAR: Record<string, Esya> = Object.fromEntries(hepsi.map((e) => [e.id, e]));
 
+/** Boya işi olan eşyalar; günün işinde rengi değişebilir. */
+export const BOYALI = hepsi.filter((e) => e.islemler.includes('boya')).map((e) => e.id);
+
 const KOLI = ['mutfak', 'okul', 'balikci', 'plakci', 'bakkal', 'berber', 'lunapark', 'gar'];
 /** Müşterilerin eşyaları getirme sırası. */
 export const ICERIK: Icerik = {

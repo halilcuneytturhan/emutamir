@@ -9,7 +9,7 @@ Eski eşyaları temizleyip onardığın, süresiz ve kaybetmesiz 3D oyun (iOS, A
 
 ## Teknoloji
 Vite + TypeScript + Three.js + Capacitor (iOS, SPM); Emu Kent ile aynı kurulum. Arayüz HTML/CSS, sahne WebGL.
-Kayıt `@capacitor/preferences`, titreşim `@capacitor/haptics`, abonelik RevenueCat (`@revenuecat/purchases-capacitor`), reklam AdMob (`src/reklam.ts` + `plugins/reklam`, resmî SDK). Hesap yok.
+Kayıt `@capacitor/preferences`, titreşim `@capacitor/haptics`, bildirim `@capacitor/local-notifications`, abonelik RevenueCat (`@revenuecat/purchases-capacitor`), reklam AdMob (`src/reklam.ts` + `plugins/reklam`, resmî SDK). Hesap yok.
 Dikey ekran, tek elle oynanır. Hedef 60 fps; piksel oranı en çok 2.
 Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: derler, eşitler, Xcode'u açar). Capacitor CLI Node 24 ister.
 
@@ -42,6 +42,9 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - Görünen yüz bitince eşya kirli yüzünü kendisi döner; %80'den sonra fırça genişler.
 - %85'ten sonra çalışılan her saniye bitiş eşiğini indirir (`Kir.sabret`); parmağın ulaşamadığı leke işi kilitlemez.
 - Ana sayfa (`Arayuz.ev`, `Oyun.evAc`) dükkânın kendisidir: tabela, ilerleme, büyük düğme, Raf / Koliler / Usta Kart. İlk açılış dahil her açılışta splash'tan sonra bu sayfa gelir. Geri oku her yerden buraya döner.
+- Büyüyen dükkân (`sim/ilerleme.ts`, `sahne/oduller.ts`): her tamir (tekrarlar dahil) sayılır, 10 ödül ve 5 rütbe bu sayıdan çıkar, ayrıca kaydedilmez. Ödüller ücretsiz ve kalıcıdır; Usta Kart süslerinden ayrıdır. Eşik değiştirirken kimsenin elindekini geri alma.
+- Yarının müşterisi (`sim/haber.ts`, `src/bildirim.ts`): gün dolunca ana sayfada silueti çıkar. Bildirim yalnız cihazda kurulur (18.30; 1., 3., 7. gün ve koli açılan gün), günde en çok bir. İzin yalnız oyuncu düğmeye basınca istenir. Seri, ceza ve suçlayan metin yok.
+- Günün işi (`sim/istek.ts`, metinler `metin/hikaye.ts`): ilk günden sonra her gün bir müşteri, raftaki bir eşyaya özel istekle gelir (renk ve pas yerine çamur, tuz, is ya da reçel). Önce 25 bölümlük hikâye (5 müşteri × 5) sırayla gelir, bitince istek raftan türetilir. Günlük haktan yer, ek hak vermez; kaçan gün bölüm kaybettirmez. Yeni eşya varsa zil önce onu getirir. Renk `BitenEsya.renk`te kalır, `boyali()` yalnız ana boyayı değiştirir. HIKAYE sırası ile metin sırası aynı kalmalı.
 - `Oyun.ileri` tek "devam" düğmesidir (ana sayfa, raf, eşya kartı): yarım işe döner ya da sıradaki müşteriyi çağırır. Yarım iş varken de raf gezilebilir.
 - Parlak yüzeyde keskin sırt yansımayı kırar: ince kabartma, ağın birkaç köşesine yayılacak kadar yumuşak olmalı (`test/parlatma.test.ts`). Vidalar yüzeye kendiliğinden oturur (`sim/vidaYeri.ts`).
 - Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
@@ -100,7 +103,7 @@ Eşyalarda gerçek marka, logo ya da tanınan bir ürünün birebir tasarımı k
 - Raf: biten eşyalar yan yana durur, dokununca hikâyesi ve önce/sonrası açılır.
 
 ### Splash (EmuAstro standardı)
-Zemin düz `#86261A`, native splash ile aynı. Sıra: paslı EMU ve paslı yay (`layer_emu_pas`, `layer_arc_pas`) → soldan sağa eğik silme ile temizleri (`layer_emu`, `layer_arc`) açılır → "— TAMİR —" belirir → altın yükleme çubuğu dolar. Arkada `cark.png` yavaş döner. Toplam en çok 2,5 sn; dokununca geçilir. "Hareketi azalt" açıksa çark dönmez.
+Zemin düz `#86261A`, native splash ile aynı. Sıra: paslı EMU ve paslı yay (`layer_emu_pas`, `layer_arc_pas`) → raspa soldan sağa pası kazır, pullar dökülür, altından temizleri (`layer_emu`, `layer_arc`) çıkar, parıltı geçer → "— TAMİR —" belirir → altın yükleme çubuğu dolar. Arkada `cark.png` yavaş döner. Toplam en çok 2,5 sn; dokununca geçilir. "Hareketi azalt" açıksa çark dönmez, temiz logo yumuşakça belirir. Yükleme ana iş parçacığını doldurur; splash'ta yalnız `transform` ve `opacity` canlandır, yoksa kare atlar. Pulları `arac/splash_pul.py` üretir.
 
 ## Ses
 Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hızına göre değişir; WebAudio ile kodda üretilir. Müzik çok hafif, ayrı kapatılır. Oyun sessizken de eksiksiz oynanır.

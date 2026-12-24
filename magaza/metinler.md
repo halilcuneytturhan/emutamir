@@ -26,6 +26,8 @@ Pası kazırsın, pul pul leğene dökülür. Köpük kabarır, su önce kararı
 • 36 eşya: cezve, radyo, gaz lambası, daktilo, gramofon, semaver, lokomotif ve başkaları
 • Yedi iş: kazıma, köpük, yıkama, vida, parça takma, boya, parlatma
 • Huyu suyu belli müşteriler: 1987’den beri skoru bekleyen Nuri Emu, her şeyi dün almış Şükran Hanım, hep pazarlık eden Hikmet
+• Tamir ettikçe dükkân dolar: gerçek saati gösteren duvar saati, sardunya, kanarya ve başkaları. Hepsi ücretsiz, hepsi kalıcı
+• Her gün özel bir iş: yeni bir renk, başka bir kir ve müşterinin hikâyesinin devamı
 • Süre yok, can yok, kaybetmek yok
 • Biten eşya rafta durur; dokun, hikâyesini oku, önceki haline bak
 • Hesap yok, internetsiz de oynanır
@@ -59,6 +61,8 @@ Rust comes off in flakes and rattles into the basin. Foam puffs up. The water ru
 • 36 items: coffee pot, radio, oil lamp, typewriter, gramophone, samovar, locomotive and more
 • Seven jobs: scraping, foaming, rinsing, screws, fitting parts, painting, polishing
 • Regulars with habits: Nuri has been waiting for a score since 1987, Mrs Shukran bought everything yesterday, Hikmet always haggles
+• One special job a day: a new colour, a different mess, and the next part of a customer’s story
+• The shop fills up as you work: a wall clock that tells the real time, a geranium, a canary and more. All free, all yours to keep
 • No timer, no lives, no losing
 • Finished items stay on your shelf; tap one for its story and its “before”
 • No account needed, works offline
@@ -85,7 +89,7 @@ RevenueCat, AdMob ya da oyunun kaydettiği veri değişirse bu bölüm, `docs/gi
 
 ## İnceleme notu (App Review)
 
-> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12, and can watch an optional rewarded ad for one more item (up to 3 a day). An interstitial ad may appear only after a finished item, when returning to the shop, at most once every 4 minutes and never during the first three items. Ads are non-personalised Google AdMob ads; no tracking is used, so there is no ATT prompt. Subscribers see no ads.
+> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12, and can watch an optional rewarded ad for one more item (up to 3 a day). An interstitial ad may appear only after a finished item, when returning to the shop, at most once every 4 minutes and never during the first three items. Ads are non-personalised Google AdMob ads; no tracking is used, so there is no ATT prompt. Subscribers see no ads. Notifications are optional local reminders, at most one a day; permission is requested only when the player taps “Remind me tomorrow” or turns on “Customer alerts” in Settings.
 
 ## Abonelik kurulumu
 

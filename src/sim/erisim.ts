@@ -52,12 +52,19 @@ export function ekHakVer(k: Kayit, bugun: string): void {
   if (ekHakKalan(k, bugun)) k.gun = { tarih: bugun, say: gunluk(k, bugun), son: k.gun?.son ?? '', ek: ek(k, bugun) + 1 };
 }
 
+/** Açık kolilerde hiç yapılmamış ilk eşya. */
+export function acikYeni(k: Kayit, i: Icerik, usta: boolean, bugun: string): string | null {
+  for (const q of i.koliler) for (const e of q.esyalar) if (esyaDurumu(k, i, e, usta, bugun) === 'acik') return e;
+  return null;
+}
+
 /** Zil çalınca gelecek eşya; bugünlük hak bittiyse null. */
 export function siradaki(k: Kayit, i: Icerik, usta: boolean, bugun: string): string | null {
   const s = i.sandik.find((e) => !bitti(k, e));
   if (s) return s;
   if (gunDoldu(k, i, usta, bugun)) return null;
-  for (const q of i.koliler) for (const e of q.esyalar) if (esyaDurumu(k, i, e, usta, bugun) === 'acik') return e;
+  const y = acikYeni(k, i, usta, bugun);
+  if (y) return y;
   // Yeni eşya kalmadı: en az gelen, en eski müşteri geri döner.
   const son = k.gun?.son;
   const l = k.raf.filter((b) => b.esya !== son || k.raf.length === 1);

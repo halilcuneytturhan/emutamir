@@ -6,6 +6,8 @@ const config: CapacitorConfig = {
   webDir: 'dist',
   backgroundColor: '#86261A',
   ios: { contentInset: 'never', scrollEnabled: false, allowsLinkPreview: false },
+  // Oyun açıkken haber gösterilmez.
+  plugins: { LocalNotifications: { presentationOptions: [] } },
 };
 
 export default config;
