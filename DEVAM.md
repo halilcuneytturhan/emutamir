@@ -22,7 +22,7 @@ Sonra:
 ## Denenmedi
 - Gerçek iPhone: kare hızı, açılış süresi, ses, titreşim.
 - Gerçek reklam ve satın alma. Tarayıcıda ikisi de örnektir.
-- Parlatma görüntüsüne 15 eşyada gözle bakıldı. Kalan 21 eşyada yalnız testler var. Kullanıcı başka bir eşyada bozulma görürse adını sor.
+- Düzeltmeden sonra parlatma görüntüsüne 8 eşyada gözle bakıldı: cezve, bisiklet zili, fotoğraf makinesi, gaz lambası, kahve değirmeni, telefon, terazi, ütü. Diğerlerinde yalnız testler var. Kullanıcı başka bir eşyada bozulma görürse adını sor.
 - Mağazadaki raf görseli yeni düğmeden önce çekildi; ana sayfanın mağaza görseli yok.
 
 ## Sıradaki adım
