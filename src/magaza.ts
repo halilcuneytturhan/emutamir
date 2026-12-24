@@ -38,7 +38,7 @@ export class Magaza {
   }
 
   async paketler(): Promise<Paket[]> {
-    if (this.deneme) return [{ sure: 'yil', fiyat: '₺449,99', paket: null }, { sure: 'ay', fiyat: '₺49,99', paket: null }, { sure: 'hafta', fiyat: '₺29,99', paket: null }];
+    if (this.deneme) return [{ sure: 'yil', fiyat: '₺899,99', paket: null }, { sure: 'ay', fiyat: '₺109,99', paket: null }, { sure: 'hafta', fiyat: '₺29,99', paket: null }];
     const o = (await (await this.baglan()).P.getOfferings()).current, l: Paket[] = [];
     if (o?.annual) l.push({ sure: 'yil', fiyat: o.annual.product.priceString, paket: o.annual });
     if (o?.monthly) l.push({ sure: 'ay', fiyat: o.monthly.product.priceString, paket: o.monthly });

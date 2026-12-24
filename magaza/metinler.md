@@ -94,8 +94,8 @@ RevenueCat, AdMob ya da oyunun kaydettiği veri değişirse bu bölüm, `docs/gi
    | Ürün kimliği | Süre | Türkiye fiyatı |
    |---|---|---|
    | `emutamir_usta_weekly` | 1 hafta | ₺29,99 |
-   | `emutamir_usta_monthly` | 1 ay | ₺49,99 |
-   | `emutamir_usta_yearly` | 1 yıl | ₺449,99 |
+   | `emutamir_usta_monthly` | 1 ay | ₺109,99 |
+   | `emutamir_usta_yearly` | 1 yıl | ₺899,99 |
 
 2. RevenueCat: iOS uygulaması `com.emutamir.app`, entitlement kimliği **`usta`**, üç ürün de ona bağlı.
 3. RevenueCat → Offerings: geçerli (current) teklifte **Weekly**, **Monthly** ve **Annual** paketleri.
