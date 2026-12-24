@@ -5,7 +5,7 @@ Son güncelleme: 24 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 ## Yapılan
 - Oyun tamam: 36 eşya, raf, koliler, Usta Kart, reklam, TR/EN.
 - App Store Connect kaydı, üç abonelik, AdMob ve RevenueCat kurulu. Fiyatlar: haftalık ₺29,99, aylık ₺109,99, yıllık ₺899,99.
-- Ana sayfa eklendi. Raf ve eşya kartında "Sıradaki müşteri" düğmesi var; önceden tamirden sonra oyuncu ne yapacağını bulamıyordu.
+- Ana sayfa eklendi; ilk açılış dahil her açılışta splash'tan sonra çıkar. Raf ve eşya kartında "Sıradaki müşteri" düğmesi var; önceden tamirden sonra oyuncu ne yapacağını bulamıyordu.
 - Parlatma bozulmaları düzeltildi: cezvenin çekiç izleri ve iç tabanı, vida başları, telefon kordonu, eşyanın içine giren bez.
 - 205 test geçiyor (`npm test`).
 

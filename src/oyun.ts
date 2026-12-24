@@ -290,7 +290,7 @@ export class Oyun {
     this.sayfa = Math.max(0, Math.ceil(this.k.raf.length / RAF_SAYFA) - 1);
     this.rafDiz();
     this.ustaOldu(this.k.usta);
-    this.bakisKur(is || this.k.raf.length ? BAKIS.ev : BAKIS.dukkan, true);
+    this.bakisKur(BAKIS.ev, true);
     this.g.grup.visible = false;
     await ara();
     this.r.compile(this.sahne, this.kamera);
@@ -306,9 +306,7 @@ export class Oyun {
         this.hal = 'dukkan';
         this.evAc();
       }
-      // İlk açılışta ana sayfa yoktur: oyun doğrudan ilk müşteriyle başlar.
-    } else if (!this.k.raf.length) this.musteriGelsin();
-    else this.bosDukkan();
+    } else this.bosDukkan();
   }
 
   // --- Akış ---------------------------------------------------------------
@@ -475,7 +473,7 @@ export class Oyun {
       this.emu.soyle(1.7);
       this.ses.emu(this.emu.ses);
       this.arayuz.soyle(...this.soz('dert'));
-      this.arayuz.geriGoster(this.k.raf.length > 0);
+      this.arayuz.geriGoster(true);
       this.arayuz.dugmeler({ yazi: metin.tezgaha, is: () => {
         this.k.is = { esya: this.esyaId, tohum: this.g.kir.tohum, adim: 0, veri: null };
         basladi(this.k, ICERIK, this.esyaId, this.bugun);
