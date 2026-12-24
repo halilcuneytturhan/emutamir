@@ -79,6 +79,7 @@ export class Oyun {
   private vidalama = new Vidalama(0);
   private takma = new Takma(0);
   private elisiT = 0;
+  private sonT = 0;
   private readonly parcaYer = new THREE.Vector3();
   private parcaBoy = 1;
   sayfalar!: Sayfalar;
@@ -729,7 +730,6 @@ export class Oyun {
   private kirliYuzuBul(): void {
     const k = this.g.kir, s = k.gorunen(this.bakYon(this.yaw, this.pitch));
     const acele = k.oran > IPUCU;
-    if (acele) k.sabret();
     if (!acele && s.kalan / (s.tum || 1) > 0.14) return;
     let en = 0, y = 0, p = 0;
     for (let i = 0; i < 16; i++) for (const q of [-0.75, 0.25, 0.95]) {
@@ -1189,6 +1189,8 @@ export class Oyun {
     else if (this.kip === 'is' && !k.tamamlaniyor && this.bitisT < 0) {
       this.calis(dt);
       this.bosta = 0;
+      // Sona gelindiyse çalışılan her saniye bitişi yaklaştırır.
+      if (k.oran > IPUCU && (this.sonT += dt) > 1.2) { this.sonT = 0; k.sabret(); }
     } else {
       this.hiz *= Math.exp(-14 * dt);
       this.vurdu = false;

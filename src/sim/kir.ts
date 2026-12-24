@@ -322,7 +322,7 @@ export class Kir {
 
   /**
    * Oyuncu sona geldi ama kalan yere parmağı ulaşmıyor olabilir (kolun altı, iki ayağın arası).
-   * Her denemesinde bitiş eşiği biraz iner; son leke kimseyi bekletmez.
+   * Çalıştıkça bitiş eşiği biraz iner; son leke kimseyi bekletmez.
    */
   sabret(): void { this.esik = Math.max(0.86, this.esik - 0.015); }
 

@@ -23,7 +23,7 @@ Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: der
 - [x] 5. Usta Kart (abonelik), ayarlar, TR/EN
 - [x] 6. 8 haftalık koli (haftada 3 eşya)
 - [x] 7. iOS projesi, ikon seti, TestFlight akışı, gizlilik sayfası, mağaza metinleri
-- [ ] 8. Baştan sona oynayarak test, ekran görüntüleri
+- [x] 8. Baştan sona oynayarak test, ekran görüntüleri (`magaza/ekran`, 1320×2868). 36 eşya tarayıcıda botla bitirildi; iPhone denemesi bekliyor
 
 ### Kodun düzeni
 - `src/sim`: yüzey atlası (`yuzey`), fırçalı işler (`kir`), vida ve parça (`elisi`), kayıt, erişim kuralları (`erisim`: günlük hak, koli takvimi, teklif zamanı).
@@ -35,7 +35,7 @@ Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: der
 - Maske işlemcide tutulur (512², `Kir.maske`), değişen satırlar GPU'ya yüklenir; geri okuma yoktur. Fırça 3B uzaklıkla çalışır.
 - Yeni eşya: `Kit` ile kur, `hepsi.ts`e ve iki dilin metnine ekle, `node arac/kucuk.cjs` ile küçük resmini çiz. Testler vida, parça ve boyanın yerinde olduğunu, her yüzeyin bittiğini denetler. `agirlik: 0` yerler kendiliğinden temizlenir.
 - Görünen yüz bitince eşya kirli yüzünü kendisi döner; %80'den sonra fırça genişler.
-- %85'ten sonra her denemede bitiş eşiği iner (`Kir.sabret`); parmağın ulaşamadığı leke işi kilitlemez.
+- %85'ten sonra çalışılan her saniye bitiş eşiğini indirir (`Kir.sabret`); parmağın ulaşamadığı leke işi kilitlemez.
 - Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
 - Henüz gerçek iPhone'da denenmedi: kare hızı, açılış süresi (hedef 2,5 sn), ses ve titreşim cihazda ayarlanacak.
 
