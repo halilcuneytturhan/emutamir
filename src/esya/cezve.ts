@@ -15,7 +15,7 @@ const dis = egri([
 ]);
 const ic = egri([
   [0.755, 1.385], [0.73, 1.365], [0.63, 1.205], [0.59, 1.06], [0.63, 0.92], [0.765, 0.67],
-  [0.86, 0.42], [0.87, 0.2], [0.8, 0.08], [0.4, 0.05], [0, 0.05],
+  [0.86, 0.42], [0.865, 0.24], [0.77, 0.13], [0.42, 0.055], [0, 0.03],
 ]);
 
 // Ağzın iki yanında akıtma ucu: cezve hangi elle tutulursa tutulsun dökülür.
@@ -26,12 +26,15 @@ function agiz(f: number, y: number): number {
   return k * (0.17 * Math.exp(-((d / 0.27) ** 2)) - 0.03 * Math.exp(-(((Math.abs(d) - 0.55) / 0.3) ** 2)));
 }
 
+/** İki çukurun birleştiği sırtın yumuşaklığı: ağın birkaç köşesine yayılmazsa parlayınca yansıma basamak basamak kırılır. */
+const SIRT = 0.0017;
+
 /** Çekiç izleri: kaydırılmış sıralar halinde sığ çukurlar. */
 function dovme(f: number, y: number): number {
   const guc = yumusak(0.05, 0.14, y) * (1 - yumusak(0.84, 0.9, y));
   if (guc === 0) return 0;
   const satirB = 0.105, s = Math.round(y / satirB);
-  let en = 9;
+  let top = 0;
   for (let j = s - 1; j <= s + 1; j++) {
     const adet = 38, kay = (j & 1) * 0.5;
     const a = (f / TAU) * adet - kay, k = Math.round(a);
@@ -39,10 +42,11 @@ function dovme(f: number, y: number): number {
       const w = ((i % adet) + adet) % adet;
       const jx = Math.sin(w * 12.9 + j * 78.2) * 0.16, jy = Math.sin(w * 39.3 + j * 11.1) * 0.014;
       const dx = ((a - i - jx) / adet) * TAU * 0.85, dy = y - (j * satirB + jy);
-      en = Math.min(en, dx * dx + dy * dy);
+      top += Math.exp(-(dx * dx + dy * dy) / SIRT);
     }
   }
-  return guc * (Math.min(en, 0.0058) / 0.0058) * 0.0125;
+  const en = Math.max(0, -SIRT * Math.log(top)) / 0.0058;
+  return guc * (1 - Math.exp(-1.5 * en)) * 0.0155;
 }
 
 function govdeR(y: number): number {
@@ -52,7 +56,7 @@ function govdeR(y: number): number {
 }
 
 const disYama: Yama = {
-  ad: 'dis', sarU: true, segU: 256, segV: 190, malzeme: BAKIR, ters: true,
+  ad: 'dis', sarU: true, segU: 304, segV: 230, malzeme: BAKIR, ters: true,
   // Tabanın ortası çok az sayılır; oyuncuyu cezveyi ters çevirmeye zorlamayalım.
   agirlik: (_u, v) => (dis.al(v, 0) < 0.72 && v < 0.4 ? 0.25 : 1),
   fn: (u, v, o, kaba) => {

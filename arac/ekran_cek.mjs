@@ -21,7 +21,7 @@ async function ac(k) {
   await p.waitForFunction(() => window.oyun && window.oyun.hal !== 'bos' && !document.getElementById('splash'), { timeout: 30000 });
   await p.evaluate(() => { oyun.r.setPixelRatio(3); oyun.boyutla(); });
 }
-const dugme = (s) => p.evaluate((s) => [...document.querySelectorAll('#alt .dugme')].find((x) => x.textContent === s).click(), s);
+const dugme = (s) => p.evaluate((s) => [...document.querySelectorAll('#alt .dugme, #ev button')].find((x) => x.textContent === s).click(), s);
 const cek = async (ad) => { await p.screenshot({ path: `${cikti}/${ad}.png` }); console.log(dil, ad); };
 const raf = (l) => l.map((e, i) => ({ esya: e, tohum: i + 3, tarih: g, kac: 1 }));
 async function is(esya, islem, tohum) {

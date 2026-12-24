@@ -6,6 +6,9 @@ export const IKON = {
   geri: svg('<path d="M14.5 5.5 8 12l6.5 6.5"/>'),
   ayar: svg('<path d="M4 7h9M18.5 7H20M4 17h1.5M11 17h9"/><circle cx="15.7" cy="7" r="2.5"/><circle cx="8.2" cy="17" r="2.5"/>'),
   yanyana: svg('<path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5"/>'),
+  raf: svg('<path d="M3 10.5h18M3 20h18"/><path d="M6 10.500V5h4v5.500M14 10.500l1.200-5 3.200.8-1 4.200M7 20v-4.500h5V20M16 20v-3.500h2.500V20"/>'),
+  koli: svg('<path d="M4 8.500 12 4.500l8 4v8l-8 4-8-4zM4 8.500l8 4 8-4M12 12.500v8"/>'),
+  usta: svg('<circle cx="8" cy="8" r="4"/><path d="m11 11 8.500 8.500M16 16l2.500-2.500M13.500 13.500l2-2"/>'),
   kapat: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   el: svg('<path d="M8.6 12.6V4.3a1.75 1.75 0 0 1 3.5 0v5.4l5 1.05c1.4.3 2.3 1.55 2.15 2.95l-.5 4.3A3.6 3.6 0 0 1 15.2 21h-2.6c-1.2 0-2.3-.55-3-1.5l-4.2-5.4c-.6-.8-.45-1.9.35-2.45.7-.5 1.65-.4 2.25.2z"/>'),
 };
@@ -34,20 +37,21 @@ export class Arayuz {
   private readonly kart = el('div', 'kart', '<h2></h2><p></p><small></small>');
   private readonly levhaI = el('div', 'levha', '', 'dokun');
   private readonly hat = this.karsi.querySelector<HTMLElement>('.hat')!;
+  private readonly evI = el('div', 'ev', '<div class="tabela"><i></i><i></i><div><img src="./brand/logo.png" alt="Emu Tamir"></div></div><div class="altev"><div class="ilerle"><span></span><div><b></b></div></div><button class="dugme"></button><div class="uc"></div></div>');
   private notT = 0;
   /** Sınırın ekrandaki yeri, 0..1. */
   bolme = 0.5;
   bolmeDegisti = false;
 
   constructor(kok: HTMLElement, readonly tikla: () => void) {
-    this.geri.setAttribute('aria-label', metin.dukkan);
+    this.geri.setAttribute('aria-label', metin.geri);
     this.ayarD.setAttribute('aria-label', metin.ayarlar);
     this.balon.setAttribute('role', 'status');
     let c = '';
     for (let i = 1; i < 60; i++) c += `<path d="M${i * 5} 0V${i % 10 === 0 ? 17 : i % 5 === 0 ? 12 : 7}"/>`;
     this.metre.querySelector('.cizgi')!.innerHTML = `<svg viewBox="0 0 300 30" preserveAspectRatio="none">${c}</svg>`;
-    kok.append(this.karsi, this.balon, this.metre, this.kart, this.alt, this.elI, this.not, this.geri, this.ayarD, this.levhaI);
-    for (const e of [this.karsi, this.balon, this.metre, this.kart, this.alt, this.elI, this.not, this.geri, this.levhaI]) goster(e, false);
+    kok.append(this.evI, this.karsi, this.balon, this.metre, this.kart, this.alt, this.elI, this.not, this.geri, this.ayarD, this.levhaI);
+    for (const e of [this.evI, this.karsi, this.balon, this.metre, this.kart, this.alt, this.elI, this.not, this.geri, this.levhaI]) goster(e, false);
 
     this.levhaI.onclick = (e) => { if (e.target === this.levhaI) this.levhaKapat(); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape') this.levhaKapat(); });
@@ -97,7 +101,27 @@ export class Arayuz {
     if (v) { this.bolmeDegisti = false; this.bol(0.43); }
   }
 
+  /** Ana sayfa: 3B dükkânın üstünde tabela, ilerleme ve düğmeler. Başka düğme gösterilince kapanır. */
+  ev(e: { ana: string; is: () => void; tamir: string; oran: number; raf: () => void; koli: () => void; usta: () => void }): void {
+    goster(this.alt, false);
+    const ana = this.evI.querySelector<HTMLButtonElement>('.dugme')!;
+    ana.textContent = e.ana;
+    ana.onclick = () => { this.tikla(); e.is(); };
+    this.evI.querySelector('.ilerle span')!.textContent = e.tamir;
+    this.evI.querySelector<HTMLElement>('.ilerle b')!.style.transform = `scaleX(${e.oran})`;
+    this.evI.querySelector('.uc')!.replaceChildren(...([[metin.raf, IKON.raf, e.raf], [metin.koli, IKON.koli, e.koli], [metin.ustaKart, IKON.usta, e.usta]] as const).map(([ad, ikon, is]) => {
+      const b = el<HTMLButtonElement>('button', '', `${ikon}<span></span>`);
+      b.querySelector('span')!.textContent = ad;
+      b.onclick = () => { this.tikla(); is(); };
+      return b;
+    }));
+    goster(this.evI, true);
+  }
+
   dugmeler(...l: { yazi: string; ikinci?: boolean; is: () => void }[]): void {
+    goster(this.evI, false);
+    // Ana düğmenin yanında ikinciler varsa ana düğme kendi satırına iner.
+    this.alt.classList.toggle('iki', l.length > 1);
     goster(this.alt, l.length > 0);
     if (!l.length) return;
     this.alt.replaceChildren(...l.map((d) => {

@@ -1,9 +1,10 @@
 /** Bir eşyanın ağı, kir gölgelendiricisi ve köpüğü. */
 import * as THREE from 'three';
-import type { Esya } from '../esya/esya';
+import type { Esya, VidaYeri } from '../esya/esya';
 import { Kir } from '../sim/kir';
 import { rastgele } from '../sim/rastgele';
 import { dokuYap, tuval } from './dokular';
+import { vidaBoy, vidaOturt } from '../sim/vidaYeri';
 import { yamaNormali, type V3, type Yuzey } from '../sim/yuzey';
 
 const KIR_NO = { bakir: 0, demir: 1, toz: 2 } as const;
@@ -220,8 +221,8 @@ function sinirli(d: Degerler, m: THREE.MeshStandardMaterial): THREE.MeshStandard
 }
 
 function vidaGeo(): [THREE.BufferGeometry, THREE.BufferGeometry] {
-  // Yarıçapı 1, ekseni +Y; başı düz yarıklı.
-  const g = new THREE.LatheGeometry([[0, 0.34], [0.55, 0.32], [0.86, 0.2], [1, 0.02], [0.98, -0.06], [0.42, -0.1], [0.4, -1.9], [0, -2.1]].map(([a, b]) => new THREE.Vector2(a, b)), 28);
+  // Yarıçapı 1, ekseni +Y; başı düz yarıklı. Noktalar aşağıdan yukarı gider, yoksa yüzler içeri bakar.
+  const g = new THREE.LatheGeometry([[0, -2.1], [0.4, -1.9], [0.42, -0.1], [0.98, -0.06], [1, 0.02], [0.86, 0.2], [0.55, 0.32], [0, 0.34]].map(([a, b]) => new THREE.Vector2(a, b)), 28);
   const y = new THREE.BoxGeometry(1.75, 0.1, 0.24);
   y.translate(0, 0.32, 0);
   return [g, y];
@@ -241,7 +242,6 @@ function camMalzemesi(d: Degerler, renk: number): THREE.MeshStandardMaterial {
 }
 export const rafCami = (renk: number) => new THREE.MeshStandardMaterial({ color: renk, roughness: 0.04, transparent: true, opacity: 0.2, envMapIntensity: 1.7, depthWrite: false, side: THREE.DoubleSide });
 
-export const vidaBoy = (r: number) => Math.max(0.085, r * 1.15);
 const YUKARI = new THREE.Vector3(0, 1, 0), donQ = new THREE.Quaternion();
 
 /** Raftaki temiz eşya: maske taşımaz, onlarcası yan yana durabilir. */
@@ -383,13 +383,16 @@ export class EsyaGorunum {
 
   /** Vida başları; tur 0'da dışarı çıkık, 1'de oturmuş. */
   readonly vidalar: THREE.Group[] = [];
+  /** Vidaların yüzeye oturtulmuş yerleri. */
+  vidaYeri: VidaYeri[] = [];
   private hayaletAg: THREE.Mesh | null = null;
   private readonly hayaletM = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.3, depthWrite: false });
 
   private vidaKur(): void {
     if (!this.esya.islemler.includes('vida')) return;
     const [g, y] = vidaGeo(), m = sinirli(this.d, new THREE.MeshStandardMaterial({ color: 0xe8c47a, metalness: 1, roughness: 0.2 })), k = sinirli(this.d, new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.9 }));
-    for (const v of this.esya.vidalar) {
+    this.vidaYeri = this.esya.vidalar.map((v) => vidaOturt(this.kir.yuzey, v));
+    for (const v of this.vidaYeri) {
       const t = new THREE.Group(), a = new THREE.Mesh(g, m);
       a.castShadow = true;
       t.add(a, new THREE.Mesh(y, k));
@@ -405,7 +408,7 @@ export class EsyaGorunum {
     this.vidalar.forEach((t, i) => {
       t.visible = !!tur;
       if (!tur) return;
-      const v = this.esya.vidalar[i], b = vidaBoy(v.r), n = (1 - tur[i]) * b * 1.7 + b * 0.05;
+      const v = this.vidaYeri[i], b = vidaBoy(v.r), n = (1 - tur[i]) * b * 1.7 + b * 0.05;
       t.position.copy(this.yerel([v.yer[0] + v.yon[0] * n, v.yer[1] + v.yon[1] * n, v.yer[2] + v.yon[2] * n]));
       t.quaternion.copy(t.userData.q as THREE.Quaternion).multiply(donQ.setFromAxisAngle(YUKARI, -tur[i] * Math.PI * 5.2));
     });

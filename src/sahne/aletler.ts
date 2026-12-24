@@ -13,7 +13,9 @@ const KIREMIT = mal(0xb23a22, 0.38);
 const CEVIZ = mal(0x7a4a2e, 0.5);
 const MAVI = mal(0x2f5d8a, 0.35);
 const KIL = mal(0xe9d3a4, 0.8);
-const BEZ = mal(0xf0b23a, 0.92);
+/** Bez yumuşaktır, dokunduğu yere girmez: derinlikte biraz öne alınır ki eşya içinden çıkmasın. */
+const ONDE = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000 };
+const BEZ = mal(0xf0b23a, 0.92, 0, ONDE), BEZ_IP = mal(0xb23a22, 0.38, 0, ONDE);
 
 function torna(n: [number, number][], m: THREE.Material): THREE.Mesh {
   const e = new THREE.SplineCurve(n.map(([r, y]) => new THREE.Vector2(r, y)));
@@ -108,7 +110,7 @@ function bez(): THREE.Group {
   e.computeVertexNormals();
   const etek = new THREE.Mesh(e, BEZ.clone());
   (etek.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
-  const ip = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.019, 10, 24), KIREMIT);
+  const ip = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.019, 10, 24), BEZ_IP);
   ip.rotation.x = Math.PI / 2;
   ip.position.y = 0.345;
   // Askı ilmeği

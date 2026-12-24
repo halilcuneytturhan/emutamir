@@ -127,7 +127,8 @@ export const SANDIK = [
       for (let i = 0; i < 10; i++) { const a = -0.6 - i * 0.5; daire(c, S, 0.5 + Math.cos(a) * 0.36, 0.5 + Math.sin(a) * 0.36, 0.095, '#fbf1dc'); yazi(c, S, String((i + 1) % 10), 0.5 + Math.cos(a) * 0.36, 0.5 + Math.sin(a) * 0.36, 0.13); daire(c, S, 0.5 + Math.cos(a) * 0.36, 0.5 + Math.sin(a) * 0.36, 0.095, '#6b6258', 0.014); }
       daire(c, S, 0.5, 0.5, 0.17, '#fff0d6'); yazi(c, S, 'EMU', 0.5, 0.5, 0.12, '#86261a');
     } }));
-    k.boru(M.siyah, Array.from({ length: 34 }, (_, i): V3 => [-0.95 - 0.12 * Math.sin(i / 33 * 3.1) + Math.cos(i * 1.9) * 0.05, 1.02 - i * 0.028, -0.2 + Math.sin(i * 1.9) * 0.05]), 0.026);
+    // Kıvırcık kordon: her sarımda en az on nokta, yoksa köşeli durur.
+    k.boru(M.siyah, Array.from({ length: 111 }, (_, i): V3 => { const t = i / 110, a = t * Math.PI * 18; return [-0.95 - 0.12 * Math.sin(t * 3.1) + Math.cos(a) * 0.05, 1.02 - t * 0.92, -0.2 + Math.sin(a) * 0.05]; }), 0.026, { seg: [8, 216] });
     for (const x of [-0.75, 0.75]) k.vida([x, 0.2, 0.83], [0, 0.18, 1], 0.05);
     return k.bitir('telefon', ['kopuk', 'yikama', 'boya', 'takma', 'vida', 'parlatma'], { imza: 'telefon', durus: -0.4 });
   })(),

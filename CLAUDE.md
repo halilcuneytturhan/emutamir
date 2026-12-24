@@ -39,6 +39,9 @@ Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: der
 - Yeni eşya: `Kit` ile kur, `hepsi.ts`e ve iki dilin metnine ekle, `node arac/kucuk.cjs` ile küçük resmini çiz. Testler vida, parça ve boyanın yerinde olduğunu, her yüzeyin bittiğini denetler. `agirlik: 0` yerler kendiliğinden temizlenir.
 - Görünen yüz bitince eşya kirli yüzünü kendisi döner; %80'den sonra fırça genişler.
 - %85'ten sonra çalışılan her saniye bitiş eşiğini indirir (`Kir.sabret`); parmağın ulaşamadığı leke işi kilitlemez.
+- Ana sayfa (`Arayuz.ev`, `Oyun.evAc`) dükkânın kendisidir: tabela, ilerleme, büyük düğme, Raf / Koliler / Usta Kart. İlk açılışta çıkmaz, oyun doğrudan ilk müşteriyle başlar. Geri oku her yerden buraya döner.
+- `Oyun.ileri` tek "devam" düğmesidir (ana sayfa, raf, eşya kartı): yarım işe döner ya da sıradaki müşteriyi çağırır. Yarım iş varken de raf gezilebilir.
+- Parlak yüzeyde keskin sırt yansımayı kırar: ince kabartma, ağın birkaç köşesine yayılacak kadar yumuşak olmalı (`test/parlatma.test.ts`). Vidalar yüzeye kendiliğinden oturur (`sim/vidaYeri.ts`).
 - Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
 - Henüz gerçek iPhone'da denenmedi: kare hızı, açılış süresi (hedef 2,5 sn), ses ve titreşim cihazda ayarlanacak.
 
