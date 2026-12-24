@@ -1,0 +1,41 @@
+# Testler ve imzasız iOS derlemesi. Secret istemez, hiçbir yere yüklemez.
+name: Denetim
+
+on:
+  push:
+    branches-ignore: ['gh-pages']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: denetim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Node 24
+        run: |
+          brew list node@24 >/dev/null 2>&1 || brew install node@24
+          echo "$(brew --prefix node@24)/bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx cap sync ios
+      - name: iOS derlemesi (imzasız)
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_*.app | grep -v -i beta | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          set -o pipefail
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 60
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          ls "$APP"; test -f "$APP/PrivacyInfo.xcprivacy"; test -f "$APP/public/index.html"
+          /usr/libexec/PlistBuddy -c Print "$APP/Info.plist"

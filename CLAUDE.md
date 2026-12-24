@@ -11,19 +11,33 @@ Eski eşyaları temizleyip onardığın, süresiz ve kaybetmesiz 3D oyun (iOS, A
 Vite + TypeScript + Three.js + Capacitor (iOS, SPM); Emu Kent ile aynı kurulum. Arayüz HTML/CSS, sahne WebGL.
 Kayıt `@capacitor/preferences`, titreşim `@capacitor/haptics`, abonelik RevenueCat (`@revenuecat/purchases-capacitor`). Hesap ve reklam yok.
 Dikey ekran, tek elle oynanır. Hedef 60 fps; piksel oranı en çok 2.
-Komutlar kurulumla birlikte gelecek: `npm run dev`, `npm test`, `npm run build`, `npm run ios`.
+Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: derler, eşitler, Xcode'u açar). Capacitor CLI Node 24 ister.
 
 ## Durum
 - [x] Marka: `brand/logo.py` → `public/brand/*`, `brand/ikon_1024.png`, `brand/splash_2732.png`. Örnek kare: `brand/splash_ornek.png`
 - [x] Yazı tipleri: `public/fonts` (Baloo 2, Figtree)
-- [ ] 1. Kurulum: Vite, TypeScript, Three.js, vitest
-- [ ] 2. **Dikey dilim: tek eşya (bakır cezve), pas kazıma + köpük + yıkama + parlatma.** Bu his iyi olmadan içerik üretme
-- [ ] 3. Splash, dükkân ekranı, raf, kayıt, öğretici
-- [ ] 4. Kalan işlemler ve 12 eşyalık başlangıç koleksiyonu
-- [ ] 5. Usta Kart (abonelik), ayarlar, TR/EN
-- [ ] 6. 8 haftalık koli (haftada 3 eşya)
-- [ ] 7. iOS projesi, ikon seti, TestFlight akışı, gizlilik sayfası, mağaza metinleri
-- [ ] 8. Baştan sona oynayarak test, ekran görüntüleri
+- [x] 1. Kurulum: Vite, TypeScript, Three.js, vitest
+- [x] 2. **Dikey dilim: tek eşya (bakır cezve), pas kazıma + köpük + yıkama + parlatma.** Bu his iyi olmadan içerik üretme
+- [x] 3. Splash, dükkân ekranı, raf, kayıt, öğretici
+- [x] 4. Kalan işlemler ve 12 eşyalık başlangıç koleksiyonu
+- [x] 5. Usta Kart (abonelik), ayarlar, TR/EN
+- [x] 6. 8 haftalık koli (haftada 3 eşya)
+- [x] 7. iOS projesi, ikon seti, TestFlight akışı, gizlilik sayfası, mağaza metinleri
+- [x] 8. Baştan sona oynayarak test, ekran görüntüleri (`magaza/ekran`, 1320×2868). 36 eşya tarayıcıda botla bitirildi; iPhone denemesi bekliyor
+
+### Kodun düzeni
+- `src/sim`: yüzey atlası (`yuzey`), fırçalı işler (`kir`), vida ve parça (`elisi`), kayıt, erişim kuralları (`erisim`: günlük hak, koli takvimi, teklif zamanı).
+- `src/esya`: eşya modelleri, saf fonksiyon. `kit.ts` parçaları kurar, `sandik.ts` ve `koliler.ts` eşyaları tanımlar, `hepsi.ts` sırayı ve müşterileri tutar.
+- `src/sahne`: three tarafı. `src/oyun.ts`: akış, girdi, kamera. `src/arayuz`: HTML (`sayfalar.ts`: ayarlar, koliler, Usta Kart, süsler). `src/magaza.ts`: RevenueCat, hak adı `usta`.
+- `src/metin/tr.ts`, `en.ts`: bütün metinler, aynı anahtarlar. Dil değişince sayfa yenilenir.
+- `docs/`: gizlilik (oyun da aynı dosyayı gösterir) ve destek sayfası, GitHub Pages için. `magaza/metinler.md`: mağaza metinleri ve abonelik kurulumu.
+- Geliştirmede `?magaza=1` örnek fiyatla, `?magaza=usta` abone olarak açar. `/arac/katalog.html` bütün eşyaları yan yana çizer.
+- Maske işlemcide tutulur (512², `Kir.maske`), değişen satırlar GPU'ya yüklenir; geri okuma yoktur. Fırça 3B uzaklıkla çalışır.
+- Yeni eşya: `Kit` ile kur, `hepsi.ts`e ve iki dilin metnine ekle, `node arac/kucuk.cjs` ile küçük resmini çiz. Testler vida, parça ve boyanın yerinde olduğunu, her yüzeyin bittiğini denetler. `agirlik: 0` yerler kendiliğinden temizlenir.
+- Görünen yüz bitince eşya kirli yüzünü kendisi döner; %80'den sonra fırça genişler.
+- %85'ten sonra çalışılan her saniye bitiş eşiğini indirir (`Kir.sabret`); parmağın ulaşamadığı leke işi kilitlemez.
+- Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
+- Henüz gerçek iPhone'da denenmedi: kare hızı, açılış süresi (hedef 2,5 sn), ses ve titreşim cihazda ayarlanacak.
 
 ## Oyun
 Akış: müşteri emu gelir, eşyayı bırakır ve iki cümlelik derdini anlatır → tezgâhta işlemler → önce/sonra karşılaştırması → müşteri teslim alır ya da "sende kalsın" der → raf.
