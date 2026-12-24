@@ -14,6 +14,8 @@ Dikey ekran, tek elle oynanır. Hedef 60 fps; piksel oranı en çok 2.
 Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: derler, eşitler, Xcode'u açar). Capacitor CLI Node 24 ister.
 
 ## Durum
+Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
+
 - [x] Marka: `brand/logo.py` → `public/brand/*`, `brand/ikon_1024.png`, `brand/splash_2732.png`. Örnek kare: `brand/splash_ornek.png`
 - [x] Yazı tipleri: `public/fonts` (Baloo 2, Figtree)
 - [x] 1. Kurulum: Vite, TypeScript, Three.js, vitest
