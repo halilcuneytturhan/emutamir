@@ -68,7 +68,7 @@ Süre, can, puan cezası ve başarısızlık yok. Bir eşya 2-4 dakika sürer; y
 | Boya | sür | ıslaktan mata kurur |
 | Parlatma | daire çiz | yansıma açılır, parıltı |
 
-- Eşya iki parmakla döner; boş alandan tek parmakla da döner.
+- Sağ alttaki yuva (`Oyun.yuvaBas`) aleti bırakır: tek parmak ekranın her yerinden eşyayı çevirir. Aleti geri alınca eşya o açıda kalır, iş sürer (vidada sıradaki vidaya döner). İki parmak ve boş alandan tek parmak da çevirir.
 - Bir işlem %96'ya gelince kalan kısım kendiliğinden tamamlanır. Oyuncuya son lekeyi arattırma; %85'ten sonra kalan lekeler hafifçe parlar.
 - Kir, UV uzayında maske dokusudur: fırça ışınla bulunan UV'ye damgalanır, malzeme gölgelendiricisi temiz ve paslı yüzeyi maskeye göre karıştırır. Yüzde, küçültülmüş maskeden hesaplanır (her karede tam okuma yapma). UV dikişlerinde fırça kesilmemeli.
 - Mantık (`src/sim`) DOM ve three içermez, vitest ile sınanır.

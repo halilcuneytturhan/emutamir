@@ -149,6 +149,8 @@ export class Oyun {
   private readonly temas = new THREE.Vector3();
   private readonly temasN = new THREE.Vector3(0, 0, 1);
   private eldeki: AletIslem | null = null;
+  /** Alet yuvasında duruyor; tek parmak eşyayı çevirir. */
+  private birakti = false;
   private hiz = 0;
   private isOran = 0;
   private bosta = 0;
@@ -199,6 +201,7 @@ export class Oyun {
     this.titret(k.ayar.titresim);
     this.ses = new Ses(k.ayar);
     this.arayuz = new Arayuz(kok, () => { this.ses.uyandir(); this.ses.tak(); titresim.vur(); });
+    this.arayuz.yuva.onclick = () => this.yuvaBas();
     this.arayuz.geri.onclick = () => { this.ses.tak(); this.geriDon(); };
 
     // Pul: beş köşeli, hafif çarpık ince levha.
@@ -588,6 +591,7 @@ export class Oyun {
     this.bakisKur(BAKIS.tezgah);
     this.esyaKoy(TEZGAH_YER);
     this.eldeki = null;
+    this.birakti = false;
     this.bosta = 0;
     this.ogretT = 0;
     this.adimGoster();
@@ -609,6 +613,7 @@ export class Oyun {
   private adimBitti(): void {
     const is = this.k.is!, l = this.g.esya.islemler;
     this.eldeki = null;
+    this.birakti = false;
     this.kip = 'yok';
     this.sizinti = [];
     this.ses.bitti(is.adim);
@@ -791,6 +796,7 @@ export class Oyun {
     else if (this.hal === 'tezgah') {
       this.yarimiSakla();
       this.eldeki = null;
+      this.birakti = false;
       this.kip = 'yok';
       this.hal = 'dukkan';
       this.arayuz.geriGoster(false);
@@ -958,7 +964,8 @@ export class Oyun {
     if (this.parmak.size > 2) return;
     Object.assign(this.imlec, { x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY });
     this.kip = 'yok';
-    if (this.hal === 'tezgah' && this.bitisT < 0) {
+    if (this.hal === 'tezgah' && this.bitisT < 0 && this.birakti) this.kip = 'cevir';
+    else if (this.hal === 'tezgah' && this.bitisT < 0) {
       const v = this.vur(e.clientX, e.clientY - this.pay) ?? this.vur(e.clientX, e.clientY), is = this.islem!;
       if (this.isTutar(e.clientX, e.clientY, !!v)) {
         if (is === 'takma') { this.ses.tuttu(); titresim.tik(); } else if (!this.eldeki) this.aletAl(is);
@@ -991,7 +998,9 @@ export class Oyun {
       const v = this.g.vidaYeri[this.vidalama.sira], p = v && this.ekran(this.dunyaNokta(v.yer));
       return !!p && (vurdu || Math.hypot(p.x - x, p.y - y) < 150);
     }
-    return vurdu && !this.g.kir.tamamlaniyor;
+    // Alet eldeyken kenarı kıl payı kaçıran parmak eşyayı çevirmesin.
+    const kenar = () => this.eldeki !== null && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => this.vur(x + 42 * Math.cos(i * Math.PI / 4), y - this.pay + 42 * Math.sin(i * Math.PI / 4)));
+    return !this.g.kir.tamamlaniyor && (vurdu || kenar());
   }
 
   private gez(e: PointerEvent): void {
@@ -1027,6 +1036,8 @@ export class Oyun {
     if (this.parmak.size) return;
     if (this.kip === 'is' && this.islem === 'takma') this.parcaBirak(120);
     if (this.kip === 'is') { this.bosta = 0; if (this.kayitT > 2) this.yarimiSakla(); }
+    // Oyuncunun seçtiği açı hemen bozulmasın; kendiliğinden dönüş yeniden çalışınca başlar.
+    if (this.kip === 'cevir') this.bosta = 1;
     this.kip = 'yok';
     this.sonVurus = null;
     if (!dokunus) {
@@ -1051,6 +1062,29 @@ export class Oyun {
     titresim.vur();
     this.bosta = 0;
     if (this.k.is!.adim > 0) this.ogren('alet');
+  }
+
+  /** Sağ alttaki yuva: aleti bırakır ya da geri alır. */
+  private yuvaBas(): void {
+    if (this.hal !== 'tezgah' || !this.yuvaAcik) return;
+    if (!this.eldeki) this.aletAl(this.islem as AletIslem);
+    else { this.ses.tak(); titresim.vur(); }
+    this.birakti = !this.birakti;
+    this.arayuz.elGoster(null);
+    this.arayuz.notGoster(null);
+    this.ogretT = 0.4;
+    this.kip = 'yok';
+    this.sonVurus = null;
+    // Alet geri alınınca eşya oyuncunun bıraktığı açıda kalır.
+    this.bosta = 1;
+    if (this.islem !== 'vida') return;
+    if (!this.birakti) { this.vidayaDon(); return; }
+    this.yakinlik = 1;
+    this.esyaKoy(TEZGAH_YER);
+    this.bakisKur(this.bakis);
+  }
+  private get yuvaAcik(): boolean {
+    return this.hal === 'tezgah' && !!this.islem && this.islem !== 'takma' && this.bitisT < 0 && !this.g.kir.tamamlaniyor && (this.islem !== 'vida' || this.vidalama.sira >= 0);
   }
 
   private ogren(s: string): void {
@@ -1251,7 +1285,7 @@ export class Oyun {
     if (this.kip !== 'yok') {
       if (this.ogretT > 0) { this.arayuz.elGoster(null); this.arayuz.notGoster(null); }
       this.ogretT = -1.2;
-      if (this.cevirdi) this.ogren('cevir');
+      if (this.cevirdi) this.ogren('birak');
       return;
     }
     if (kir.tamamlaniyor || this.bitisT >= 0) return;
@@ -1262,9 +1296,11 @@ export class Oyun {
     let ne: keyof typeof metin.ogret | null = null;
     if (i === 'kazima' && !k.includes('kazima')) { if (this.oran > 0.05) this.ogren('kazima'); else ne = 'kazima'; } else if (i === 'takma' && !k.includes('takma')) ne = 'takma';
     else if (i !== 'takma' && adim > 0 && !this.eldeki && !k.includes('alet')) ne = 'alet';
-    else if ((i === 'vida' || i === 'boya') && !k.includes(i)) { if (this.oran > 0.25) this.ogren(i); else ne = i; } else if (fircali(i) && !k.includes('cevir') && this.oran > 0.12) ne = 'cevir';
-    if (!ne) return;
+    else if ((i === 'vida' || i === 'boya') && !k.includes(i)) { if (this.oran > 0.25) this.ogren(i); else ne = i; } else if (fircali(i) && !k.includes('birak') && this.oran > 0.12) ne = this.birakti ? 'cevir' : 'birak';
+    // Alet yuvadayken iş dersi verilmez.
+    if (!ne || (this.birakti && ne !== 'cevir')) return;
     if (once < 0.9) this.arayuz.notGoster(metin.ogret[ne]);
+    if (ne === 'birak') { const y = this.arayuz.yuvaYeri(); this.arayuz.elGoster({ x: y.x, y: y.y + 7 * Math.sin(t * 4) }, Math.sin(t * 4) < 0); return; }
     if (ne === 'alet') {
       const a = this.aletler[i as AletIslem].asili, p = this.ekran(this.v2.set(a.x, a.y + 0.5, a.z));
       this.arayuz.elGoster({ x: p.x, y: p.y + 7 * Math.sin(t * 4) }, Math.sin(t * 4) < 0);
@@ -1279,7 +1315,7 @@ export class Oyun {
       const p = this.ekran(TEZGAH_YER);
       this.arayuz.elGoster({ x: p.x - 28 + 62 * Math.sin(t * 3), y: p.y + 24 + 16 * Math.sin(t * 6) }, true);
     } else {
-      const f = (t * 0.55) % 1, p = this.ekran(this.v2.set(0, 0.35, 1.2));
+      const f = (t * 0.55) % 1, p = this.ekran(TEZGAH_YER);
       this.arayuz.elGoster({ x: p.x - 95 + 190 * (f * f * (3 - 2 * f)), y: p.y }, true);
     }
   }
@@ -1523,6 +1559,7 @@ export class Oyun {
 
   private aletKare(dt: number): void {
     const goz = this.gozYon.copy(this.kamera.position).sub(this.esyaYer).normalize();
+    this.arayuz.yuvaGoster(this.yuvaAcik, this.birakti);
     for (const a of Object.values(this.aletler)) {
       a.onde = a.islem === this.eldeki && a.islem !== 'vida' && this.kip === 'is' && this.hal === 'tezgah';
       if (a.islem !== this.eldeki || this.hal !== 'tezgah') {
@@ -1530,7 +1567,7 @@ export class Oyun {
         a.panoda(dt, this.z, this.hal === 'tezgah' && !this.eldeki && this.bitisT < 0 && a.islem === this.islem);
         continue;
       }
-      if (a.islem === 'vida') {
+      if (a.islem === 'vida' && !this.birakti) {
         const v = this.g.vidaYeri[this.vidalama.sira];
         if (v) {
           const n = this.dunyaYon(v.yon), b = vidaBoy(v.r), c = (1 - this.vidalama.tur[this.vidalama.sira]) * b * 1.7 + b * 0.3;
@@ -1551,20 +1588,23 @@ export class Oyun {
         r.at(r.origin.distanceTo(this.esyaYer) - 1.1, this.elYer);
         a.tut(this.elYer, this.elYon.set(0.62, -0.42, 0.25).addScaledVector(goz, 0.55), goz, dt, true);
       } else {
-        // Dinlenirken sağ altta bekler.
-        this.elYer.set(0.72, 0.62 + Math.sin(this.z * 1.9) * 0.02, 1.45);
-        if (a.islem === 'yikama') this.elYer.x -= 0.2;
-        a.tut(this.elYer, this.elYon.set(0.42, -0.35, 0.6), goz, dt, false);
+        // Dinlenirken sağ alttaki yuvasında durur.
+        const y = this.arayuz.yuvaYeri(), r = this.isinKur(y.x, y.y).ray;
+        this.elYon.set(0.5, 0.86, 0).applyQuaternion(this.kamera.quaternion);
+        r.at(YUVA_UZAK, this.elYer);
+        a.yuvada(this.elYer, this.elYon, r.direction, dt);
       }
     }
   }
 
   /** Geliştirme denemeleri için; yayın paketinde kullanılmaz. */
   durum() {
-    return { hal: this.hal, islem: this.islem, oran: this.oran, id: this.esyaId, adim: this.k.is?.adim ?? -1, parca: this.ekran(this.parcaYer), yuva: this.islem === 'takma' && this.takma.sira >= 0 ? this.ekran(this.dunyaNokta(this.g.esya.parcalar[this.takma.sira].merkez)) : null, vida: this.islem === 'vida' && this.vidalama.sira >= 0 ? this.ekran(this.dunyaNokta(this.g.vidaYeri[this.vidalama.sira].yer)) : null, eldeki: this.eldeki, yaw: this.yaw, pitch: this.pitch, uc: this.r.info.render.triangles, cagri: this.r.info.render.calls, raf: this.k.raf.length, esya: this.ekran(this.esyaYer), donuyor: !!this.donus };
+    return { hal: this.hal, islem: this.islem, oran: this.oran, id: this.esyaId, adim: this.k.is?.adim ?? -1, parca: this.ekran(this.parcaYer), yuva: this.islem === 'takma' && this.takma.sira >= 0 ? this.ekran(this.dunyaNokta(this.g.esya.parcalar[this.takma.sira].merkez)) : null, vida: this.islem === 'vida' && this.vidalama.sira >= 0 ? this.ekran(this.dunyaNokta(this.g.vidaYeri[this.vidalama.sira].yer)) : null, eldeki: this.eldeki, birakti: this.birakti, yaw: this.yaw, pitch: this.pitch, uc: this.r.info.render.triangles, cagri: this.r.info.render.calls, raf: this.k.raf.length, esya: this.ekran(this.esyaYer), donuyor: !!this.donus };
   }
   rafEkran(): { x: number; y: number } { return this.ekran(rafYeri(0).add(new THREE.Vector3(0, 0.35, 0))); }
 }
 
+/** Yuvadaki aletin kameraya uzaklığı; yakınlaşınca boyu değişmesin diye sabittir. */
+const YUVA_UZAK = 4.5;
 const YUKARI_SAG = new THREE.Vector3(0.45, 0.95, 0);
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
