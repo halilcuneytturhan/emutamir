@@ -10,6 +10,7 @@ export const IKON = {
   koli: svg('<path d="M4 8.500 12 4.500l8 4v8l-8 4-8-4zM4 8.500l8 4 8-4M12 12.500v8"/>'),
   usta: svg('<circle cx="8" cy="8" r="4"/><path d="m11 11 8.500 8.500M16 16l2.500-2.500M13.500 13.500l2-2"/>'),
   kapat: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  cevir: svg('<path d="M19.5 12a7.500 7.500 0 1 1-2.400-5.500M19.500 3.500v4h-4"/>'),
   el: svg('<path d="M8.6 12.6V4.3a1.75 1.75 0 0 1 3.5 0v5.4l5 1.05c1.4.3 2.3 1.55 2.15 2.95l-.5 4.3A3.6 3.6 0 0 1 15.2 21h-2.6c-1.2 0-2.3-.55-3-1.5l-4.2-5.4c-.6-.8-.45-1.9.35-2.45.7-.5 1.65-.4 2.25.2z"/>'),
 };
 
@@ -31,6 +32,8 @@ export interface Misafir { resim: string; baslik: string; ipucu: string; dugme: 
 export class Arayuz {
   readonly geri = el<HTMLButtonElement>('button', '', IKON.geri, 'kose sol');
   readonly ayarD = el<HTMLButtonElement>('button', '', IKON.ayar, 'kose sag');
+  /** Aletin sağ alttaki yeri: bırak ve çevir, geri al ve çalış. */
+  readonly yuva = el<HTMLButtonElement>('button', 'yuva', `<i>${IKON.cevir}</i><span></span>`);
   private readonly alt = el('div', 'alt');
   private readonly balon = el('div', 'balon', '<b></b><div></div>');
   private readonly metre = el('div', 'metre', '<div class="ad"></div><div class="serit"><div class="dolu"></div><div class="cizgi"></div></div>');
@@ -54,13 +57,14 @@ export class Arayuz {
     let c = '';
     for (let i = 1; i < 60; i++) c += `<path d="M${i * 5} 0V${i % 10 === 0 ? 17 : i % 5 === 0 ? 12 : 7}"/>`;
     this.metre.querySelector('.cizgi')!.innerHTML = `<svg viewBox="0 0 300 30" preserveAspectRatio="none">${c}</svg>`;
-    kok.append(this.evI, this.karsi, this.balon, this.metre, this.kart, this.alt, this.elI, this.not, this.geri, this.ayarD, this.levhaI);
-    for (const e of [this.evI, this.karsi, this.balon, this.metre, this.kart, this.alt, this.elI, this.not, this.geri, this.levhaI]) goster(e, false);
+    kok.append(this.evI, this.karsi, this.balon, this.metre, this.yuva, this.kart, this.alt, this.elI, this.not, this.geri, this.ayarD, this.levhaI);
+    for (const e of [this.evI, this.karsi, this.balon, this.metre, this.yuva, this.kart, this.alt, this.elI, this.not, this.geri, this.levhaI]) goster(e, false);
 
     this.levhaI.onclick = (e) => { if (e.target === this.levhaI) this.levhaKapat(); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape') this.levhaKapat(); });
 
     // Önce/sonra sürgüsü ekranın her yerinden değil, hattından tutulur.
+    addEventListener('resize', () => { this.yuvaP = null; });
     let tutan = -1;
     this.hat.onpointerdown = (e) => { tutan = e.pointerId; this.hat.setPointerCapture(e.pointerId); };
     this.hat.onpointermove = (e) => { if (e.pointerId === tutan) this.bol(e.clientX / innerWidth, true); };
@@ -183,6 +187,21 @@ export class Arayuz {
   /** Balon köşe düğmelerinin altında kalır. */
   balonYeri(y: number): void {
     this.balon.style.bottom = `${Math.min(innerHeight - this.geri.offsetTop - 58 - this.balonBoy, Math.max(120, innerHeight - y))}px`;
+  }
+
+  private yuvaHal = '';
+  private yuvaP: { x: number; y: number } | null = null;
+  yuvaGoster(v: boolean, birakti: boolean): void {
+    const h = `${v}${birakti}`;
+    if (h === this.yuvaHal) return;
+    this.yuvaHal = h;
+    goster(this.yuva, v);
+    this.yuva.classList.toggle('bos', birakti);
+    this.yuva.querySelector('span')!.textContent = birakti ? metin.aletiAl : metin.cevir;
+  }
+  /** Yuvanın ortası, ekranda. */
+  yuvaYeri(): { x: number; y: number } {
+    return (this.yuvaP ??= { x: this.yuva.offsetLeft + this.yuva.offsetWidth / 2, y: this.yuva.offsetTop + this.yuva.offsetWidth / 2 });
   }
 
   metreGoster(ad: string | null): void {

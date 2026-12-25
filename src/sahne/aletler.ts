@@ -175,6 +175,7 @@ export const KESIM: Record<AletIslem, Kesim> = {
   boya: [[0.36, 0.13], [0.55, 0.13], [0.72, 0.075], [1.32, 0.09]], parlatma: [[0.12, 0.2], [0.2, 0.15], [0.3, 0.08], [0.35, 0.06], [0.6, 0.21]],
 };
 /** Panoda altısı yan yana sığsın diye biraz küçük durur. */
+const YUVA_BOY = 0.29;
 const PANO_BOY = 0.84;
 const ALTIN = mal(0xf0b94a, 0.16, 1), ALTIN_SAP = mal(0x86261a, 0.3);
 
@@ -266,6 +267,20 @@ export class Alet {
     this.g.scale.setScalar(this.boy);
     this.git(this.yer, this.yerQ, dt, hizli ? 38 : 9);
   }
+
+  /** Yuvada: aletin ortası verilen noktaya gelir, bütünü görünür. */
+  yuvada(yer: THREE.Vector3, yon: THREE.Vector3, bakis: THREE.Vector3, dt: number): void {
+    const y = yon.clone().normalize(), z = bakis.clone().negate();
+    z.addScaledVector(y, -z.dot(y)).normalize();
+    this.yerQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(z), y, z));
+    this.boy += (YUVA_BOY - this.boy) * Math.min(1, dt * 8);
+    this.g.scale.setScalar(this.boy);
+    this.kutu ??= new THREE.Box3().setFromObject(this.ic, true).applyMatrix4(this.g.matrixWorld.clone().invert()).getCenter(new THREE.Vector3());
+    this.yer.copy(yer).sub(this.v.copy(this.kutu).multiplyScalar(this.boy).applyQuaternion(this.yerQ));
+    this.git(this.yer, this.yerQ, dt, 12);
+  }
+  private kutu: THREE.Vector3 | null = null;
+  private readonly v = new THREE.Vector3();
 
   private git(p: THREE.Vector3, q: THREE.Quaternion, dt: number, k: number): void {
     const f = 1 - Math.exp(-k * dt);
