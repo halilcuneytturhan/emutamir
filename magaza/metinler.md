@@ -28,7 +28,7 @@ Dedenin dükkânı artık sende. Kapıdan biri giriyor, elinde paslı bir şey, 
 Pası kazırsın, pul pul leğene dökülür. Köpük kabarır, su önce kararır, sonra durulur. Vidayı çevirir, kopan parçayı yerine oturtur, boyayı tazelersin. Bez geçtikçe metal parlar. Sonunda önceki haline bir daha bakarsın, inanmazsın.
 
 • 36 eşya: cezve, radyo, gaz lambası, daktilo, gramofon, semaver, lokomotif ve başkaları
-• Yedi iş: kazıma, köpük, yıkama, vida, parça takma, boya, parlatma
+• Dokuz iş: etiket sökme, kazıma, köpük, yıkama, göçük düzeltme, boya, parça takma, vida, parlatma
 • Huyu suyu belli müşteriler: 1987’den beri skoru bekleyen Nuri Emu, her şeyi dün almış Şükran Hanım, hep pazarlık eden Hikmet
 • Tamir ettikçe dükkân dolar: gerçek saati gösteren duvar saati, sardunya, kanarya ve başkaları. Hepsi ücretsiz, hepsi kalıcı
 • Her gün özel bir iş: yeni bir renk, başka bir kir ve müşterinin hikâyesinin devamı
@@ -63,7 +63,7 @@ Grandad’s repair shop is yours now. Someone walks in with something rusty and 
 Rust comes off in flakes and rattles into the basin. Foam puffs up. The water runs brown, then clear. Turn the screws, snap the missing part back in, freshen the paint. Metal starts to gleam wherever the cloth goes. Then slide back to what it looked like before.
 
 • 36 items: coffee pot, radio, oil lamp, typewriter, gramophone, samovar, locomotive and more
-• Seven jobs: scraping, foaming, rinsing, screws, fitting parts, painting, polishing
+• Nine jobs: peeling labels, scraping, foaming, rinsing, knocking out dents, painting, fitting parts, screws, polishing
 • Regulars with habits: Nuri has been waiting for a score since 1987, Mrs Shukran bought everything yesterday, Hikmet always haggles
 • One special job a day: a new colour, a different mess, and the next part of a customer’s story
 • The shop fills up as you work: a wall clock that tells the real time, a geranium, a canary and more. All free, all yours to keep

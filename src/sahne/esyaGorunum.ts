@@ -7,6 +7,8 @@ import { Kir } from '../sim/kir';
 import { rastgele } from '../sim/rastgele';
 import { dokuYap, tuval } from './dokular';
 import { vidaBoy, vidaOturt } from '../sim/vidaYeri';
+import { etiketler, type Etiket } from './etiket';
+import { etiketYeri, GOCUK_AZAMI, gocukYeri, type Yer } from '../sim/yerBul';
 import { yamaNormali, type V3, type Yuzey } from '../sim/yuzey';
 
 const KIR_NO = { bakir: 0, demir: 1, toz: 2 } as const;
@@ -103,6 +105,14 @@ export interface Degerler {
   eskiRenk: { value: THREE.Vector3 };
   /** Pasın yerini alan kir: renk ve gücü. */
   kirRenk: { value: THREE.Vector4 };
+  /** Göçüklerin yeri ve derinliği, yönü ve yarıçapı. */
+  goc: { value: THREE.Vector4[] };
+  gocN: { value: THREE.Vector4[] };
+  /** "Önce" yanındaki derinlik ve sınırın ekrandaki oranı. */
+  gocEski: { value: number };
+  /** Sırası gelince göçüğün kenarı hafifçe parlar. */
+  gocIpucu: { value: number };
+  bolOran: { value: number };
   /** Ekranda (piksel) önce/sonra sınırı; -1 kapalı. */
   bolme: { value: number };
   ipucu: { value: THREE.Vector4 };
@@ -117,7 +127,35 @@ uniform vec4 ipucu, eski, kirRenk;
 uniform vec3 eskiRenk;
 varying vec2 vKir, vRuv;
 varying vec3 vTemiz, vOz, vTur;
+varying float vGoc;
+uniform float gocIpucu;
 `;
+
+/** Göçük: yüzey içeri çöker, normal de çukurun yamacına döner. */
+const GOCUK_BAS = /* glsl */ `
+uniform vec4 goc[${GOCUK_AZAMI}], gocN[${GOCUK_AZAMI}];
+uniform float gocEski, bolOran;
+varying float vGoc;
+vec3 gocKay;
+vec3 gocuk(vec3 p, vec3 n) {
+  gocKay = vec3(0.); vGoc = 0.;
+  vec3 e = n;
+  if (gocEski <= 0.) return n;
+  vec4 c = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+  float once = step(c.x / c.w * .5 + .5, bolOran);
+  for (int i = 0; i < ${GOCUK_AZAMI}; i++) {
+    float R = gocN[i].w, w = mix(goc[i].w, gocEski * R, once);
+    vec3 d = p - goc[i].xyz, y = gocN[i].xyz;
+    float q = dot(d, d) / max(R * R, 1e-5);
+    if (R <= 0. || w == 0. || q >= 1. || dot(n, y) < .05) continue;
+    float a = 1. - q;
+    gocKay -= y * (w * a * a);
+    vGoc += a * a * w / (gocEski * R);
+    e -= (d - y * dot(d, y)) * (4. * w * a / (R * R));
+  }
+  return normalize(e);
+}`;
+const GOCUK_NORMAL = '#include <beginnormal_vertex>\nobjectNormal = gocuk(position, objectNormal);';
 
 function esyaMalzemesi(d: Degerler): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 1, roughness: 1, envMapIntensity: 1.15 });
@@ -128,8 +166,9 @@ function esyaMalzemesi(d: Degerler): THREE.MeshStandardMaterial {
 attribute vec3 temiz, oz, tur;
 attribute vec2 ruv;
 varying vec2 vKir, vRuv;
-varying vec3 vTemiz, vOz, vTur;`)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvKir = uv; vTemiz = temiz; vOz = oz; vTur = tur; vRuv = ruv;');
+varying vec3 vTemiz, vOz, vTur;${GOCUK_BAS}`)
+      .replace('#include <beginnormal_vertex>', GOCUK_NORMAL)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += gocKay;\nvKir = uv; vTemiz = temiz; vOz = oz; vTur = tur; vRuv = ruv;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>${ORTAK}
 float pasOrt(float r, float g) { return smoothstep(.22, .42, r + (g - .5) * .22); }
@@ -211,6 +250,7 @@ taban *= 1. - .5 * (1. - pas) * smoothstep(.3, .7, komsu) * (1. - oncesi);
 float film = smoothstep(.04, .5, mk.g + (nc.r - .5) * .3 * step(.01, mk.g));
 taban = mix(taban, vec3(.86, .83, .78), film * .85);
 puruz = mix(puruz, .5, film); metalik *= 1. - film;
+taban *= 1. - .42 * vGoc;
 diffuseColor.rgb = taban;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(puruz, .04, 1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalik;')
@@ -228,7 +268,8 @@ diffuseColor.rgb = taban;`)
       .replace('#include <emissivemap_fragment>', `
 float kalan = clamp(ipucu.x * smoothstep(.2, .5, mk.r) + ipucu.y * mix(1. - smoothstep(.3, .6, mk.g), boyaliMi * (1. - boyaO), boyama)
   + ipucu.z * smoothstep(.4, .7, mk.b) + ipucu.w * (1. - smoothstep(.3, .6, mk.a)), 0., 1.) * (1. - oncesi) * (1. - vTur.z);
-totalEmissiveRadiance += vec3(1., .62, .18) * kalan * (.16 + .12 * sin(zaman * 3.4));`);
+totalEmissiveRadiance += vec3(1., .62, .18) * kalan * (.16 + .12 * sin(zaman * 3.4));
+totalEmissiveRadiance += vec3(1., .62, .18) * gocIpucu * smoothstep(.02, .2, vGoc) * (1. - smoothstep(.2, .55, vGoc)) * (1. - oncesi) * (.24 + .16 * sin(zaman * 3.4));`);
   };
   return m;
 }
@@ -265,6 +306,8 @@ function camMalzemesi(d: Degerler, renk: number): THREE.MeshStandardMaterial {
 }
 export const rafCami = (renk: number) => new THREE.MeshStandardMaterial({ color: renk, roughness: 0.04, transparent: true, opacity: 0.2, envMapIntensity: 1.7, depthWrite: false, side: THREE.DoubleSide });
 
+/** Göçüğün yarıçapına göre derinliği. */
+const DERIN = 0.34;
 const YUKARI = new THREE.Vector3(0, 1, 0), donQ = new THREE.Quaternion();
 
 /** Raftaki temiz eşya: maske taşımaz, onlarcası yan yana durabilir. */
@@ -293,12 +336,13 @@ function kopukMalzemesi(d: Degerler): THREE.MeshStandardMaterial {
       .replace('#include <common>', `#include <common>
 uniform sampler2D maske, ince;
 varying vec2 vKir, vRuv;
-varying vec3 vTemiz, vOz, vTur;`)
+varying vec3 vTemiz, vOz, vTur;${GOCUK_BAS}`)
+      .replace('#include <beginnormal_vertex>', GOCUK_NORMAL)
       .replace('#include <begin_vertex>', `
 vKir = uv; vRuv = uv; vTemiz = vOz = vTur = vec3(0.);
 float kp = texture2D(maske, uv).g;
 float kb = texture2D(ince, uv * 3.).r;
-vec3 transformed = position + normal * (kp * (.012 + kb * .05) - .008);`);
+vec3 transformed = position + normal * (kp * (.012 + kb * .05) - .008) + gocKay;`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>${ORTAK}`)
       .replace('#include <map_fragment>', `
@@ -360,6 +404,7 @@ export class EsyaGorunum {
       eski: { value: new THREE.Vector4(esya.islemler.includes('kazima') ? 1 : 0, 0, 1, 0) },
       eskiRenk: { value: new THREE.Vector3(...(kilik.eskiRenk === null ? (anaBoya(esya)?.renk ?? [0, 0, 0]) : rnk(kilik.eskiRenk))) },
       kirRenk: { value: kirDegeri(kilik.kir) },
+      goc: { value: Array.from({ length: GOCUK_AZAMI }, () => new THREE.Vector4(0, 0, 0, 0)) }, gocN: { value: Array.from({ length: GOCUK_AZAMI }, () => new THREE.Vector4(0, 1, 0, 0)) }, gocEski: { value: 0 }, gocIpucu: { value: 0 }, bolOran: { value: -9 },
       bolme: { value: -1 }, ipucu: { value: new THREE.Vector4(0, 0, 0, 0) }, islak: { value: 0 }, zaman: { value: 0 },
     };
     const g = esyaGeometrisi(esya, y, 1, false, 0);
@@ -387,6 +432,19 @@ export class EsyaGorunum {
     this.vekil.visible = false;
 
     this.vidaKur();
+    if (esya.islemler.includes('cekic')) {
+      this.gocukler = gocukYeri(y, kir.tohum);
+      this.d.gocEski.value = DERIN;
+      this.gocukler.forEach((g, i) => {
+        const p = this.yerel(g.yer);
+        this.d.goc.value[i].set(p.x, p.y, p.z, 0);
+        this.d.gocN.value[i].set(...g.n, g.r);
+      });
+    }
+    if (esya.islemler.includes('sokme')) {
+      this.etiket = etiketler(etiketYeri(y, kir.tohum), esya.merkez, kir.tohum, this.d.bolme);
+      for (const e of this.etiket) this.grup.add(e.ag);
+    }
 
     // Köpük topakları: yüzeye serpilmiş noktalarda maskeye göre şişip söner.
     const K = 1500, r = rastgele(kir.tohum + 3);
@@ -412,6 +470,10 @@ export class EsyaGorunum {
     this.guncelle(1);
   }
 
+  gocukler: Yer[] = [];
+  etiket: Etiket[] = [];
+  /** Göçüklerin düzelen payı, 0 → 1. */
+  gocukGoster(pay: number[]): void { pay.forEach((p, i) => { this.d.goc.value[i].w = DERIN * this.gocukler[i].r * (1 - p); }); }
   /** Vida başları; tur 0'da dışarı çıkık, 1'de oturmuş. */
   readonly vidalar: THREE.Group[] = [];
   /** Vidaların yüzeye oturtulmuş yerleri. */
@@ -503,6 +565,7 @@ export class EsyaGorunum {
     for (const p of [...this.parcaAg, ...this.camlar]) p.geometry.dispose();
     for (const m of [this.ag, this.kopuk, this.vekil, this.kabarcik, ...this.camlar]) (m.material as THREE.Material).dispose();
     this.maskeDoku.dispose();
+    for (const e of this.etiket) e.yokEt();
     this.d.desen.value.dispose();
   }
 }

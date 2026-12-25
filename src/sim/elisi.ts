@@ -37,3 +37,19 @@ export class Takma {
 
 export const elisiYaz = (l: (number | boolean)[]): string => `e:${l.map((x) => Math.round(Number(x) * 1000) / 1000).join(',')}`;
 export const elisiOku = (s: string | null): number[] => (s?.startsWith('e:') ? s.slice(2).split(',').map(Number).map((x) => (Number.isFinite(x) ? x : 0)) : []);
+
+/** Sayılı küçük işler: sökülecek etiketler, düzeltilecek göçükler. Sıra zorunlu değildir. */
+export class Adetli {
+  readonly pay: number[];
+  constructor(readonly n: number, veri: number[] = []) {
+    this.pay = Array.from({ length: n }, (_, i) => Math.min(1, Math.max(0, veri[i] ?? 0)));
+  }
+  get sira(): number { return this.pay.findIndex((t) => t < 1); }
+  get oran(): number { return this.n ? this.pay.reduce((a, b) => a + b, 0) / this.n : 1; }
+  /** Bu adımla bittiyse true. */
+  ekle(i: number, m: number): boolean {
+    if (!(this.pay[i] < 1)) return false;
+    this.pay[i] = this.pay[i] + m > 0.97 ? 1 : this.pay[i] + m;
+    return this.pay[i] === 1;
+  }
+}

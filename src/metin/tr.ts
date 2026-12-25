@@ -10,9 +10,11 @@ type Ikili = [string, string];
 const tr = {
   ...trHikaye,
   dilKodu: 'tr-TR',
-  islem: { kazima: 'Pası kazı', kopuk: 'Köpükle', yikama: 'Yıka', vida: 'Vidaları sık', takma: 'Parçayı tak', boya: 'Boya', parlatma: 'Parlat' } as Record<Islem, string>,
-  onceAlet: { kazima: 'Önce kazınacak.', kopuk: 'Sıra köpükte.', yikama: 'Önce durulanacak.', vida: 'Sıra vidalarda.', takma: 'Önce parça yerine oturacak.', boya: 'Sıra boyada.', parlatma: 'Sıra bezde.' } as Record<Islem, string>,
+  islem: { sokme: 'Etiketleri sök', cekic: 'Göçükleri düzelt', kazima: 'Pası kazı', kopuk: 'Köpükle', yikama: 'Yıka', vida: 'Vidaları sık', takma: 'Parçayı tak', boya: 'Boya', parlatma: 'Parlat' } as Record<Islem, string>,
+  onceAlet: { sokme: 'Önce etiketler sökülecek.', cekic: 'Önce göçükler düzelecek.', kazima: 'Önce kazınacak.', kopuk: 'Sıra köpükte.', yikama: 'Önce durulanacak.', vida: 'Sıra vidalarda.', takma: 'Önce parça yerine oturacak.', boya: 'Sıra boyada.', parlatma: 'Sıra bezde.' } as Record<Islem, string>,
   ogret: {
+    sokme: 'Etiketi tut, çek',
+    cekic: 'Göçüğe birkaç kez dokun',
     kazima: 'Pasın üstünde parmağını gezdir',
     birak: 'Çevirmek için aleti bırak',
     cevir: 'Parmağını sürükle, eşya dönsün',
@@ -23,6 +25,7 @@ const tr = {
   },
   cevir: 'Çevir',
   aletiAl: 'Aleti al',
+  etiket: { fiyat: '12,50', kirilir: 'KIRILIR', ad: 'Defne', depo: 'DEPO 7', satilik: 'SATILIK DEĞİL' },
   tezgaha: 'Tezgâha al',
   devam: 'Kaldığın yerden devam et',
   teslim: 'Teslim et',

@@ -50,6 +50,7 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - Yansıma odasının zemini düz renk olmamalı (`sahne/ortam.ts`): parlayan eşyanın altı mat boya gibi durur.
 - `Oyun.ileri` tek "devam" düğmesidir (ana sayfa, raf, eşya kartı): yarım işe döner ya da sıradaki müşteriyi çağırır. Yarım iş varken de raf gezilebilir.
 - Parlak yüzeyde keskin sırt yansımayı kırar: ince kabartma, ağın birkaç köşesine yayılacak kadar yumuşak olmalı (`test/parlatma.test.ts`). Vidalar yüzeye kendiliğinden oturur (`sim/vidaYeri.ts`).
+- Etiket (`sokme`, 11 eşya) ve göçük (`cekic`, 9 eşya) yerleri elle yazılmaz: `sim/yerBul.ts` tohumdan bulur, her gelişte başka yerdedir. Bu işler eşyaya eklenirken başka bir iş çıkarıldı (köpük ya da vida); eşyalar aynı sırayla ilerlemesin. Köpüksüz eşyada su isi doğrudan söker (`Kir.kopuklu`). Göçük köşe gölgelendiricisinde çöker (`GOCUK_BAS`), etiketi `sahne/etiket.ts` kıvırır. İşlerin sırası `SIRA`; yarım iş kayıtta adıyla da durur (`YarimIs.islem`).
 - Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
 - Henüz gerçek iPhone'da denenmedi: kare hızı, açılış süresi (hedef 2,5 sn), ses ve titreşim cihazda ayarlanacak.
 
@@ -65,6 +66,8 @@ Süre, can, puan cezası ve başarısızlık yok. Bir eşya 2-4 dakika sürer; y
 | Yıkama | bas ve gezdir | akan kirli su, giderek berraklaşır |
 | Vida | çevir | diş diş tık |
 | Parça takma | sürükle, bırak | mıknatıs gibi oturur |
+| Etiket sökme | tut, çek | kıvrılarak kalkan kâğıt, yapışkan hışırtısı |
+| Göçük düzeltme | dokun (tokmak) | sac yerine yaylanır, sesi tokluktan çınlamaya döner |
 | Boya | sür | ıslaktan mata kurur |
 | Parlatma | daire çiz | yansıma açılır, parıltı |
 

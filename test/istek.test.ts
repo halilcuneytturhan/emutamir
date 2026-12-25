@@ -99,7 +99,7 @@ describe('günün işi', () => {
   });
   it('yarım kalan iş isteğiyle birlikte saklanır, bozuk istek atılır', () => {
     const k = dolu(ICERIK.sandik), istek = istekKur(k, 0, BOYALI)!;
-    k.is = { esya: istek.esya, tohum: 4, adim: 1, veri: null, istek };
+    k.is = { esya: istek.esya, tohum: 4, adim: 1, veri: null, islem: ESYALAR[istek.esya].islemler[1], istek };
     k.raf[0].renk = 'nane';
     k.istek = { no: 7, tarih: B, erken: B };
     expect(kayitOku(JSON.stringify(k), ESYALAR)).toEqual(k);

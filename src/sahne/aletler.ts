@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { birlestir, mal } from './birlestir';
 import type { Kesim } from '../sim/aletYeri';
-import type { Islem } from '../sim/islem';
+import type { ElIslem, Islem } from '../sim/islem';
 import { gurultu } from '../sim/rastgele';
 
-export type AletIslem = Exclude<Islem, 'takma'>;
+export type AletIslem = Exclude<Islem, ElIslem>;
 
 const CELIK = mal(0xc9ccd0, 0.28, 1);
 const PIRINC = mal(0xe0ac4c, 0.25, 1);
@@ -164,17 +164,35 @@ function boyaFircasi(): THREE.Group {
   return g;
 }
 
-const YAP: Record<AletIslem, () => THREE.Group> = { kazima: kaziyici, kopuk: kopukFircasi, yikama: suBasligi, vida: tornavida, boya: boyaFircasi, parlatma: bez };
-const BOY: Record<AletIslem, number> = { kazima: 1.36, kopuk: 1.32, yikama: 1.26, vida: 1.28, boya: 1.26, parlatma: 0.92 };
+/** Tahta tokmak: vuran yüzün ortası başlangıç noktasında, baş +X'e, sap +Y'ye uzar. */
+function tokmak(): THREE.Group {
+  const g = new THREE.Group();
+  const bas = torna([[0, 0], [0.13, 0.002], [0.155, 0.03], [0.165, 0.12], [0.165, 0.3], [0.155, 0.39], [0.13, 0.418], [0, 0.42]], CEVIZ);
+  bas.rotation.z = -Math.PI / 2;
+  g.add(bas);
+  for (const x of [0.06, 0.36]) {
+    const b = torna([[0, -0.025], [0.17, -0.025], [0.176, 0], [0.17, 0.025], [0, 0.025]], PIRINC);
+    b.rotation.z = -Math.PI / 2;
+    b.position.x = x;
+    g.add(b);
+  }
+  const sap = torna([[0, -0.19], [0.05, -0.185], [0.052, 0.2], [0.046, 0.6], [0.07, 0.95], [0.078, 1.12], [0.05, 1.2], [0, 1.205]], KIREMIT);
+  sap.position.x = 0.21;
+  g.add(sap);
+  return g;
+}
+
+const YAP: Record<AletIslem, () => THREE.Group> = { kazima: kaziyici, kopuk: kopukFircasi, yikama: suBasligi, vida: tornavida, cekic: tokmak, boya: boyaFircasi, parlatma: bez };
+const BOY: Record<AletIslem, number> = { kazima: 1.36, kopuk: 1.32, yikama: 1.26, vida: 1.28, cekic: 1.2, boya: 1.26, parlatma: 0.92 };
 /** Uç ile temas noktası arası: su uzaktan gelir. */
-export const UZAK: Record<AletIslem, number> = { kazima: 0, kopuk: 0.03, yikama: 0.78, vida: 0, boya: -0.02, parlatma: 0.0 };
+export const UZAK: Record<AletIslem, number> = { kazima: 0, kopuk: 0.03, yikama: 0.78, vida: 0, cekic: 0, boya: -0.02, parlatma: 0.0 };
 /** Çarpma için kaba biçimleri; yüzeye bilerek değen uç dışarıda kalır. */
 export const KESIM: Record<AletIslem, Kesim> = {
   kazima: [[0.45, 0.06], [0.88, 0.1], [1.42, 0.1]], kopuk: [[0.27, 0.18], [0.36, 0.09], [0.6, 0.06], [1.38, 0.09]],
-  yikama: [[0, 0.15], [0.1, 0.16], [0.34, 0.07], [0.5, 0.09], [1.32, 0.1]], vida: [[0.7, 0.08], [1.34, 0.12]],
+  yikama: [[0, 0.15], [0.1, 0.16], [0.34, 0.07], [0.5, 0.09], [1.32, 0.1]], vida: [[0.7, 0.08], [1.34, 0.12]], cekic: [],
   boya: [[0.36, 0.13], [0.55, 0.13], [0.72, 0.075], [1.32, 0.09]], parlatma: [[0.12, 0.2], [0.2, 0.15], [0.3, 0.08], [0.35, 0.06], [0.6, 0.21]],
 };
-/** Panoda altısı yan yana sığsın diye biraz küçük durur. */
+/** Panoda yedisi yan yana sığsın diye biraz küçük durur. */
 const YUVA_BOY = 0.29;
 const PANO_BOY = 0.84;
 const ALTIN = mal(0xf0b94a, 0.16, 1), ALTIN_SAP = mal(0x86261a, 0.3);
@@ -205,14 +223,14 @@ export class Alet {
       o.onBeforeRender = (r) => { if (this.onde) r.getContext().depthRange(0, 0.1); };
       o.onAfterRender = (r) => { if (this.onde) r.getContext().depthRange(0, 1); };
     });
-    this.asili.set(x, y - BOY[islem] * PANO_BOY, z + 0.14);
+    this.asili.set(x - (islem === 'cekic' ? 0.21 * PANO_BOY : 0), y - BOY[islem] * PANO_BOY, z + 0.14);
     this.g.position.copy(this.asili);
     this.g.scale.setScalar(PANO_BOY);
     const kanca = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 20, Math.PI * 1.25), CELIK);
     kanca.position.set(x, y + 0.02, z + 0.1);
     kanca.rotation.set(0, Math.PI / 2, 0);
     // Parmak için geniş görünmez hedef.
-    this.hedef = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.7, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
+    this.hedef = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.7, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
     this.hedef.position.set(x, y - 0.6, z + 0.2);
     ebeveyn.add(this.g, kanca, this.hedef);
     this.kopuklu(false);
@@ -266,6 +284,16 @@ export class Alet {
     this.boy += (1 - this.boy) * Math.min(1, dt * 8);
     this.g.scale.setScalar(this.boy);
     this.git(this.yer, this.yerQ, dt, hizli ? 38 : 9);
+  }
+
+  /** Tokmak: vuran yüz `yer`de, yüzeyin normaline dik; sap sağ alta uzanır. */
+  vur(yer: THREE.Vector3, n: THREE.Vector3, dt: number): void {
+    const y = new THREE.Vector3(0.75, -0.6, 0.35).addScaledVector(n, 0.25);
+    y.addScaledVector(n, -y.dot(n)).normalize();
+    this.yerQ.setFromRotationMatrix(new THREE.Matrix4().makeBasis(n, y, n.clone().cross(y)));
+    this.boy += (1 - this.boy) * Math.min(1, dt * 12);
+    this.g.scale.setScalar(this.boy);
+    this.git(yer, this.yerQ, dt, 60);
   }
 
   /** Yuvada: aletin ortası verilen noktaya gelir, bütünü görünür. */
