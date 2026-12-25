@@ -16,18 +16,18 @@ Son güncelleme: 25 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 - Düğmelerin dokunma alanı genişledi: basınca çöken düğmenin kenarına basış artık boşa gitmiyor.
 - Eldeki alet eşyanın içinden geçmez; değen alet hep eşyanın önünde çizilir. Yalnız cezvede gözle bakıldı.
 - Yansıma odasının zemini düz renk değil; parlayan eşyanın altı artık mat durmuyor. Cezve, gaz lambası ve çalar saate bakıldı.
-- 228 test geçiyor (`npm test`).
+- 230 test geçiyor (`npm test`).
 
 ## Kalan
 Kullanıcıda:
-1. Yükleme Codemagic'ten yapılacak (`codemagic.yaml`; Apple anahtarı orada "EmuFit ASC" adıyla kayıtlı). Codemagic'te Emu Tamir'in `emutamir_yayin` grubuna `REVENUECAT_IOS_KEY` girilecek. GitHub'daki `iOS TestFlight` akışı yedek; onun 8 secret'ı boş.
-   - AdMob hesabı geçersiz trafik nedeniyle geçici askıda (25 Aralık 2026'da görüldü; süresi Google'ın e-postasında). Kimlikler girilmezse uygulama reklamsız derlenir. Askı kalkınca `ADMOB_APP_ID_IOS`, `ADMOB_REWARDED_IOS`, `ADMOB_INTERSTITIAL_IOS` aynı gruba eklenecek. Kendi reklamına tıklama, denemede test cihazı kullan.
-   - Codemagic'e uygulama eklenecek ve `com.emutamir.app` için App Store profili oluşturulup getirilecek (ikisi de henüz yok).
+1. Yükleme Codemagic'ten yapılıyor (`codemagic.yaml`; Apple anahtarı orada "EmuFit ASC" adıyla kayıtlı). `emutamir_yayin` grubunda `REVENUECAT_IOS_KEY` girili. GitHub'daki `iOS TestFlight` akışı yedek; onun 8 secret'ı boş.
+   - AdMob hesabı geçersiz trafik nedeniyle geçici askıda (25 Aralık 2026'da görüldü; süresi Google'ın e-postasında). Kimlikler girilmezse uygulama reklamsız derlenir. Askı kalkınca `ADMOB_APP_ID_IOS`, `ADMOB_REWARDED_IOS`, `ADMOB_INTERSTITIAL_IOS` aynı gruba eklenecek. Kendi reklamına tıklama, denemede test cihazı kullan. Reklam eklentisi gerçek birimi yalnız App Store kurulumunda açar; TestFlight'ta Google'ın test reklamı çıkar (`ReklamGuvenligi`, 101 sürümünde yok).
+   - Codemagic'e uygulama eklendi; `com.emutamir.app` profili (`emutamir_appstore`, 15 Aralık 2027'ye kadar) oluşturuldu ve sertifikayla eşleşti. İlk derleme (1.0, 101; `35b4f78`, reklamsız) 25 Aralık 2026'da TestFlight'a yüklendi ve işlendi; iç test grubu `emugroup`.
 2. App Store Connect'te inceleme iletişim bilgileri.
 3. App Privacy yanıtlarını yayınlama onayı. Yanıtlar dolduruldu, yayınlanmadı; onay gelmeden yayınlama.
 
 Sonra:
-4. Codemagic'te `iOS TestFlight` çalıştır, iPhone'da dene.
+4. iPhone'da dene (TestFlight 1.0, 101).
 5. Üç aboneliği sürüme ekle. İncelemeye yalnız kullanıcı açıkça isteyince gönder.
 
 ## Denenmedi
@@ -39,4 +39,4 @@ Sonra:
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-Kullanıcı oyunu deniyor, bulduğu eksikleri düzelt. Codemagic hazır olunca `iOS TestFlight` çalıştır.
+Kullanıcı oyunu deniyor, bulduğu eksikleri düzelt. Mağaza görselleri yenileniyor; ardından App Store gönderimi hazırlanacak.

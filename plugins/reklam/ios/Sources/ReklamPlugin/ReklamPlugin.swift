@@ -72,6 +72,16 @@ public class ReklamPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+/// Gerçek AdMob birimi yalnız App Store kurulumunda kullanılır. TestFlight da release
+/// derlemesidir; orada görülen gerçek reklam geçersiz trafik sayılıp hesabı askıya aldırabilir.
+/// App Store makbuzunun adı "receipt", TestFlight'ınki "sandboxReceipt"tir.
+enum ReklamGuvenligi {
+    static func birim(_ gercek: String, odullu: Bool) -> String {
+        if Bundle.main.appStoreReceiptURL?.lastPathComponent == "receipt" { return gercek }
+        return odullu ? "ca-app-pub-3940256099942544/1712485313" : "ca-app-pub-3940256099942544/4411468910"
+    }
+}
+
 @MainActor
 final class ReklamKutusu: NSObject, FullScreenContentDelegate {
     typealias Sonuc = (gosterildi: Bool, kazandi: Bool)
@@ -94,9 +104,9 @@ final class ReklamKutusu: NSObject, FullScreenContentDelegate {
     func yukle(birim: String, odullu: Bool) async -> Bool {
         do {
             if odullu {
-                if !taze(odul?.an) { odul = (try await RewardedAd.load(with: birim, request: istek()), Date()) }
+                if !taze(odul?.an) { odul = (try await RewardedAd.load(with: ReklamGuvenligi.birim(birim, odullu: true), request: istek()), Date()) }
             } else if !taze(gecis?.an) {
-                gecis = (try await InterstitialAd.load(with: birim, request: istek()), Date())
+                gecis = (try await InterstitialAd.load(with: ReklamGuvenligi.birim(birim, odullu: false), request: istek()), Date())
             }
             return true
         } catch {
