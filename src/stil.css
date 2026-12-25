@@ -25,6 +25,9 @@ button:focus-visible { outline: 3px solid var(--mavi); outline-offset: 3px; }
 
 /* Yuvarlak köşe düğmeleri */
 .kose { position: absolute; top: calc(var(--ust) + 2px); width: 48px; height: 48px; border-radius: 50%; background: var(--krem); display: grid; place-items: center; box-shadow: 0 3px 0 #C9A67C; transition: transform .12s, box-shadow .12s, opacity .25s, visibility .25s; }
+/* Basınca çöken düğme kenarına değen parmağın altından kaçmasın: dokunma alanı çöküşten geniştir. */
+.dugme, #ev .uc button, .goz.acik { position: relative; }
+.kose::before, .dugme::before, #ev .uc button::before, .goz.acik::before { content: ''; position: absolute; inset: -6px -4px; }
 .kose:active { transform: translateY(3px); box-shadow: 0 0 0 #C9A67C; }
 .kose svg { width: 25px; height: 25px; }
 .kose.sol { left: 16px; } .kose.sag { right: 16px; }
@@ -69,9 +72,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 #ev .misafir { position: relative; display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; padding: 12px 14px; border-radius: 20px; background: var(--krem); }
 #ev .misafir[hidden] { display: none; }
 #ev .misafir img { width: 84px; height: 84px; object-fit: contain; filter: brightness(0) sepia(1) saturate(2) hue-rotate(-20deg); opacity: .62; }
-#ev .misafir b { display: block; padding-right: 30px; font: 700 18px/1.15 'Baloo 2'; color: var(--kiremit); }
+#ev .misafir:has(.carpi) b { padding-right: 30px; }
+#ev .misafir b { display: block; font: 700 18px/1.15 'Baloo 2'; color: var(--kiremit); }
 #ev .misafir p { margin: 2px 0 0; font-size: 15.5px; line-height: 1.35; }
-#ev .misafir div button { min-height: 44px; margin-bottom: -8px; font-size: 15.5px; font-weight: 700; color: var(--mavi); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+#ev .misafir div button { display: block; min-height: 44px; margin-bottom: -8px; font-size: 15.5px; font-weight: 700; color: var(--mavi); text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+#ev .misafir div button:not(:last-child) { margin-bottom: 0; color: var(--kiremit); }
 #ev .misafir div button[disabled] { color: #7A5038; text-decoration: none; }
 #ev .misafir .carpi { position: absolute; right: 2px; top: 2px; width: 44px; height: 44px; background: none; }
 #ev .misafir .carpi svg { width: 18px; height: 18px; }
@@ -84,6 +89,11 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 #balon p + p { margin-top: 3px; }
 #balon small { display: flex; align-items: center; gap: 9px; margin-top: 9px; font-size: 15.5px; font-weight: 700; }
 #balon small i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--koyu); }
+@media (max-height: 700px) {
+  #balon { padding: 10px 18px 12px; }
+  #balon p { font-size: 16.5px; line-height: 1.3; }
+  #balon small { margin-top: 6px; }
+}
 #balon::after { content: ''; position: absolute; left: calc(50% - 6px); bottom: -17px; width: 28px; height: 19px; background: var(--krem); clip-path: polygon(0 0, 100% 0, 34% 100%); }
 
 /* Marangoz metresi: işin ne kadarı bitti */

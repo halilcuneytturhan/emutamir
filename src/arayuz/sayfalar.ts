@@ -30,7 +30,7 @@ export class SayfaYoneticisi {
   private acikAlis = false;
 
   constructor(private readonly oyun: Oyun, private readonly k: Kayit, private readonly magaza: Magaza, private readonly reklam: Reklam, private readonly dilDegis: () => void) {
-    oyun.sayfalar = { dukkan: () => this.dukkan(), koliler: () => this.koliler(), usta: () => this.usta(), gunDoldu: (e) => this.gunDoldu(e) };
+    oyun.sayfalar = { dukkan: () => this.dukkan(), koliler: () => this.koliler(), usta: () => this.usta(), gunDoldu: (e) => this.gunDoldu(e), odulVar: () => this.reklam.odulVar, odul: () => this.reklam.odul() };
     oyun.arayuz.ayarD.onclick = () => { this.a.tikla(); this.ayarlar(); };
   }
   private get a() { return this.oyun.arayuz; }
@@ -167,8 +167,10 @@ export class SayfaYoneticisi {
     void this.reklam.baslat();
     const kalan = this.oyun.ekHakKaldi, g = el('div', '', '', 'secim'), usta = yaz('button', metin.ustaSinirsiz, 'dugme');
     usta.onclick = () => { this.a.tikla(); this.usta(); };
+    // Sırada hikâye varsa reklam onu öne alır; koliden eşya seçildiyse o gelir.
+    const bekleyen = istenen ? null : this.oyun.erkenKim;
     if (this.reklam.odulVar && kalan > 0) {
-      const izle = yaz('button', metin.reklamIzle, 'dugme') as HTMLButtonElement;
+      const izle = yaz('button', bekleyen ? metin.erkenReklam(bekleyen) : metin.reklamIzle, 'dugme') as HTMLButtonElement;
       usta.classList.add('ikinci');
       izle.onclick = async () => {
         this.a.tikla();

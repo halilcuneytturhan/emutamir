@@ -50,7 +50,7 @@ async function baslat(): Promise<void> {
   await Promise.race([atla, bekle(Math.max(0, 2150 - (performance.now() - bas)))]);
   oyun.basla();
   // Önce kart sorulur: abonede reklam SDK'sı hiç başlamaz. Mağaza yavaşsa son bilinen durum yeter.
-  void Promise.race([magaza.denetle(), bekle(4000)]).then(() => { acildi = true; return reklam.baslat(); });
+  void Promise.race([magaza.denetle(), bekle(4000)]).then(() => { acildi = true; return reklam.baslat(); }).then(() => oyun.evTazele());
   void bildirim.kur();
   splash.classList.add('bitti');
   setTimeout(() => splash.remove(), 400);

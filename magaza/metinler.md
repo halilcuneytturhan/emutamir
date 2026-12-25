@@ -33,7 +33,7 @@ Pası kazırsın, pul pul leğene dökülür. Köpük kabarır, su önce kararı
 • Hesap yok, internetsiz de oynanır
 
 ÜCRETSİZ
-12 eşyalık Dedenin Sandığı baştan sona ücretsiz. Sonra her gün bir eşya tamir edebilir, istersen kısa bir reklam izleyip bir tane daha alabilirsin. Tamirin ortasında reklam çıkmaz.
+12 eşyalık Dedenin Sandığı baştan sona ücretsiz. Sonra her gün bir eşya tamir edebilir, istersen kısa bir reklam izleyip bir tane daha alabilir, hikâyenin sıradaki bölümünü bugüne çekebilirsin. Tamirin ortasında reklam çıkmaz.
 
 USTA KART
 İsteğe bağlı abonelik: haftalık, aylık ya da yıllık. Reklamsız dükkân, sınırsız tamir, haftada bir açılan 8 koli (üçer eşya), pirinç alet takımı ve dükkân süsleri.
@@ -68,7 +68,7 @@ Rust comes off in flakes and rattles into the basin. Foam puffs up. The water ru
 • No account needed, works offline
 
 FREE
-Grandad’s Trunk, all 12 items, is free from start to finish. After that you can fix one item a day, and watch a short ad if you want another. Ads never interrupt a repair.
+Grandad’s Trunk, all 12 items, is free from start to finish. After that you can fix one item a day, and watch a short ad if you want another, or if you can’t wait until tomorrow for the next part of a story. Ads never interrupt a repair.
 
 WORKSHOP PASS
 An optional weekly, monthly or yearly subscription: no ads, unlimited repairs, 8 crates of three items with one opening each week, the brass tool set and shop decorations.
@@ -89,7 +89,7 @@ RevenueCat, AdMob ya da oyunun kaydettiği veri değişirse bu bölüm, `docs/gi
 
 ## İnceleme notu (App Review)
 
-> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12, and can watch an optional rewarded ad for one more item (up to 3 a day). An interstitial ad may appear only after a finished item, when returning to the shop, at most once every 4 minutes and never during the first three items. Ads are non-personalised Google AdMob ads; no tracking is used, so there is no ATT prompt. Subscribers see no ads. Notifications are optional local reminders, at most one a day; permission is requested only when the player taps “Remind me tomorrow” or turns on “Customer alerts” in Settings.
+> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12, and can watch an optional rewarded ad for one more item or to see the next story customer a day early (up to 3 ads a day). An interstitial ad may appear only after a finished item, when returning to the shop, at most once every 4 minutes and never during the first three items. Ads are non-personalised Google AdMob ads; no tracking is used, so there is no ATT prompt. Subscribers see no ads. Notifications are optional local reminders, at most one a day; permission is requested only when the player taps “Remind me tomorrow” or turns on “Customer alerts” in Settings.
 
 ## Abonelik kurulumu
 

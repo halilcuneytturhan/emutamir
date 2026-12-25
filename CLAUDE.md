@@ -44,7 +44,10 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - Ana sayfa (`Arayuz.ev`, `Oyun.evAc`) dükkânın kendisidir: tabela, ilerleme, büyük düğme, Raf / Koliler / Usta Kart. İlk açılış dahil her açılışta splash'tan sonra bu sayfa gelir. Geri oku her yerden buraya döner.
 - Büyüyen dükkân (`sim/ilerleme.ts`, `sahne/oduller.ts`): her tamir (tekrarlar dahil) sayılır, 10 ödül ve 5 rütbe bu sayıdan çıkar, ayrıca kaydedilmez. Ödüller ücretsiz ve kalıcıdır; Usta Kart süslerinden ayrıdır. Eşik değiştirirken kimsenin elindekini geri alma.
 - Yarının müşterisi (`sim/haber.ts`, `src/bildirim.ts`): gün dolunca ana sayfada silueti çıkar. Bildirim yalnız cihazda kurulur (18.30; 1., 3., 7. gün ve koli açılan gün), günde en çok bir. İzin yalnız oyuncu düğmeye basınca istenir. Seri, ceza ve suçlayan metin yok.
-- Günün işi (`sim/istek.ts`, metinler `metin/hikaye.ts`): ilk günden sonra her gün bir müşteri, raftaki bir eşyaya özel istekle gelir (renk ve pas yerine çamur, tuz, is ya da reçel). Önce 25 bölümlük hikâye (5 müşteri × 5) sırayla gelir, bitince istek raftan türetilir. Günlük haktan yer, ek hak vermez; kaçan gün bölüm kaybettirmez. Yeni eşya varsa zil önce onu getirir. Renk `BitenEsya.renk`te kalır, `boyali()` yalnız ana boyayı değiştirir. HIKAYE sırası ile metin sırası aynı kalmalı.
+- Günün işi (`sim/istek.ts`, metinler `metin/hikaye.ts`): ilk günden sonra her gün bir müşteri, raftaki bir eşyaya özel istekle gelir (renk ve pas yerine çamur, tuz, is ya da reçel). Önce 40 bölümlük hikâye (5 müşteri × 8) sırayla gelir, bitince istek raftan türetilir. Günlük haktan yer. Sandıktan sonra, sıradaki bölüm ödüllü reklamla (Usta Kart'ta reklamsız) günde bir kez öne alınır (`erkenIsi`, `erkenVer`); izlemeyene yarın aynı bölüm bedava gelir; kaçan gün bölüm kaybettirmez. Yeni eşya varsa zil önce onu getirir. Renk `BitenEsya.renk`te kalır, `boyali()` yalnız ana boyayı değiştirir. HIKAYE sırası ile metin sırası aynı kalmalı.
+- Müşteri eşyayı önünde taşır: uzaklığı her eşyanın biçimine göre hesaplanır (`Emu.tasimaUzakligi`), boyna ve tüylere girmez.
+- Alet eşyanın içinden geçmez: sapı engel varsa yukarı, sonra göze doğru kalkar (`sim/aletYeri.ts`, `Oyun.elYonBul`; kaba biçimler `KESIM`). Kalan değmeler görünmez: eşyaya değen alet derinliğin ön diliminde, hep eşyanın önünde çizilir (`Alet.onde`; vida hariç).
+- Yansıma odasının zemini düz renk olmamalı (`sahne/ortam.ts`): parlayan eşyanın altı mat boya gibi durur.
 - `Oyun.ileri` tek "devam" düğmesidir (ana sayfa, raf, eşya kartı): yarım işe döner ya da sıradaki müşteriyi çağırır. Yarım iş varken de raf gezilebilir.
 - Parlak yüzeyde keskin sırt yansımayı kırar: ince kabartma, ağın birkaç köşesine yayılacak kadar yumuşak olmalı (`test/parlatma.test.ts`). Vidalar yüzeye kendiliğinden oturur (`sim/vidaYeri.ts`).
 - Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
@@ -91,7 +94,7 @@ Eşyalarda gerçek marka, logo ya da tanınan bir ürünün birebir tasarımı k
 - Mağazada "her hafta yeni koli" vaadi, yalnız hazır koliler kadar verilebilir. 8 koli bitmeden yayına çıkma.
 
 ## Reklam (kullanıcı kararı, 24 Aralık 2026)
-- Yalnız iki yer: günlük hak dolunca isteğe bağlı ödüllü reklam (+1 eşya, günde en çok 3) ve eşya rafa konup dükkâna dönülünce geçiş reklamı (ilk 3 eşyada yok, en sık 4 dakikada bir). Tamir sırasında reklam çıkmaz.
+- Yalnız iki yer: günlük hak dolunca isteğe bağlı ödüllü reklam (sıradaki hikâye bölümü bugün gelir, o yoksa +1 eşya; toplam günde en çok 3) ve eşya rafa konup dükkâna dönülünce geçiş reklamı (ilk 3 eşyada yok, en sık 4 dakikada bir). Tamir sırasında reklam çıkmaz.
 - Usta Kart varken SDK hiç başlatılmaz. Kişiselleştirilmemiş (npa=1), G derecesi, ATT istenmez; AB'de Google onay formu.
 - Kimlikler koda yazılmaz: `ADMOB_APP_ID_IOS`, `ADMOB_REWARDED_IOS`, `ADMOB_INTERSTITIAL_IOS`. Kimlik yoksa reklam hiç görünmez; tarayıcıda deneme perdesi çıkar.
 

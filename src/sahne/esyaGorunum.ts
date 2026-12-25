@@ -331,7 +331,7 @@ export class EsyaGorunum {
   readonly vekil: THREE.Mesh;
   /** Takılacak parçaların ağları; takılınca yerlerine oturur. */
   readonly parcaAg: THREE.Mesh[];
-  private readonly camlar: THREE.Mesh[];
+  readonly camlar: THREE.Mesh[];
   readonly d: Degerler;
   private readonly maskeDoku: THREE.DataTexture;
   private readonly kopuk: THREE.Mesh;

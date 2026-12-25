@@ -1,6 +1,6 @@
 /** Günün işi: bir müşteri, bildik bir eşyaya özel bir istekle gelir. Önce yazılmış hikâyeler, sonra türetilen istekler. */
 import type { Musteri } from '../esya/hepsi';
-import { acikYeni, gunDoldu, sandikBitti, siradaki, type Icerik } from './erisim';
+import { acikYeni, ekHakKalan, ekHakVer, gunDoldu, sandikBitti, siradaki, type Icerik } from './erisim';
 import type { Kayit } from './kayit';
 import { rastgele } from './rastgele';
 
@@ -23,6 +23,9 @@ export const HIKAYE = [
   h('kaptan', 'fotomakinesi', null, 'tuz'), h('nuri', 'bisikletzili', null, 'camur'), h('sukran', 'utu', null, 'is'), h('defne', 'daktilo', 'hardal', 'recel'), h('hikmet', 'kahvedegirmeni', null, 'is'),
   h('kaptan', 'radyo', null, 'tuz'), h('nuri', 'tramvay', 'turuncu', 'camur'), h('sukran', 'dikismakinesi', 'krem', 'is'), h('defne', 'telefon', 'siyah', 'recel'), h('hikmet', 'utu', null, 'is'),
   h('kaptan', 'telefon', 'mavi', 'tuz'), h('nuri', 'fotomakinesi', null, 'camur'), h('sukran', 'kahvedegirmeni', null, 'is'), h('defne', 'gazlambasi', 'turuncu', 'is'), h('hikmet', 'daktilo', 'krem', 'is'),
+  h('kaptan', 'dikismakinesi', 'mavi', 'tuz'), h('nuri', 'telefon', 'turuncu', 'camur'), h('sukran', 'radyo', null, 'is'), h('defne', 'fotomakinesi', null, 'recel'), h('hikmet', 'gazlambasi', 'siyah', 'is'),
+  h('kaptan', 'cezve', null, 'tuz'), h('nuri', 'calarsaat', 'sari', 'camur'), h('sukran', 'tramvay', 'gul', 'is'), h('defne', 'telefon', 'sari', 'recel'), h('hikmet', 'daktilo', 'murdum', 'is'),
+  h('kaptan', 'gazlambasi', 'gok', 'tuz'), h('nuri', 'radyo', null, 'camur'), h('sukran', 'daktilo', 'gul', 'is'), h('defne', 'dikismakinesi', 'turuncu', 'recel'), h('hikmet', 'fotomakinesi', null, 'is'),
 ];
 export const KIMLER: Musteri[] = ['kaptan', 'nuri', 'sukran', 'defne', 'hikmet'];
 const HUY: Record<Musteri, KirId> = { kaptan: 'tuz', nuri: 'camur', sukran: 'is', defne: 'recel', hikmet: 'is' };
@@ -43,6 +46,18 @@ export function gununIsi(k: Kayit, boyali: string[], bugun: string): Istek | nul
   if (!k.raf.length || !(k.raf[0].tarih < bugun) || k.istek.tarih === bugun) return null;
   const s = istekKur(k, k.istek.no, boyali);
   return s && k.raf.some((b) => b.esya === s.esya) ? s : null;
+}
+
+/** Bugün beklemeden dinlenebilecek bölüm: günün işi yapıldıysa ya da hak dolduysa, sandıktan sonra, günde bir. */
+export function erkenIsi(k: Kayit, i: Icerik, boyali: string[], usta: boolean, bugun: string): Istek | null {
+  if (k.is || !sandikBitti(k, i) || k.istek.erken === bugun || !(k.istek.tarih === bugun || gunDoldu(k, i, usta, bugun))) return null;
+  if (!usta && !ekHakKalan(k, bugun)) return null;
+  return gununIsi({ ...k, istek: { ...k.istek, tarih: '' } }, boyali, bugun);
+}
+/** Bölüm öne alındı. Ücretsiz oyuncuda reklamın verdiği ek hak buna gider; Usta Kart'ta hak gerekmez. */
+export function erkenVer(k: Kayit, usta: boolean, bugun: string): void {
+  if (!usta) ekHakVer(k, bugun);
+  k.istek = { no: k.istek.no, tarih: '', erken: bugun };
 }
 
 export interface Gelecek { esya: string; istek: Istek | null }

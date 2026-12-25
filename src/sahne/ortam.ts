@@ -16,7 +16,20 @@ export function ortamHaritasi(r: THREE.WebGLRenderer): THREE.Texture {
   kutu(-8, 5, 0, 0.1, 12, 18, ic(0x8a5638, 0.8));
   kutu(8, 5, 0, 0.1, 12, 18, ic(0x7a4630, 0.8));
   kutu(0, 10, 0, 20, 0.1, 18, ic(0xd9b080, 0.9));
-  kutu(0, -1.6, 0, 20, 0.1, 18, ic(0xb48e6c, 1.1));
+  // Zemin: ortada tepsinin aydınlığı, çevresinde tahtalar; kenarda duvarın rengine karışır.
+  // Tek renk olursa eşyanın altı parlayınca mat boya gibi durur, ufukta da keskin bir çizgi çıkar.
+  const zg = new THREE.PlaneGeometry(20, 18, 160, 144).rotateX(-Math.PI / 2), zp = zg.attributes.position, zr = new Float32Array(zp.count * 3);
+  const tepsi = new THREE.Color(0xffdcae).multiplyScalar(1.45), tahta = new THREE.Color(0x7a4528), duvar = new THREE.Color(0x94603f).multiplyScalar(0.8), c = new THREE.Color();
+  for (let i = 0; i < zp.count; i++) {
+    const x = zp.getX(i), z = zp.getZ(i), u = Math.hypot(x, z);
+    c.copy(tahta).multiplyScalar(0.75 + 0.35 * Math.sin(z * 2.6) ** 2);
+    c.lerp(duvar, THREE.MathUtils.smoothstep(u, 3, 8)).lerp(tepsi, 1 - THREE.MathUtils.smoothstep(u, 0.5, 2.4));
+    c.toArray(zr, i * 3);
+  }
+  zg.setAttribute('color', new THREE.BufferAttribute(zr, 3));
+  const zemin = new THREE.Mesh(zg, new THREE.MeshBasicMaterial({ vertexColors: true }));
+  zemin.position.y = -1.55;
+  s.add(zemin);
   // Sol pencere ve çıtaları: parlayan metalde okunan asıl biçim bu.
   const gun = ic(0xfff0d8, 13);
   for (let i = 0; i < 2; i++) for (let j = 0; j < 3; j++) kutu(-7.6, 3.4 + j * 1.9, 0.6 + i * 2.2, 0.1, 1.65, 1.95, gun);

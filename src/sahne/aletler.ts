@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { birlestir, mal } from './birlestir';
+import type { Kesim } from '../sim/aletYeri';
 import type { Islem } from '../sim/islem';
 import { gurultu } from '../sim/rastgele';
 
@@ -13,9 +14,7 @@ const KIREMIT = mal(0xb23a22, 0.38);
 const CEVIZ = mal(0x7a4a2e, 0.5);
 const MAVI = mal(0x2f5d8a, 0.35);
 const KIL = mal(0xe9d3a4, 0.8);
-/** Bez yumuşaktır, dokunduğu yere girmez: derinlikte biraz öne alınır ki eşya içinden çıkmasın. */
-const ONDE = { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -90000 };
-const BEZ = mal(0xf0b23a, 0.92, 0, ONDE), BEZ_IP = mal(0xb23a22, 0.38, 0, ONDE);
+const BEZ = mal(0xf0b23a, 0.92), BEZ_IP = mal(0xb23a22, 0.38);
 
 function torna(n: [number, number][], m: THREE.Material): THREE.Mesh {
   const e = new THREE.SplineCurve(n.map(([r, y]) => new THREE.Vector2(r, y)));
@@ -168,7 +167,13 @@ function boyaFircasi(): THREE.Group {
 const YAP: Record<AletIslem, () => THREE.Group> = { kazima: kaziyici, kopuk: kopukFircasi, yikama: suBasligi, vida: tornavida, boya: boyaFircasi, parlatma: bez };
 const BOY: Record<AletIslem, number> = { kazima: 1.36, kopuk: 1.32, yikama: 1.26, vida: 1.28, boya: 1.26, parlatma: 0.92 };
 /** Uç ile temas noktası arası: su uzaktan gelir. */
-const UZAK: Record<AletIslem, number> = { kazima: 0, kopuk: 0.03, yikama: 0.78, vida: 0, boya: -0.02, parlatma: 0.0 };
+export const UZAK: Record<AletIslem, number> = { kazima: 0, kopuk: 0.03, yikama: 0.78, vida: 0, boya: -0.02, parlatma: 0.0 };
+/** Çarpma için kaba biçimleri; yüzeye bilerek değen uç dışarıda kalır. */
+export const KESIM: Record<AletIslem, Kesim> = {
+  kazima: [[0.45, 0.06], [0.88, 0.1], [1.42, 0.1]], kopuk: [[0.27, 0.18], [0.36, 0.09], [0.6, 0.06], [1.38, 0.09]],
+  yikama: [[0, 0.15], [0.1, 0.16], [0.34, 0.07], [0.5, 0.09], [1.32, 0.1]], vida: [[0.7, 0.08], [1.34, 0.12]],
+  boya: [[0.36, 0.13], [0.55, 0.13], [0.72, 0.075], [1.32, 0.09]], parlatma: [[0.12, 0.2], [0.2, 0.15], [0.3, 0.08], [0.35, 0.06], [0.6, 0.21]],
+};
 /** Panoda altısı yan yana sığsın diye biraz küçük durur. */
 const PANO_BOY = 0.84;
 const ALTIN = mal(0xf0b94a, 0.16, 1), ALTIN_SAP = mal(0x86261a, 0.3);
@@ -182,6 +187,8 @@ export class Alet {
   private dikkat = 0;
   private salla = 0;
   private boy = PANO_BOY;
+  /** Eşyaya değerken hep onun önünde çizilir: dokunulan yer görünen yüzdür, araya giren kenar aleti kesmesin. */
+  onde = false;
   private readonly yerQ = new THREE.Quaternion();
   private readonly yer = new THREE.Vector3();
 
@@ -191,6 +198,12 @@ export class Alet {
     for (const a of ayri) if (a instanceof THREE.Group) birlestir(a);
     birlestir(this.ic, ayri);
     this.g.add(this.ic);
+    this.ic.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return;
+      // Derinliğin en ön dilimi yalnız eldeki alete ayrılır; kendi parçaları birbirini doğru örter.
+      o.onBeforeRender = (r) => { if (this.onde) r.getContext().depthRange(0, 0.1); };
+      o.onAfterRender = (r) => { if (this.onde) r.getContext().depthRange(0, 1); };
+    });
     this.asili.set(x, y - BOY[islem] * PANO_BOY, z + 0.14);
     this.g.position.copy(this.asili);
     this.g.scale.setScalar(PANO_BOY);

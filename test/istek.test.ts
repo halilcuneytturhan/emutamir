@@ -5,7 +5,7 @@ import { istekMetni } from '../src/metin/metin';
 import tr from '../src/metin/tr';
 import { basladi, gunDoldu } from '../src/sim/erisim';
 import { gunEkle } from '../src/sim/haber';
-import { gelecek, gununIsi, HIKAYE, istekKur, KIMLER, RENK } from '../src/sim/istek';
+import { erkenIsi, erkenVer, gelecek, gununIsi, HIKAYE, istekKur, KIMLER, RENK } from '../src/sim/istek';
 import { bosKayit, kayitOku, rafaKoy, type Kayit } from '../src/sim/kayit';
 
 const B = '2026-12-31';
@@ -66,11 +66,42 @@ describe('günün işi', () => {
     expect(nolar).toEqual(nolar.map((_, i) => i));
     expect(nolar.length).toBeGreaterThan(75);
   });
+  it('reklamla günde yalnız bir bölüm öne gelir, reklamı izlemeyene yarın aynı bölüm gelir', () => {
+    const k = dolu(ICERIK.sandik), al = (g: string, s: NonNullable<ReturnType<typeof gununIsi>>) => { k.istek.tarih = g; basladi(k, ICERIK, s.esya, g); rafaKoy(k, s.esya, 1, g, s); };
+    expect(erkenIsi(k, ICERIK, BOYALI, false, B)).toBeNull();
+    for (let g = 1; g <= 30; g++) {
+      const b = gunEkle(B, g);
+      expect(erkenIsi(k, ICERIK, BOYALI, false, b)).toBeNull();
+      al(b, gununIsi(k, BOYALI, b)!);
+      const e = erkenIsi(k, ICERIK, BOYALI, false, b)!;
+      expect(e.no).toBe(g * 2 - 1);
+      expect(gununIsi(k, BOYALI, gunEkle(b, 1))).toEqual(e);
+      erkenVer(k, false, b);
+      expect(gunDoldu(k, ICERIK, false, b)).toBe(false);
+      expect(gununIsi(k, BOYALI, b)).toEqual(e);
+      al(b, e);
+      expect(gunDoldu(k, ICERIK, false, b)).toBe(true);
+      expect(erkenIsi(k, ICERIK, BOYALI, false, b)).toBeNull();
+      expect(k.gun!.ek).toBe(1);
+    }
+  });
+  it('sandık bitmeden ve üç reklam dolunca teklif çıkmaz; Usta Kart hak harcamaz', () => {
+    const y = gunEkle(B, 1), az = dolu(['cezve', 'radyo', 'gazlambasi']);
+    az.istek.tarih = y;
+    expect(erkenIsi(az, ICERIK, BOYALI, false, y)).toBeNull();
+    const k = dolu(ICERIK.sandik);
+    k.istek.tarih = y;
+    k.gun = { tarih: y, say: 4, son: 'cezve', ek: 3 };
+    expect(erkenIsi(k, ICERIK, BOYALI, false, y)).toBeNull();
+    expect(erkenIsi(k, ICERIK, BOYALI, true, y)).toBeTruthy();
+    erkenVer(k, true, y);
+    expect(k.gun.ek).toBe(3);
+  });
   it('yarım kalan iş isteğiyle birlikte saklanır, bozuk istek atılır', () => {
     const k = dolu(ICERIK.sandik), istek = istekKur(k, 0, BOYALI)!;
     k.is = { esya: istek.esya, tohum: 4, adim: 1, veri: null, istek };
     k.raf[0].renk = 'nane';
-    k.istek = { no: 7, tarih: B };
+    k.istek = { no: 7, tarih: B, erken: B };
     expect(kayitOku(JSON.stringify(k), ESYALAR)).toEqual(k);
     const bozuk = JSON.parse(JSON.stringify(k));
     bozuk.is.istek.renk = 'yok';

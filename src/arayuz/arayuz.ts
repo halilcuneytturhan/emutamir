@@ -26,7 +26,7 @@ export const goster = (e: HTMLElement, v: boolean) => {
 };
 
 /** Ana sayfadaki müşteri kartı. */
-export interface Misafir { resim: string; baslik: string; ipucu: string; dugme: string; acik: boolean; bas: () => void; kapat: (() => void) | null }
+export interface Misafir { resim: string; baslik: string; ipucu: string; dugme: string; acik: boolean; bas: () => void; kapat: (() => void) | null; /** Bekletmeden çağıran ilk düğme. */ erken?: { yazi: string; bas: () => void } }
 
 export class Arayuz {
   readonly geri = el<HTMLButtonElement>('button', '', IKON.geri, 'kose sol');
@@ -40,8 +40,9 @@ export class Arayuz {
   private readonly kart = el('div', 'kart', '<h2></h2><p></p><small></small>');
   private readonly levhaI = el('div', 'levha', '', 'dokun');
   private readonly hat = this.karsi.querySelector<HTMLElement>('.hat')!;
-  private readonly evI = el('div', 'ev', '<div class="tabela"><i></i><i></i><div><img src="./brand/logo.png" alt="Emu Tamir"></div></div><div class="altev"><div class="misafir"><img alt=""><div><b></b><p></p><button></button></div></div><button class="ilerle"><span></span><em></em><i><b></b></i><small></small></button><button class="dugme"></button><div class="uc"></div></div>');
+  private readonly evI = el('div', 'ev', '<div class="tabela"><i></i><i></i><div><img src="./brand/logo.png" alt="Emu Tamir"></div></div><div class="altev"><div class="misafir"><img alt=""><div><b></b><p></p></div></div><button class="ilerle"><span></span><em></em><i><b></b></i><small></small></button><button class="dugme"></button><div class="uc"></div></div>');
   private notT = 0;
+  private balonBoy = 130;
   /** Sınırın ekrandaki yeri, 0..1. */
   bolme = 0.5;
   bolmeDegisti = false;
@@ -134,10 +135,16 @@ export class Arayuz {
     k.querySelector('img')!.src = `./esya/${m.resim}.webp`;
     k.querySelector('b')!.textContent = m.baslik;
     k.querySelector('p')!.textContent = m.ipucu;
-    const d = k.querySelector<HTMLButtonElement>('div button')!;
-    d.textContent = m.dugme;
-    d.disabled = m.acik;
-    d.onclick = () => { this.tikla(); d.disabled = true; m.bas(); };
+    for (const x of k.querySelectorAll('div button')) x.remove();
+    const dugme = (yazi: string, acik: boolean, bas: () => void) => {
+      const d = el<HTMLButtonElement>('button');
+      d.textContent = yazi;
+      d.disabled = acik;
+      d.onclick = () => { this.tikla(); d.disabled = true; bas(); };
+      k.querySelector('div')!.append(d);
+    };
+    if (m.erken) dugme(m.erken.yazi, false, m.erken.bas);
+    dugme(m.dugme, m.acik, m.bas);
     if (!m.kapat) return;
     const c = el<HTMLButtonElement>('button', '', IKON.kapat, 'carpi');
     c.setAttribute('aria-label', metin.kapat);
@@ -164,15 +171,18 @@ export class Arayuz {
     if (!satirlar) return;
     this.balon.querySelector('b')!.textContent = kim;
     this.balon.querySelector('div')!.replaceChildren(...satirlar.map((s) => { const p = el('p'); p.textContent = s; return p; }));
-    if (!istek) return;
-    const i = el('small', '', `<i style="background:${istek.renk}"></i>`);
-    i.append(istek.yazi);
-    this.balon.querySelector('div')!.append(i);
+    if (istek) {
+      const i = el('small', '', `<i style="background:${istek.renk}"></i>`);
+      i.append(istek.yazi);
+      this.balon.querySelector('div')!.append(i);
+    }
+    this.balonBoy = this.balon.offsetHeight;
   }
 
   /** Balonun kuyruğu verilen ekran yüksekliğinin hemen üstünde biter. */
+  /** Balon köşe düğmelerinin altında kalır. */
   balonYeri(y: number): void {
-    this.balon.style.bottom = `${Math.min(innerHeight - 190, Math.max(120, innerHeight - y))}px`;
+    this.balon.style.bottom = `${Math.min(innerHeight - this.geri.offsetTop - 58 - this.balonBoy, Math.max(120, innerHeight - y))}px`;
   }
 
   metreGoster(ad: string | null): void {

@@ -16,6 +16,9 @@ export const trHikaye: HikayeMetni = {
       ['Işığa yaklaştım, fotoğrafını çektim.', 'Dalga da makineyi çekti.', 'Filmde bir kol var, lamba tutuyor.', 'Ya el sallıyor ya git diyor.', 'Işığın fotoğrafını çekmiş. Makine ıslak.'],
       ['Telsiz bozuldu, radyoyu bağladım.', 'Karşıdan biri bana hava durumunu sordu.', 'Sesi tanıdım. Abim bu.', 'On iki yıldır hava durumundan küsüz.', 'Telsizde bir ses duymuş. Sesi tanıyor gibi.'],
       ['Abim karşı kıyıda fenerciymiş, ışık onunmuş.', 'Telefonu lacivert yap. Bugün arıyorum.', 'Aradım. Önce havadan konuştuk.', 'Parçalı bulutluymuş. İyi başladık.', 'Birini arayacakmış. On iki yıldır aramadığı birini.'],
+      ['Abimi tekneye davet ettim, yelken yırtıldı.', 'Makineyi lacivert yap, denizde sırıtmasın.', 'Yelken tamam. Biraz perdeye benziyor.', 'Abim yarın biniyor. Fenerden on iki yıldır inmemiş.', 'Abisini tekneye davet etmiş. Yelken yırtık.'],
+      ['Abim tekneye bindi, ilk dalgada kahve denize gitti.', 'Cezveyi ağla geri aldık.', 'Kahveyi tuzlu içti, sesini çıkarmadı.', 'On iki yılda en çok bunu özlemişim.', 'Abisiyle denize açılmış. Yanlarında kahve varmış.'],
+      ['Fenerin ampulü patladı, abim karanlıkta kaldı.', 'Lambayı deniz mavisi yap, bu gece feneri bununla yakacağız.', 'Üç gemi geçti, üçü de selam verdi.', 'Abim hava durumunu söyledi. Karşı çıkmadım.', 'Fenerin ışığı sönmüş. Bu gece iki kişi nöbetteler.'],
     ],
     nuri: [
       ['1987’nin rövanşı oynanacak, kadrodayım.', 'Saati forma rengine boya, bu sefer kaçırmam.', 'Turuncu olmuş. Yediye kurdum.', 'Maç yedideydi, değil mi?', 'Kadroya alınmış. Kimin kadrosu, söylemiyor.'],
@@ -23,6 +26,9 @@ export const trHikaye: HikayeMetni = {
       ['Hakemin düdüğü kayboldu.', 'Penaltılar bu zille çalınacak.', 'Bunu şehrin öbür ucu duyar.', 'İlk penaltı benim. Dizim bilmiyor daha.', 'Penaltılara bir zil lazımmış.'],
       ['Uğur olsun diye takım tramvayı yaptım.', 'Turuncu olacak. Çamurlusu uğursuzmuş.', 'Kalenin arkasına koyacağım.', 'Penaltı yarın. Uyku bugün de yok.', 'Penaltıdan önce uğur arıyormuş.'],
       ['Attım. Direk, kaleci, sonra gol.', 'Fotoğrafı var, makine çamurun içinde.', 'Filmde yalnız kalecinin eldiveni çıkmış.', 'Olsun. Bu sefer skoru biliyorum.', 'Penaltıyı atmış. Gerisini yüz yüze anlatacakmış.'],
+      ['Attığım gol duyulmuş, çocuk takımını bana verdiler.', 'Telefonu turuncu yap, transfer görüşeceğim.', 'İlk transfer tamam. Defne, bir kavanoz reçel karşılığı.', 'Kaleye geçecek. Boyu direğin yarısı.', 'Ona bir iş vermişler. Düdüklü bir iş.'],
+      ['İdman sabah altıda, çocuklar saati çamura gömmüş.', 'Sarıya boya, bir daha gömerlerse görünsün.', 'Bir saat ileri aldım, ne olur ne olmaz.', 'Ben o bir saati iyi bilirim.', 'İdman saatini iki kere kontrol etmiş. Saat kayıp.'],
+      ['Finale kaldık. Çocuklar sahada, ben kenarda.', 'Heyecandan radyoyu çamura bastım, maçı ondan dinliyordum.', 'Maçın önünde duruyormuşum zaten. Defne son dakikada kurtardı.', 'Skoru biliyorum. İki kere sordum.', 'Çocuk takımı finale kalmış. Sesi kısık.'],
     ],
     sukran: [
       ['Dün misafir çağırdım, bugün gelecek.', 'Heyecandan cezveyi ocakta unuttum.', 'Köpüğü tam olur bunda.', 'Misafir gelmedi. Dün dediysem yarını kastettim.', 'Misafiri varmış. Kim olduğunu ağzından kaçırmadı.'],
@@ -30,6 +36,9 @@ export const trHikaye: HikayeMetni = {
       ['Necati Bey cumartesi geliyor.', 'Elbiseyi ütülerken dalmışım, ütü islendi.', 'Tabanı ayna gibi. Bir de kendime baktım.', 'Fena değilim. Dünkü gibiyim.', 'Dolaptan bir elbise çıkarmış. Yenisi, 1974’ten.'],
       ['Elbiseyi daralttım, sonra genişlettim.', 'Makine duman attı. Krem boya, misafire ağır başlı dursun.', 'Perdeleri de diktim.', 'Adam perdeye gelmiyor, biliyorum.', 'Sabaha kadar dikiş sesi gelmiş evinden.'],
       ['Necati Bey geldi. Kahveyi kendi çekti.', 'Değirmeni ocağa koymuş. O da heyecanlıymış.', 'Yarın yine gelecekmiş.', 'Bu sefer gerçekten yarın.', 'Misafir gelmiş. Anlatacakmış, sen sor.'],
+      ['Necati Bey’le radyo dinliyorduk.', 'Kahve yine ocakta kaldı, radyo islendi.', 'Aynı türküyü ikimiz de biliyormuşuz.', 'Dün öğrendim dedim. O da dün öğrenmiş.', 'Necati Bey’le ortak bir şey bulmuşlar.'],
+      ['Necati Bey’le tramvayda tanışmıştık. Dün gibi.', '1961’miş meğer. Gül kurusu yap, o günkü renk oydu.', 'Tam bu renkti. Necati Bey yeşil diyor, dinleme.', 'Sende dursun. Bileti hâlâ bende.', 'Necati Bey’le nerede tanıştıklarını hatırlamış.'],
+      ['Necati Bey bir soru sordu, cevabı yazılı vereceğim.', 'Daktilo gül kurusu olsun. Evlilik sorusu bu, dünden beri bekliyor.', '“Evet” yazdım. İki E var, ikisi de çıktı.', 'Dün postaladım say.', 'Bir soruya cevap yazacakmış. Soru zor değilmiş.'],
     ],
     defne: [
       ['Dedektif oldum. İlk dava, çalınan bisikletim.', 'Tramvay gizli araç. Rengini değiştir, tanımasınlar.', 'Kimse tanımadı, ben bile.', 'Üstündeki reçel kanıttı ama. Onu da yıkamışsın.', 'Bir dava açmış. Şüpheliler arasında sen de varsın.'],
@@ -37,6 +46,9 @@ export const trHikaye: HikayeMetni = {
       ['Tutanak yazacağım, üç sayfa.', 'Hardal rengi olsun, polisinkiyle karışmasın.', 'Birinci şüpheli annem, ikincisi ben.', 'Yarın ifademi alacağım.', 'Tutanak yazacakmış. E harfini çok kullanıyor.'],
       ['İhbar hattı kurdum. Siyah olsun, ciddi dursun.', 'Reçel elimdeydi, sonra telefondaydı.', 'İlk arayan Nuri Emu’ydu, skoru sordu.', 'İkincisi fısıldadı: kömürlüğe bak.', 'İhbar hattı kurmuş. Numarayı kimseye vermiyor.'],
       ['Kömürlüğe bununla indim, islendi.', 'Turuncuya boya. Kahraman lambaları turuncu olur.', 'Bisiklet oradaymış. Kışın ben koymuşum.', 'Dava kapandı. Hırsız yakalandı, ceza yok.', 'Kömürlüğe inmiş. Yalnız çıkmamış.'],
+      ['Yeni dava. Bir kavanoz reçelim kayboldu.', 'Şüphelilerin fotoğrafını çektim, makine yapıştı.', 'Fotoğrafların hepsinde Nuri Emu var.', 'Hepsinde ağzı dolu.', 'Kilerden bir kavanoz eksilmiş. Dava açıldı.'],
+      ['Nuri Emu’yu sorguya çağıracağım.', 'Telefon sarı olsun, sarı kart gibi.', 'İtiraf etti. Reçel transfer ücretiymiş, benim transferim.', 'Kavanozu geri istedim, boş geldi.', 'Sorgu günü. Şüphelinin haberi yok.'],
+      ['Şükran Hanım’ın düğününde kıyafetimi kendim dikiyorum.', 'Makine turuncu olsun, takımın rengi.', 'On iki cebi oldu. Biri reçel için.', 'Damadı araştırdım. Temiz çıktı.', 'Düğüne kıyafet dikiyormuş. Cebi çokmuş.'],
     ],
     hikmet: [
       ['Mektupla sipariş geldi, içinde bir tane E yok.', 'Siyah daktilo istiyor. Boya senden, şüphe benden.', 'İki katını istedim, hemen kabul etti.', 'Pazarlık etmeyen adam tehlikelidir.', 'Tuhaf bir mektup almış. Bir harfi eksik.'],
@@ -44,6 +56,9 @@ export const trHikaye: HikayeMetni = {
       ['Üç katını da ödedi. Gece uyuyamadım.', 'Kahve çekecektim, değirmen de is içinde.', 'Zarfın arkasını okudum: “Romanım yarım kaldı.”', 'Bir romancıdan üç paraya bir şey almıştım. Neydi o?', 'Zarfın arkasında bir not bulmuş.'],
       ['Romancıyı buldum. Gömleği buruşuktu, konuşamadık.', 'Ütüyü ısıtayım dedim, is bastı.', 'Ütüledim, anlattı. Eski daktilosunu özlemiş.', 'Fiyatı düşünüyorum. Uykum yine kaçtı.', 'Mektubu yazanı bulmuş. Kapısında bekliyor.'],
       ['Romancı her akşam gelip senin dükkânda yazacak.', 'Daktilo krem olsun, eskiden öyleymiş.', 'Kira almıyorum. Kimseye söyleme, adım çıkar.', 'Romana beni de koymuş. Pazarlıkla.', 'Hayatında ilk kez bir şeyi bedava verecekmiş.'],
+      ['Romancı geceleri yazıyor, lambayı tüttürmüş.', 'Siyaha boya, is belli olmasın. Masraf da.', 'On yedinci bölüme gelmiş.', 'Kötü adam bir antikacıymış. Payımı artırdım.', 'Romandaki kötü adamı merak ediyor. Tanıyor gibi.'],
+      ['Roman son bölümde tıkandı.', 'Daktiloyu mürdüm yap. Yazara değil, boyaya güveniyorum.', 'Gece üç sayfa çıkmış.', 'Antikacı sonunda iyi biri oluyormuş. Satışa zararı olur.', 'Roman bitmek üzereymiş. Sonunu söylemiyor.'],
+      ['Düğün fotoğraflarını ben çekeceğim, hediye yerine geçer.', 'Makine depoda islendi. Flaşını sorma.', 'Herkes kadraja girdi. Bir tek ben yokum, daha iyi.', 'Kitap da çıktı. İlk sayfasında senin dükkân var, para istemedim.', 'Elinde fotoğraf makinesi. Bedava çekecekmiş, herkes endişeli.'],
     ],
   },
   genel: {
@@ -85,6 +100,9 @@ export const enHikaye: HikayeMetni = {
       ['I got close enough for a photograph.', 'Then a wave got close enough for the camera.', 'There’s an arm in the picture, holding a lamp.', 'It’s waving hello. Or go away.', 'He took a picture of the light. The camera is soaked.'],
       ['The ship’s radio died, so I wired this one in.', 'A voice came on and asked me about the weather.', 'I know that voice. It’s my brother.', 'We fell out twelve years ago. Over the weather.', 'He heard a voice on the radio. He thinks he knows it.'],
       ['My brother keeps the lighthouse across the bay. It was him all along.', 'Make the phone navy. I’m calling him today.', 'I called. We started with the weather.', 'Partly cloudy. It’s going well.', 'He has a call to make. It’s twelve years late.'],
+      ['I asked my brother aboard, and the sail tore.', 'Make the machine navy, so it looks right at sea.', 'The sail’s done. It looks a bit like a curtain.', 'He comes aboard tomorrow. He hasn’t left that lighthouse in twelve years.', 'He’s invited his brother aboard. The sail is in two halves.'],
+      ['My brother came aboard, and the first wave took the coffee.', 'We got the pot back in the net.', 'He drank it salty and never said a word.', 'Twelve years, and that’s what I’d missed.', 'He’s been to sea with his brother. They took coffee.'],
+      ['The lighthouse bulb went, and my brother’s in the dark.', 'Make the lamp sea blue. Tonight it’s the lighthouse.', 'Three ships went by. All three said hello.', 'My brother gave the forecast. I let him have it.', 'The lighthouse has gone dark. Two men are on watch tonight.'],
     ],
     nuri: [
       ['They’re replaying the 1987 final, and I’m in the squad.', 'Paint the clock in team colours. I’m not missing this one.', 'Lovely orange. I’ve set it for seven.', 'Kick-off was seven, wasn’t it?', 'He’s been picked for a team. He won’t say whose.'],
@@ -92,6 +110,9 @@ export const enHikaye: HikayeMetni = {
       ['The referee lost his whistle.', 'They’ll have to start the penalties with this.', 'They’ll hear that across town.', 'I’m taking the first one. My knee hasn’t been told.', 'The penalties can’t start without a bell, apparently.'],
       ['I’ve made the tram our lucky charm.', 'It has to be orange. Muddy ones don’t work.', 'It’s going behind the goal.', 'Penalties tomorrow. No sleep tonight either.', 'He’s shopping for luck. The penalties are close.'],
       ['I took it. Post, goalkeeper, then in.', 'There’s a photo, but the camera’s full of mud.', 'All that came out was the goalkeeper’s glove.', 'Never mind. This time I know the score.', 'He’s taken the penalty. He wants to tell you in person.'],
+      ['They heard about my goal. I’ve been given the children’s team.', 'Make the phone orange. I’ve got transfers to discuss.', 'First signing done. Defne, for one jar of jam.', 'She’s in goal. She’s half as tall as the post.', 'He’s been offered a job. It comes with a whistle.'],
+      ['Training’s at six, and the children have buried the clock.', 'Paint it yellow, so I can spot it next time.', 'I’ve set it an hour fast, to be safe.', 'I know all about that hour.', 'He’s checked the training time twice. The clock is missing.'],
+      ['We’re in the final. They’re on the pitch, I’m on the touchline.', 'I got excited and trod the radio into the mud. I was listening to the match on it.', 'Turns out I was standing in front of the match. Defne saved it in the last minute.', 'I know the score. I asked twice.', 'The children’s team is in the final. He’s lost his voice.'],
     ],
     sukran: [
       ['I invited someone yesterday, for today.', 'I got flustered and left the pot on the stove.', 'It’ll make a proper foam now.', 'Nobody came. When I say yesterday, I sometimes mean tomorrow.', 'She’s expecting company. She nearly said who.'],
@@ -99,6 +120,9 @@ export const enHikaye: HikayeMetni = {
       ['Mr Necati is coming on Saturday.', 'I was ironing the dress, drifted off, and the iron went black.', 'I can see myself in it. So I had a look.', 'Not bad. Same as yesterday.', 'She’s taken out her new dress. It’s from 1974.'],
       ['I took the dress in. Then I let it out again.', 'Now the machine’s smoking. Paint it cream, something calm for visitors.', 'I made curtains as well.', 'He isn’t coming to see the curtains. I know that.', 'Her sewing machine was going all night.'],
       ['Mr Necati came. He ground the coffee himself.', 'Then he put the grinder on the stove. He was nervous too.', 'He’s coming again tomorrow.', 'Actual tomorrow, this time.', 'Her visitor came. She’d like you to ask about it.'],
+      ['Mr Necati and I were listening to the radio.', 'The coffee stayed on the stove again, and the radio got the smoke.', 'It turns out we know the same song.', 'I said I learned it yesterday. So did he.', 'She and Mr Necati have found something in common.'],
+      ['Mr Necati and I met on a tram. It feels like yesterday.', 'It was 1961. Make it dusty rose, the way it was.', 'That’s the very colour. He says green. Ignore him.', 'You keep it. I still have the ticket.', 'She’s remembered where she met Mr Necati.'],
+      ['Mr Necati asked me something, and I’d like to answer in writing.', 'Make the typewriter dusty rose. It’s about marriage. He’s been waiting since yesterday.', 'I typed “yes”. The E came out beautifully.', 'Let’s say I posted it yesterday.', 'She has a question to answer. It isn’t a hard one.'],
     ],
     defne: [
       ['I’m a detective now. First case: my stolen bike.', 'The tram’s my undercover car. Change the colour so nobody knows.', 'Nobody recognised it. I didn’t either.', 'The jam was evidence, though. You washed the evidence.', 'She’s opened a case. You’re on the list of suspects.'],
@@ -106,6 +130,9 @@ export const enHikaye: HikayeMetni = {
       ['I need to type my report. It’s three pages.', 'Make it mustard, so it doesn’t get mixed up with the police one.', 'Suspect one is Mum. Suspect two is me.', 'I’m questioning myself tomorrow.', 'She’s writing a report. It names names.'],
       ['This is the tip line. It should be black, so it’s serious.', 'I was holding the jam, and then the phone was.', 'The first caller was Nuri. He wanted the score.', 'The second one whispered: look in the coal shed.', 'She’s set up a tip line. She won’t give anyone the number.'],
       ['I took this down the coal shed and it went all sooty.', 'Paint it orange. Heroes have orange lamps.', 'The bike was in there. I put it there last winter.', 'Case closed. We got the thief and she’s very sorry.', 'She went into the coal shed. She didn’t come out alone.'],
+      ['New case. One of my jars of jam is gone.', 'I took photos of the suspects and the camera got sticky.', 'Nuri’s in every single photo.', 'His mouth’s full in all of them.', 'A jar is missing from the pantry. There’s a case.'],
+      ['I’m calling Nuri in for questioning.', 'The phone should be yellow, like a yellow card.', 'He confessed. The jam was a transfer fee. I was the transfer.', 'I asked for the jar back. It came back empty.', 'It’s questioning day. The suspect hasn’t been told.'],
+      ['I’m making my own outfit for Mrs Shukran’s wedding.', 'The machine has to be orange. Team colours.', 'It’s got twelve pockets. One’s for jam.', 'I looked into the groom. He’s clean.', 'She’s sewing something for a wedding. It has a lot of pockets.'],
     ],
     hikmet: [
       ['I’ve had an order by post. Not one letter E in it.', 'He wants a black typewriter. You bring the paint, I’ll bring the suspicion.', 'I asked for double and he said yes.', 'Never trust a man who doesn’t haggle.', 'He’s had an odd letter. There’s a letter missing from it.'],
@@ -113,6 +140,9 @@ export const enHikaye: HikayeMetni = {
       ['He paid triple. I haven’t slept.', 'I went to make coffee, and the grinder’s black with soot.', 'There’s a note on the envelope: “My book is only half built.”', 'I once bought something off a novelist for next to nothing. What was it?', 'He turned the envelope over. There was a note.'],
       ['I found the novelist. His shirt was so creased we couldn’t talk.', 'I heated the iron for him and smoked it black.', 'I pressed the shirt and he told me. He misses his old typewriter.', 'I’m working out a price. It’s keeping me up.', 'He’s found the man behind the letters. He’s on the doorstep.'],
       ['The novelist will come and write in your shop, evenings.', 'Make the typewriter cream. It was, once.', 'I’m not charging him. Repeat that and I’ll deny it.', 'He’s put me in the book. We haggled over the adjectives.', 'He’s about to give something away. It’s never happened before.'],
+      ['The novelist writes at night and he’s smoked up the lamp.', 'Paint it black, so the soot won’t show. Nor the cost.', 'He’s on chapter seventeen.', 'The villain’s an antique dealer. I’ve put my cut up.', 'He’s wondering about the villain in the book. He sounds familiar.'],
+      ['The novel’s stuck on the last chapter.', 'Make the typewriter plum. I don’t trust writers, I trust paint.', 'Three pages came out overnight.', 'The dealer turns out to be decent. That’ll hurt sales.', 'The novel’s nearly done. He won’t say how it ends.'],
+      ['I’m taking the wedding photographs, in place of a present.', 'The camera got sooty in storage. Don’t ask about the flash.', 'Everyone’s in the picture but me. It’s better that way.', 'The book’s out too. Your shop’s on page one, and I didn’t charge.', 'He’s got a camera and he isn’t charging. People are worried.'],
     ],
   },
   genel: {

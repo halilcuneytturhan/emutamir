@@ -20,7 +20,7 @@ export interface Kayit {
   /** `ek`: o gün reklam izleyerek kazanılan haklar. */
   gun: { tarih: string; say: number; son: string; ek: number } | null;
   /** `no`: biten iş sayısı, sıradaki bölüm. `tarih`: son işin alındığı gün. */
-  istek: { no: number; tarih: string };
+  istek: { no: number; tarih: string; /** Bir sonraki bölümün öne alındığı gün. */ erken?: string };
   /** Usta Kart kendiliğinden bir kez gösterilir. */
   teklif: boolean;
   /** Haber verme önerisi kendiliğinden bir kez çıkar. */
@@ -77,7 +77,7 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
   const g = nesne(h.gun);
   if (g && gunMu(g.tarih) && tam(g.say)) k.gun = { tarih: g.tarih, say: g.say, son: var_(g.son) ? g.son : '', ek: tam(g.ek) ? g.ek : 0 };
   const q = nesne(h.istek);
-  if (q && tam(q.no)) k.istek = { no: q.no, tarih: gunMu(q.tarih) ? q.tarih : '' };
+  if (q && tam(q.no)) k.istek = { no: q.no, tarih: gunMu(q.tarih) ? q.tarih : '', ...(gunMu(q.erken) ? { erken: q.erken } : {}) };
   const s = nesne(h.sus);
   if (s) {
     if (tam(s.duvar) && s.duvar < 4) k.sus.duvar = s.duvar;

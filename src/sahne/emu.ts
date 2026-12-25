@@ -278,6 +278,22 @@ export class Emu {
   }
   get ses(): number { return HUY[this.kim].ses; }
 
+  /** Gövde, boyun ve başın, yerel (x, y) hizasında en öne çıktığı yer; tüy ve takı payı dahil. */
+  private on(x: number, y: number): number {
+    let z = -9;
+    const kure = (ky: number, kz: number, r: number) => { const k = r * r - x * x - (y - ky) ** 2; if (k > 0) z = Math.max(z, kz + Math.sqrt(k)); };
+    kure(0.85, 0, 1.12);
+    for (let i = 0; i <= 12; i++) { const t = i / 12, e = this.boyunEgri.getPoint(t); kure(e.y, e.z, 0.56 - 0.2 * t); }
+    kure(3.2, 0.95, 0.4);
+    return z;
+  }
+  /** Önünde taşıdığı eşyanın yerel uzaklığı: `n` (eşya merkezli x, y, z dizisi) `y` yüksekliğindeyken hiçbir yerine girmez. */
+  tasimaUzakligi(n: ArrayLike<number>, y: number): number {
+    let d = 0;
+    for (let i = 0; i < n.length; i += 3) d = Math.max(d, this.on(n[i], y + n[i + 1]) - n[i + 2]);
+    return d + 0.2;
+  }
+
   gel(): void { this.hedefX = 0; }
   git(): void { this.hedefX = 6; }
   get geldi(): boolean { return Math.abs(this.neredeX) < 0.05; }
@@ -321,11 +337,12 @@ export class Emu {
     this.bas.getWorldPosition(this.basYeri);
   }
 
+  private boyunEgri = new THREE.CubicBezierCurve3();
   private boyunCiz(): void {
     const p = this.boyun.geometry.attributes.position as THREE.BufferAttribute, S = 20, U = 16;
     const a = this.taban, d = this.tepe;
     const b = new THREE.Vector3(a.x, a.y + 0.55, a.z + 0.42), c = new THREE.Vector3(d.x, d.y - 0.75, d.z - 0.38);
-    const e = new THREE.CubicBezierCurve3(a, b, c, d), o = new THREE.Vector3(), t = new THREE.Vector3(), n = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0);
+    const e = (this.boyunEgri = new THREE.CubicBezierCurve3(a, b, c, d)), o = new THREE.Vector3(), t = new THREE.Vector3(), n = new THREE.Vector3(), X = new THREE.Vector3(1, 0, 0);
     const cap = (s: number) => 0.44 - 0.27 * Math.min(1, s * 1.35) + 0.03 * s;
     const yer = (s: number, f: number, r: number, h: THREE.Vector3) => {
       e.getPoint(s, o);
