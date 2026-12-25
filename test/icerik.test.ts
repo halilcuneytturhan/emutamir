@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { ESYALAR, ICERIK, MUSTERI } from '../src/esya/hepsi';
 import en from '../src/metin/en';
 import tr from '../src/metin/tr';
-import { elisiOku, elisiYaz, Takma, Vidalama } from '../src/sim/elisi';
+import { Adetli, elisiOku, elisiYaz, Takma, Vidalama } from '../src/sim/elisi';
 import { basladi, EK_HAK, ekHakKalan, ekHakVer, esyaDurumu, gunDoldu, gunFarki, koliBaslat, koliKalan, siradaki, teklifZamani } from '../src/sim/erisim';
-import type { Islem } from '../src/sim/islem';
+import { SIRA } from '../src/sim/islem';
 import { bosKayit, kayitOku, rafaKoy } from '../src/sim/kayit';
 
 const hepsi = Object.values(ESYALAR);
@@ -18,10 +18,9 @@ describe('içerik', () => {
     expect(hepsi).toHaveLength(36);
   });
   it.each(hepsi.map((e) => [e.id, e] as const))('%s: işleri, müşterisi ve metinleri tamam', (id, e) => {
-    const sira: Islem[] = ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'vida', 'parlatma'];
     expect(e.islemler.length).toBeGreaterThanOrEqual(4);
     expect(e.islemler.length).toBeLessThanOrEqual(6);
-    expect([...e.islemler].sort((a, b) => sira.indexOf(a) - sira.indexOf(b))).toEqual(e.islemler);
+    expect([...e.islemler].sort((a, b) => SIRA.indexOf(a) - SIRA.indexOf(b))).toEqual(e.islemler);
     if (e.islemler.includes('vida')) expect(e.vidalar.length).toBeGreaterThan(0);
     expect(e.islemler.includes('takma')).toBe(e.parcalar.length > 0);
     expect(e.islemler.includes('boya')).toBe(e.yamalar.some((y) => y.malzeme.boya && !y.parca));
@@ -58,6 +57,25 @@ describe('el işi', () => {
     expect(t.birak(40, 60)).toBe(true);
     expect(t.sira).toBe(-1);
     expect(new Takma(1, elisiOku(elisiYaz(t.tamam))).tamam).toEqual([true]);
+  });
+  it('etiket ve göçük istenen sırayla biter, kayıtta gidip gelir', () => {
+    const a = new Adetli(3);
+    expect(a.ekle(1, 0.5)).toBe(false);
+    expect(a.ekle(1, 0.48)).toBe(true);
+    expect(a.ekle(1, 0.5)).toBe(false);
+    expect(a.sira).toBe(0);
+    expect(new Adetli(3, elisiOku(elisiYaz(a.pay))).pay).toEqual(a.pay);
+    for (const i of [0, 2]) a.ekle(i, 1);
+    expect([a.sira, a.oran]).toEqual([-1, 1]);
+  });
+  it('iş listesi değişen eşyanın yarım kaydı yanlış işe düşmez', () => {
+    const oku = (is: object) => kayitOku(JSON.stringify({ is: { tohum: 5, veri: 'e:1', ...is } }), ESYALAR).is!;
+    const l = ESYALAR.radyo.islemler;
+    expect(oku({ esya: 'radyo', adim: 3 })).toMatchObject({ adim: 0, veri: null });
+    expect(oku({ esya: 'radyo', adim: l.length })).toMatchObject({ adim: l.length });
+    expect(oku({ esya: 'radyo', adim: 1, islem: 'takma' })).toMatchObject({ adim: l.indexOf('takma'), veri: 'e:1', islem: 'takma' });
+    expect(oku({ esya: 'radyo', adim: 1, islem: 'kopuk' })).toMatchObject({ adim: 0, veri: null });
+    expect(oku({ esya: 'cezve', adim: 2 })).toMatchObject({ adim: 2, veri: 'e:1' });
   });
   it('bozuk veri sıfırdan başlatır', () => {
     for (const s of [null, '', 'AAEC', 'e:x,NaN']) expect(new Vidalama(2, elisiOku(s)).oran).toBe(0);

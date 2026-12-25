@@ -5,9 +5,11 @@ import type { Metin } from './tr';
 const en: Metin = {
   ...enHikaye,
   dilKodu: 'en-GB',
-  islem: { kazima: 'Scrape it', kopuk: 'Lather up', yikama: 'Rinse', vida: 'Tighten the screws', takma: 'Fit the part', boya: 'Paint', parlatma: 'Polish' },
-  onceAlet: { kazima: 'Scraping comes first.', kopuk: 'Soap comes next.', yikama: 'Rinse it first.', vida: 'Screws come next.', takma: 'The part goes in first.', boya: 'Paint comes next.', parlatma: 'Cloth comes next.' },
+  islem: { sokme: 'Peel the labels', cekic: 'Knock out the dents', kazima: 'Scrape it', kopuk: 'Lather up', yikama: 'Rinse', vida: 'Tighten the screws', takma: 'Fit the part', boya: 'Paint', parlatma: 'Polish' },
+  onceAlet: { sokme: 'Labels come off first.', cekic: 'The dents go first.', kazima: 'Scraping comes first.', kopuk: 'Soap comes next.', yikama: 'Rinse it first.', vida: 'Screws come next.', takma: 'The part goes in first.', boya: 'Paint comes next.', parlatma: 'Cloth comes next.' },
   ogret: {
+    sokme: 'Grab the label and pull',
+    cekic: 'Tap the dent a few times',
     kazima: 'Rub your finger over the rust',
     birak: 'Put the tool down to turn it',
     cevir: 'Drag anywhere to turn it',
@@ -18,6 +20,7 @@ const en: Metin = {
   },
   cevir: 'Turn',
   aletiAl: 'Pick up',
+  etiket: { fiyat: '12.50', kirilir: 'FRAGILE', ad: 'Defne', depo: 'ROOM 7', satilik: 'NOT FOR SALE' },
   tezgaha: 'Put it on the bench',
   devam: 'Pick up where you left off',
   teslim: 'Hand it over',

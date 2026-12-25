@@ -160,6 +160,16 @@ export class Ses {
   damla(): void { const f = 600 + Math.random() * 700; this.ton(f, 0.05, 0.002, 0.07, 'sine', 0, f * 1.7); }
   tak(): void { this.patlat(1700, 1.5, 0.3, 0.04); this.ton(190, 0.28, 0.002, 0.1, 'triangle', 0, 130); }
   tok(): void { this.patlat(700, 1, 0.35, 0.07); this.ton(120, 0.4, 0.002, 0.16, 'sine', 0, 78); }
+  /** Sac göçüğü: düzeldikçe sesi tokluktan çınlamaya döner. */
+  cekic(duzgun: number): void {
+    this.patlat(900 + duzgun * 900, 1.4, 0.36, 0.05);
+    this.ton(150 + duzgun * 60, 0.32, 0.001, 0.12, 'triangle', 0, 95);
+    this.ton(520 + duzgun * 420, 0.05 + duzgun * 0.07, 0.001, 0.12 + duzgun * 0.4);
+    this.ton(1370 + duzgun * 1100, 0.02 + duzgun * 0.03, 0.001, 0.08 + duzgun * 0.3);
+  }
+  /** Yapışkanın sökülüşü: çektikçe gelen kısa hışırtılar. */
+  sok(hiz: number): void { this.patlat(1500 + hiz * 1900 + Math.random() * 500, 1.1, 0.07 + hiz * 0.13, 0.035); }
+  koptu(): void { this.patlat(2600, 1, 0.3, 0.07); this.ton(420, 0.12, 0.002, 0.08, 'triangle', 0, 760); }
   hisirti(): void { this.patlat(900, 0.7, 0.12, 0.22); }
 
   /** Vida dişi: sıkıştıkça kalınlaşan tık. */

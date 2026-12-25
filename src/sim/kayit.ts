@@ -3,7 +3,7 @@ import type { Musteri } from '../esya/hepsi';
 import type { Islem } from './islem';
 import { KIMLER, KIRLER, RENK, type Istek, type KirId, type RenkId } from './istek';
 
-export interface YarimIs { esya: string; tohum: number; adim: number; veri: string | null; /** Günün işiyse. */ istek?: Istek }
+export interface YarimIs { esya: string; tohum: number; adim: number; veri: string | null; /** Sıradaki işin adı; eşyanın iş listesi değişirse yeri bundan bulunur. */ islem?: Islem; /** Günün işiyse. */ istek?: Istek }
 export interface BitenEsya { esya: string; tohum: number; tarih: string; kac: number; /** Son istekte boyandığı renk; yoksa kendi rengi. */ renk?: RenkId }
 export interface Kayit {
   surum: 1;
@@ -36,6 +36,13 @@ type Nesne = Record<string, unknown>;
 const nesne = (x: unknown): Nesne | null => (x && typeof x === 'object' && !Array.isArray(x) ? (x as Nesne) : null);
 const tam = (x: unknown): x is number => typeof x === 'number' && Number.isInteger(x) && x >= 0;
 
+/** Kaldığı iş, bugünkü listede. İş listesi değişmiş eşyanın yarım kalan adımı güvenilmezse eşya baştan başlar; biten iş bitmiş kalır. */
+function yeriniBul(l: Islem[], adim: number, ad: unknown): number {
+  if (adim >= l.length) return l.length;
+  if (typeof ad === 'string') return Math.max(0, l.indexOf(ad as Islem));
+  return l.includes('sokme') || l.includes('cekic') ? 0 : adim;
+}
+
 const renkMi = (x: unknown): x is RenkId => typeof x === 'string' && Object.hasOwn(RENK, x);
 
 export function kayitOku(metin: string | null, esyalar: Record<string, { islemler: Islem[] }>): Kayit {
@@ -60,7 +67,8 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
   }
   const i = nesne(h.is);
   if (i && var_(i.esya) && tam(i.tohum) && tam(i.adim) && i.adim <= esyalar[i.esya].islemler.length) {
-    k.is = { esya: i.esya, tohum: i.tohum, adim: i.adim, veri: typeof i.veri === 'string' ? i.veri : null };
+    const l = esyalar[i.esya].islemler, adim = yeriniBul(l, i.adim, i.islem), ayni = i.islem === undefined ? adim === i.adim : l[adim] === i.islem;
+    k.is = { esya: i.esya, tohum: i.tohum, adim, veri: ayni && typeof i.veri === 'string' ? i.veri : null, ...(l[adim] && i.islem !== undefined ? { islem: l[adim] } : {}) };
     const s = nesne(i.istek);
     if (s && tam(s.no) && KIMLER.includes(s.kim as Musteri) && KIRLER.includes(s.kir as KirId) && (s.renk === null || renkMi(s.renk)))
       k.is.istek = { no: s.no, kim: s.kim as Musteri, esya: i.esya, renk: s.renk, kir: s.kir as KirId };
