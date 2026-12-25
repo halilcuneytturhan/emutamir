@@ -191,6 +191,7 @@ export class SayfaYoneticisi {
     const serit = el('div', '', ['semaver', 'gramofon', 'atlikarinca', 'lokomotif', 'fener'].map((e) => `<img src="${resim(e)}" alt="">`).join(''), 'vitrin');
     const liste = el('ul');
     metin.ustaMadde.forEach(([b, a], i) => {
+      if (!i && !this.reklam.kurulu) return;
       const li = el('li', '', MADDE_IKON[i]);
       li.append(yaz('b', b), yaz('span', a));
       liste.append(li);

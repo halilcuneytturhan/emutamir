@@ -57,6 +57,9 @@ export class Reklam {
     })());
   }
 
+  /** Bu derlemede reklam var mı? Yoksa Usta Kart reklamsızlık vaat etmez. */
+  get kurulu(): boolean { return !!this.e && !!(this.birim.odul || this.birim.gecis); }
+
   /** Ödüllü reklam teklif edilebilir mi? */
   get odulVar(): boolean { return this.acik && !!this.birim.odul && !this.a.usta(); }
 

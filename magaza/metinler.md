@@ -7,6 +7,10 @@ Bağlantılar GitHub Pages açılınca çalışır (Settings → Pages → Deplo
 - Şartlar: Apple standart EULA
 - Paket kimliği: `com.emutamir.app` · Kategori: Oyunlar → Simülasyon, Gündelik
 
+## Reklam durumu
+
+1.0 reklamsız çıkar (AdMob hesabı askıda), metinler buna göre yazıldı. Reklam açılan sürümde açıklama, Usta Kart cümlesi (reklamsız dükkân) ve inceleme notu yeniden reklamı anlatmalı; eski hâli `2feb151` sürümünde.
+
 ## Türkçe
 
 **Ad (30):** Emu Tamir: Eski Eşya Onarımı
@@ -33,10 +37,10 @@ Pası kazırsın, pul pul leğene dökülür. Köpük kabarır, su önce kararı
 • Hesap yok, internetsiz de oynanır
 
 ÜCRETSİZ
-12 eşyalık Dedenin Sandığı baştan sona ücretsiz. Sonra her gün bir eşya tamir edebilir, istersen kısa bir reklam izleyip bir tane daha alabilir, hikâyenin sıradaki bölümünü bugüne çekebilirsin. Tamirin ortasında reklam çıkmaz.
+12 eşyalık Dedenin Sandığı baştan sona ücretsiz. Sonra her gün bir eşya tamir edebilirsin; her gün yeni bir müşteri, hikâyenin yeni bir bölümü. Reklam yok.
 
 USTA KART
-İsteğe bağlı abonelik: haftalık, aylık ya da yıllık. Reklamsız dükkân, sınırsız tamir, haftada bir açılan 8 koli (üçer eşya), pirinç alet takımı ve dükkân süsleri.
+İsteğe bağlı abonelik: haftalık, aylık ya da yıllık. Sınırsız tamir, haftada bir açılan 8 koli (üçer eşya), pirinç alet takımı ve dükkân süsleri.
 Ödeme, onayladığında Apple hesabından alınır. Dönem bitmeden en az 24 saat önce iptal edilmezse abonelik aynı tutarla yenilenir. App Store hesabındaki Abonelikler’den yönetir, iptal edersin. Abonelik biterse tamir ettiklerin sende kalır.
 
 Gizlilik: https://halilcuneytturhan.github.io/emutamir/gizlilik.html
@@ -68,10 +72,10 @@ Rust comes off in flakes and rattles into the basin. Foam puffs up. The water ru
 • No account needed, works offline
 
 FREE
-Grandad’s Trunk, all 12 items, is free from start to finish. After that you can fix one item a day, and watch a short ad if you want another, or if you can’t wait until tomorrow for the next part of a story. Ads never interrupt a repair.
+Grandad’s Trunk, all 12 items, is free from start to finish. After that you can fix one item a day, with a new customer and the next part of a story each time. No ads.
 
 WORKSHOP PASS
-An optional weekly, monthly or yearly subscription: no ads, unlimited repairs, 8 crates of three items with one opening each week, the brass tool set and shop decorations.
+An optional weekly, monthly or yearly subscription: unlimited repairs, 8 crates of three items with one opening each week, the brass tool set and shop decorations.
 Payment is charged to your Apple account when you confirm. The subscription renews at the same price unless you cancel at least 24 hours before the period ends. Manage or cancel under Subscriptions in your App Store account. If it ends, everything you fixed stays yours.
 
 Privacy: https://halilcuneytturhan.github.io/emutamir/gizlilik.html
@@ -89,7 +93,7 @@ RevenueCat, AdMob ya da oyunun kaydettiği veri değişirse bu bölüm, `docs/gi
 
 ## İnceleme notu (App Review)
 
-> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12, and can watch an optional rewarded ad for one more item or to see the next story customer a day early (up to 3 ads a day). An interstitial ad may appear only after a finished item, when returning to the shop, at most once every 4 minutes and never during the first three items. Ads are non-personalised Google AdMob ads; no tracking is used, so there is no ATT prompt. Subscribers see no ads. Notifications are optional local reminders, at most one a day; permission is requested only when the player taps “Remind me tomorrow” or turns on “Customer alerts” in Settings.
+> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12. This version shows no ads, and no tracking is used, so there is no ATT prompt. Notifications are optional local reminders, at most one a day; permission is requested only when the player taps “Remind me tomorrow” or turns on “Customer alerts” in Settings.
 
 ## Abonelik kurulumu
 

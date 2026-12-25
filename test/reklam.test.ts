@@ -5,6 +5,11 @@ let usta = false, simdi = 0, duraklar: boolean[] = [];
 let kazandi = true, hazir = true, olur = true;
 let e: { [K in keyof Eklenti]: ReturnType<typeof vi.fn> };
 const nefes = () => new Promise((c) => setTimeout(c, 0));
+it('kimlik yoksa reklam kurulu sayılmaz', () => {
+  expect(new Reklam({ usta: () => false, dur: () => {}, eklenti: null }).kurulu).toBe(false);
+  expect(new Reklam({ usta: () => false, dur: () => {}, eklenti: {} as unknown as Eklenti, birim: { odul: '', gecis: '' } }).kurulu).toBe(false);
+  expect(new Reklam({ usta: () => false, dur: () => {}, eklenti: {} as unknown as Eklenti, birim: { odul: 'o', gecis: 'g' } }).kurulu).toBe(true);
+});
 const kur = () => new Reklam({ usta: () => usta, dur: (v) => duraklar.push(v), eklenti: e as unknown as Eklenti, birim: { odul: 'o', gecis: 'g' }, saat: () => simdi });
 
 beforeEach(() => {

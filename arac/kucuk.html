@@ -10,7 +10,8 @@ r.setSize(S, S); r.toneMapping = THREE.NeutralToneMapping;
 const s = new THREE.Scene(); s.environment = ortamHaritasi(r); s.environmentIntensity = 0.7;
 const l = new THREE.DirectionalLight(0xffe9cc, 2.3); l.position.set(-6, 7, 7); s.add(l);
 const c = new THREE.PerspectiveCamera(16, 1, 1, 40);
-window.ciz = (id) => {
+window.ciz = (id, en = 192) => {
+  const S = Math.max(320, en * 1.5); r.setSize(S, S);
   const e = ESYALAR[id], g = new THREE.Group();
   g.add(new THREE.Mesh(esyaGeometrisi(e, null, 1, false), rafMalzemesi(resimDokusu(e))));
   for (const q of e.camlar) g.add(new THREE.Mesh(esyaGeometrisi({ ...e, yamalar: [q.yama] }, null, 1, true), rafCami(q.renk)));
@@ -19,7 +20,7 @@ window.ciz = (id) => {
   g.position.sub(m); const boy = Math.max(o.x, o.y) * 1.08;
   c.position.set(0, 0, boy / 2 / Math.tan(Math.PI * 8 / 180) + o.z / 2); c.updateProjectionMatrix();
   r.render(s, c); s.remove(g);
-  const k = document.createElement('canvas'); k.width = k.height = 192; const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement, 0, 0, 192, 192);
+  const k = document.createElement('canvas'); k.width = k.height = en; const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement, 0, 0, en, en);
   return k.toDataURL('image/webp', 0.86);
 };
 window.idler = Object.keys(ESYALAR);

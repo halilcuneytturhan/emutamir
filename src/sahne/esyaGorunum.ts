@@ -321,6 +321,8 @@ diffuseColor.rgb = mix(vec3(.80, .77, .72), vec3(.99, .97, .93), kn.r * .6 + kn.
 }
 
 const KIR_RENK: Record<KirId, [number, number, number]> = { camur: [0.17, 0.1, 0.052], tuz: [0.68, 0.67, 0.62], is: [0.012, 0.012, 0.015], recel: [0.34, 0.028, 0.045] };
+/** Kir rengi ve gücü. Boş `Vector4`ün dördüncü değeri 1'dir; kir yokken güç açıkça 0 verilmezse pas simsiyah olur. */
+export const kirDegeri = (kir: KirId | null) => (kir ? new THREE.Vector4(...KIR_RENK[kir], 1) : new THREE.Vector4(0, 0, 0, 0));
 /** Günün işinin görünüşü: eski rengi ve kiri. */
 export interface Kilik { eskiRenk: number | null; kir: KirId | null }
 
@@ -357,7 +359,7 @@ export class EsyaGorunum {
       maske: { value: this.maskeDoku }, desen: { value: dt(kir.desen) }, ince: { value: ince }, resim: { value: resimDokusu(esya) }, boyaModu: { value: 0 },
       eski: { value: new THREE.Vector4(esya.islemler.includes('kazima') ? 1 : 0, 0, 1, 0) },
       eskiRenk: { value: new THREE.Vector3(...(kilik.eskiRenk === null ? (anaBoya(esya)?.renk ?? [0, 0, 0]) : rnk(kilik.eskiRenk))) },
-      kirRenk: { value: kilik.kir ? new THREE.Vector4(...KIR_RENK[kilik.kir], 1) : new THREE.Vector4() },
+      kirRenk: { value: kirDegeri(kilik.kir) },
       bolme: { value: -1 }, ipucu: { value: new THREE.Vector4(0, 0, 0, 0) }, islak: { value: 0 }, zaman: { value: 0 },
     };
     const g = esyaGeometrisi(esya, y, 1, false, 0);

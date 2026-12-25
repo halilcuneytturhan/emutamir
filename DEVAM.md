@@ -16,7 +16,9 @@ Son güncelleme: 25 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 - Düğmelerin dokunma alanı genişledi: basınca çöken düğmenin kenarına basış artık boşa gitmiyor.
 - Eldeki alet eşyanın içinden geçmez; değen alet hep eşyanın önünde çizilir. Yalnız cezvede gözle bakıldı.
 - Yansıma odasının zemini düz renk değil; parlayan eşyanın altı artık mat durmuyor. Cezve, gaz lambası ve çalar saate bakıldı.
-- 230 test geçiyor (`npm test`).
+- Siyah pas hatası düzeltildi: özel kiri olmayan eşyalarda pas simsiyah çiziliyordu (boş `Vector4`). TestFlight 101'de var, 102'de yok.
+- Mağaza görselleri baştan tasarlandı (8 kare, iki dil, iki boy). 1.0 reklamsız çıkacağı için mağaza metinleri, gizlilik sayfası ve Usta Kart maddeleri reklamsıza uyarlandı.
+- 233 test geçiyor (`npm test`).
 
 ## Kalan
 Kullanıcıda:
@@ -27,16 +29,15 @@ Kullanıcıda:
 3. App Privacy yanıtlarını yayınlama onayı. Yanıtlar dolduruldu, yayınlanmadı; onay gelmeden yayınlama.
 
 Sonra:
-4. iPhone'da dene (TestFlight 1.0, 101).
+4. Codemagic'te 102'yi derle, sürüme 101 yerine onu bağla, iPhone'da dene.
 5. Üç aboneliği sürüme ekle. İncelemeye yalnız kullanıcı açıkça isteyince gönder.
 
 ## Denenmedi
 - Gerçek iPhone: kare hızı, açılış süresi, ses, titreşim, bildirim (izin penceresi ve 18.30 haberi). Tarayıcıda bildirim gitmez, yalnız ayar değişir.
 - Gerçek reklam ve satın alma. Tarayıcıda ikisi de örnektir.
 - Düzeltmeden sonra parlatma görüntüsüne 8 eşyada gözle bakıldı: cezve, bisiklet zili, fotoğraf makinesi, gaz lambası, kahve değirmeni, telefon, terazi, ütü. Diğerlerinde yalnız testler var. Kullanıcı başka bir eşyada bozulma görürse adını sor.
-- Mağazadaki raf görseli yeni düğmeden önce çekildi; ana sayfanın mağaza görseli yok. Görsellerde yeni dükkân eşyaları da yok.
 - `magaza/metinler.md`'ye dükkân, bildirim ve günün işi cümleleri eklendi; App Store Connect'teki metinlere henüz geçirilmedi.
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-Kullanıcı oyunu deniyor, bulduğu eksikleri düzelt. Mağaza görselleri yenileniyor; ardından App Store gönderimi hazırlanacak.
+Kullanıcı oyunu deniyor, bulduğu eksikleri düzelt. App Store Connect'te görselleri, metinleri ve sürümü (102) yenile, abonelikleri ekle. Kullanıcı 25 Aralık 2026'da gönderimi istedi; iletişim bilgileri ve gizlilik yayını onayı eksik.
