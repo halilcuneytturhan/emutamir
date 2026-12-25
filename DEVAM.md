@@ -20,12 +20,14 @@ Son güncelleme: 25 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 
 ## Kalan
 Kullanıcıda:
-1. 8 GitHub secret (hiçbiri girilmedi): `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`, `REVENUECAT_IOS_KEY`, `ADMOB_APP_ID_IOS`, `ADMOB_REWARDED_IOS`, `ADMOB_INTERSTITIAL_IOS`.
+1. Yükleme Codemagic'ten yapılacak (`codemagic.yaml`; Apple anahtarı orada "EmuFit ASC" adıyla kayıtlı). Codemagic'te Emu Tamir'in `emutamir_yayin` grubuna `REVENUECAT_IOS_KEY` girilecek. GitHub'daki `iOS TestFlight` akışı yedek; onun 8 secret'ı boş.
+   - AdMob hesabı geçersiz trafik nedeniyle geçici askıda (25 Aralık 2026'da görüldü; süresi Google'ın e-postasında). Kimlikler girilmezse uygulama reklamsız derlenir. Askı kalkınca `ADMOB_APP_ID_IOS`, `ADMOB_REWARDED_IOS`, `ADMOB_INTERSTITIAL_IOS` aynı gruba eklenecek. Kendi reklamına tıklama, denemede test cihazı kullan.
+   - Codemagic'e uygulama eklenecek ve `com.emutamir.app` için App Store profili oluşturulup getirilecek (ikisi de henüz yok).
 2. App Store Connect'te inceleme iletişim bilgileri.
 3. App Privacy yanıtlarını yayınlama onayı. Yanıtlar dolduruldu, yayınlanmadı; onay gelmeden yayınlama.
 
 Sonra:
-4. `iOS TestFlight` akışını çalıştır, iPhone'da dene.
+4. Codemagic'te `iOS TestFlight` çalıştır, iPhone'da dene.
 5. Üç aboneliği sürüme ekle. İncelemeye yalnız kullanıcı açıkça isteyince gönder.
 
 ## Denenmedi
@@ -37,4 +39,4 @@ Sonra:
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-Kullanıcı oyunu deniyor, bulduğu eksikleri düzelt. Anahtarlar girilince `iOS TestFlight` çalıştır.
+Kullanıcı oyunu deniyor, bulduğu eksikleri düzelt. Codemagic hazır olunca `iOS TestFlight` çalıştır.

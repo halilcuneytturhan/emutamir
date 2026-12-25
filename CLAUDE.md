@@ -28,7 +28,7 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - [x] 7. iOS projesi, ikon seti, TestFlight akışı, gizlilik sayfası, mağaza metinleri
 - [x] 8. Baştan sona oynayarak test, ekran görüntüleri (`magaza/ekran/6.9` 1320×2868, `magaza/ekran/6.3` 1206×2622; `arac/ekran_cek.mjs` + `ekran_kur.mjs` üretir). 36 eşya tarayıcıda botla bitirildi; iPhone denemesi bekliyor
 - [x] 9. Paneller (24 Aralık 2026): App Store Connect kaydı (metinler, görseller, yaş 4+, ücretsiz, 145 ülke; AB, Çin, Güney Kore ve Vietnam kapalı), "Usta Kart" grubu ve üç abonelik, AdMob uygulaması, iki reklam birimi ve GDPR mesajı, RevenueCat projesi (`usta` hakkı, `default` teklif)
-- [ ] 10. Kalan: App Privacy yanıtlarını yayınla, inceleme iletişim bilgileri, 8 GitHub secret, `iOS TestFlight` çalıştır, iPhone'da reklam ve satın alma denemesi, abonelikleri sürüme ekle, incelemeye gönder
+- [ ] 10. Kalan: App Privacy yanıtlarını yayınla, inceleme iletişim bilgileri, Codemagic'te `iOS TestFlight` çalıştır (`codemagic.yaml`), iPhone'da reklam ve satın alma denemesi, abonelikleri sürüme ekle, incelemeye gönder
 
 ### Kodun düzeni
 - `src/sim`: yüzey atlası (`yuzey`), fırçalı işler (`kir`), vida ve parça (`elisi`), kayıt, erişim kuralları (`erisim`: günlük hak, koli takvimi, teklif zamanı).
@@ -112,6 +112,7 @@ Zemin düz `#86261A`, native splash ile aynı. Sıra: paslı EMU ve paslı yay (
 Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hızına göre değişir; WebAudio ile kodda üretilir. Müzik çok hafif, ayrı kapatılır. Oyun sessizken de eksiksiz oynanır.
 
 ## Yayın
+- Yükleme Codemagic'ten: `codemagic.yaml`, değişken grubu `emutamir_yayin`. AdMob kimlikleri yoksa reklamsız derlenir. Aşağıdaki GitHub akışı yedektir.
 - `halilcuneytturhan/emuastro` deposundaki `.github/workflows/ios-testflight.yml` akışını Capacitor'a uyarla (imzasız arşiv + bulut imzalama).
   Secret'lar: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID`, `REVENUECAT_IOS_KEY` ve üç AdMob kimliği. Değerlerini kullanıcı girer; koda ya da sohbete yazılmaz.
 - Önerilen paket kimliği: `com.emutamir.app`. "Emu Tamir" adı App Store Connect'te alınarak kesinleşir.
