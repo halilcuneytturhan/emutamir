@@ -203,6 +203,9 @@ export class Alet {
   readonly ic: THREE.Group;
   readonly hedef: THREE.Mesh;
   readonly asili = new THREE.Vector3();
+  private readonly kanca: THREE.Mesh;
+  /** Asılı boy. Yakın bakışta pano daralır, aletler de onunla küçülür. */
+  private asiliBoy = PANO_BOY;
   private dikkat = 0;
   private salla = 0;
   private boy = PANO_BOY;
@@ -223,15 +226,16 @@ export class Alet {
       o.onBeforeRender = (r) => { if (this.onde) r.getContext().depthRange(0, 0.1); };
       o.onAfterRender = (r) => { if (this.onde) r.getContext().depthRange(0, 1); };
     });
-    this.asili.set(x - (islem === 'cekic' ? 0.21 * PANO_BOY : 0), y - BOY[islem] * PANO_BOY, z + 0.14);
-    this.g.position.copy(this.asili);
-    this.g.scale.setScalar(PANO_BOY);
-    const kanca = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 20, Math.PI * 1.25), CELIK);
-    kanca.position.set(x, y + 0.02, z + 0.1);
+    this.asili.z = z + 0.14;
+    const kanca = (this.kanca = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 20, Math.PI * 1.25), CELIK));
+    kanca.position.z = z + 0.1;
     kanca.rotation.set(0, Math.PI / 2, 0);
     // Parmak için geniş görünmez hedef.
-    this.hedef = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.7, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
-    this.hedef.position.set(x, y - 0.6, z + 0.2);
+    this.hedef = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.6, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
+    this.hedef.position.z = z + 0.2;
+    this.as(x, y, 1);
+    this.g.position.copy(this.asili);
+    this.g.scale.setScalar(PANO_BOY);
     ebeveyn.add(this.g, kanca, this.hedef);
     this.kopuklu(false);
   }
@@ -261,6 +265,16 @@ export class Alet {
     if (u) u.visible = v;
   }
 
+  /** Panodaki yeri: çengelin noktası ve boy çarpanı. */
+  as(x: number, y: number, olcek: number): void {
+    const b = (this.asiliBoy = PANO_BOY * olcek);
+    this.asili.set(x - (this.islem === 'cekic' ? 0.21 * b : 0), y - BOY[this.islem] * b, this.asili.z);
+    this.kanca.position.set(x, y + 0.02 * olcek, this.kanca.position.z);
+    this.hedef.position.set(x, y - 0.58 * olcek, this.hedef.position.z);
+    this.kanca.scale.setScalar(olcek);
+    this.hedef.scale.setScalar(olcek);
+  }
+
   uyar(): void { this.salla = 1; }
 
   /** Panodayken: sıradaki alet hafif hafif sallanır. */
@@ -270,8 +284,8 @@ export class Alet {
     const a = Math.sin(z * 5) * 0.085 * this.dikkat + Math.sin(z * 26) * 0.12 * this.salla;
     this.yerQ.setFromEuler(new THREE.Euler(0, 0, a));
     // Kancadan asılı salınım: dönme merkezi üst uçta.
-    const b = BOY[this.islem] * PANO_BOY;
-    this.boy += (PANO_BOY - this.boy) * Math.min(1, dt * 8);
+    const b = BOY[this.islem] * this.asiliBoy;
+    this.boy += (this.asiliBoy - this.boy) * Math.min(1, dt * 8);
     this.g.scale.setScalar(this.boy);
     this.yer.set(this.asili.x + Math.sin(a) * b, this.asili.y + (1 - Math.cos(a)) * b, this.asili.z + 0.1 * this.dikkat);
     this.git(this.yer, this.yerQ, dt, 9);

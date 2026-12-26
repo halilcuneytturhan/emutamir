@@ -251,5 +251,7 @@ export class Arayuz {
   paraGoster(s: string | null): void { goster(this.para, s !== null); if (s !== null) this.para.querySelector('span')!.textContent = s; }
   /** Sahne değişirken ekranı örter. */
   perde(v: boolean): void { goster(this.perdeI, v); }
+  /** Köşe düğmelerinin alt kenarı, ekranda. */
+  get koseAlti(): number { return this.geri.offsetTop + this.geri.offsetHeight; }
   geriGoster(v: boolean): void { goster(this.geri, v); }
 }

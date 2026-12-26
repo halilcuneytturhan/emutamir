@@ -46,6 +46,8 @@ const BAKIS: Record<'ev' | 'dukkan' | 'tezgah' | 'karsi' | 'raf' | 'detay' | 'pa
   pazar: { hedef: [0, 2.2, -1.0], egim: 0.16, en: 5.2, boy: 9.7 },
   detay: { hedef: [0, 7.0, 0], egim: 0.12, en: 2.8, boy: 5.4 },
 };
+/** Aletlerin panodaki dizilişi: çengel yüksekliği ve iki alet arası. */
+const PANO = { y: 4.42, ara: 0.6 };
 const TEZGAH_YER = new THREE.Vector3(-0.05, 1.78, 0.15);
 const DETAY_YER = new THREE.Vector3(0, 7.55, 0);
 
@@ -220,7 +222,7 @@ export class Oyun {
     this.pazar = new PazarYeri(this.ince);
     s.add(this.dukkan.g, this.oduller.g, this.emu.g, this.aletG, this.pazar.g);
     (['kazima', 'kopuk', 'yikama', 'cekic', 'boya', 'vida', 'parlatma'] as AletIslem[]).forEach((i, n) => {
-      this.aletler[i] = new Alet(i, -1.8 + n * 0.6, 4.42, DUVAR_Z + 0.1, this.aletG);
+      this.aletler[i] = new Alet(i, (n - 3) * PANO.ara, PANO.y, DUVAR_Z + 0.1, this.aletG);
     });
 
     this.titret(k.ayar.titresim);
@@ -266,7 +268,7 @@ export class Oyun {
     tuval.addEventListener('pointermove', (e) => this.gez(e));
     for (const o of ['pointerup', 'pointercancel'] as const) tuval.addEventListener(o, (e) => this.birak(e));
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { this.yarimiSakla(); this.ses.uyu(); this.durdu = true; } else {
+      if (document.hidden) { this.parmaklariBirak(); this.yarimiSakla(); this.ses.uyu(); this.durdu = true; } else {
         if (!this.reklamda) this.surdur();
         // Gece arka planda geçtiyse günlük hak yenilenmiştir.
         if (this.hal === 'dukkan' && !this.k.is && this.sonGun && this.sonGun !== this.bugun) this.bosDukkan();
@@ -948,7 +950,28 @@ export class Oyun {
     // Kısa ekranda alttaki düğme leğeni örtmesin.
     if (b === BAKIS.dukkan) this.bakH.hedef.y -= 0.35 * THREE.MathUtils.smoothstep(this.kamera.aspect, 0.48, 0.56);
     this.bakH.yer.set(0, Math.sin(b.egim) * d, Math.cos(b.egim) * d).add(this.bakH.hedef);
-    if (hemen) { this.bakS.hedef.copy(this.bakH.hedef); this.bakS.yer.copy(this.bakH.yer); }
+    this.panoDiz();
+    if (hemen) { this.bakS.hedef.copy(this.bakH.hedef); this.bakS.yer.copy(this.bakH.yer); Object.assign(this.dizS, this.dizH); }
+  }
+
+  private readonly dizH = { y: PANO.y, ara: PANO.ara };
+  private readonly dizS = { y: PANO.y, ara: PANO.ara };
+  /** Tezgâha yaklaşınca pano ekrandan taşar; yedi alet de görünsün diye aralık daralır, çengeller köşe düğmelerinin altına iner. */
+  private panoDiz(): void {
+    this.dizH.y = PANO.y;
+    this.dizH.ara = PANO.ara;
+    if (this.bakis !== BAKIS.tezgah && this.bakis !== BAKIS.karsi) return;
+    const k = this.kamera.clone(), z = DUVAR_Z + 0.24;
+    k.position.copy(this.bakH.yer);
+    k.lookAt(this.bakH.hedef);
+    k.updateMatrixWorld();
+    const duvarda = (x: number, y: number) => {
+      const d = new THREE.Vector3((x / innerWidth) * 2 - 1, 1 - (y / innerHeight) * 2, 0.5).unproject(k).sub(k.position);
+      return d.multiplyScalar((z - k.position.z) / d.z).add(k.position);
+    };
+    const ust = this.arayuz.koseAlti + 14;
+    this.dizH.y = Math.min(PANO.y, duvarda(innerWidth / 2, ust).y);
+    this.dizH.ara = Math.min(PANO.ara, duvarda(innerWidth - 32, ust).x / 3);
   }
 
   /** Verilen yön kameraya baksın; `yan` kadar da sağa dönük dursun ki alet görünsün. */
@@ -1076,17 +1099,20 @@ export class Oyun {
 
   private bas(e: PointerEvent): void {
     this.tuval.setPointerCapture(e.pointerId);
+    // İlk parmak iniyorsa ekranda başka parmak yoktur: bildirim ya da uyarı yüzünden kalkışı gelmeyen dokunuş işi kilitlemesin.
+    if (e.isPrimary) this.parmaklariBirak();
     this.parmak.set(e.pointerId, { x: e.clientX, y: e.clientY });
     this.imlec.dokunma = e.pointerType !== 'mouse';
     this.basX = e.clientX;
     this.basY = e.clientY;
-    if (this.parmak.size === 2) { this.kip = 'cevir'; this.sonVurus = null; return; }
+    if (this.parmak.size === 2) { this.denek = null; this.kip = 'cevir'; this.sonVurus = null; return; }
     if (this.parmak.size > 2) return;
     Object.assign(this.imlec, { x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY });
     this.kip = 'yok';
-    if (this.hal === 'tezgah' && this.bitisT < 0 && this.birakti) this.kip = 'cevir';
-    else if (this.hal === 'tezgah' && this.bitisT < 0) {
+    if (this.hal === 'tezgah' && this.bitisT < 0) {
       const v = this.vur(e.clientX, e.clientY - this.pay) ?? this.vur(e.clientX, e.clientY), is = this.islem!;
+      if (!v && !(this.eldeki && this.yakininda(e.clientX, e.clientY, 20)) && this.panodanAl(e.clientX, e.clientY)) return;
+      if (this.birakti) { this.kip = 'cevir'; return; }
       if (this.isTutar(e.clientX, e.clientY, !!v)) {
         if (elle(is)) { this.ses.tuttu(); titresim.tik(); } else if (!this.eldeki) this.aletAl(this.arac!);
         if (is === 'sokme') this.tutulan = this.yerSec(e.clientX, e.clientY, 120);
@@ -1097,17 +1123,50 @@ export class Oyun {
         this.sonVurus = null;
         return;
       }
-      const l = Object.values(this.aletler), h = this.isinKur(e.clientX, e.clientY).intersectObjects(l.map((a) => a.hedef), false)[0];
-      if (h) {
-        const a = l.find((q) => q.hedef === h.object)!;
-        if (a.islem === this.arac) { if (this.eldeki !== a.islem) this.aletAl(a.islem); } else if (this.eldeki !== a.islem) {
-          a.uyar();
-          this.arayuz.notGoster(metin.onceAlet[is], 1500);
-        }
-        return;
-      }
       this.kip = 'cevir';
     } else if (this.hal === 'karsi' || this.hal === 'detay') this.kip = 'cevir';
+  }
+
+  /** Panodan alınıp parmakla gezdirilen, sırası gelmemiş alet. */
+  private denek: AletIslem | null = null;
+  /** Panodaki alete basıldı mı? Sıradaki alet ele gelir ve parmak kalkmadan eşyaya sürülebilir; ötekilerle oynanır, bırakınca yerine döner. */
+  private panodanAl(x: number, y: number): boolean {
+    const l = Object.values(this.aletler), h = this.isinKur(x, y).intersectObjects(l.map((a) => a.hedef), false)[0];
+    if (!h) return false;
+    const a = l.find((q) => q.hedef === h.object)!, is = this.islem!;
+    this.sonVurus = null;
+    if (a.islem !== this.arac || (this.birakti && !this.yuvaAcik)) {
+      this.denek = a.islem;
+      this.ses.tak();
+      titresim.tik();
+      return true;
+    }
+    if (this.birakti) this.yuvaBas();
+    else if (this.eldeki !== a.islem) this.aletAl(a.islem);
+    if (fircali(is) && !this.g.kir.tamamlaniyor) {
+      this.kip = 'is';
+      this.donus = null;
+      this.yawHiz = this.pitchHiz = 0;
+    }
+    return true;
+  }
+  private denekBirak(): void {
+    if (!this.denek) return;
+    this.aletler[this.denek].uyar();
+    this.denek = null;
+    if (this.hal === 'tezgah' && this.islem && this.bitisT < 0) this.arayuz.notGoster(metin.onceAlet[this.islem], 1800);
+  }
+  private parmaklariBirak(): void {
+    this.parmak.clear();
+    this.denek = null;
+    this.tutulan = -1;
+    if (this.kip === 'is' && this.islem === 'takma') this.parcaBirak(120);
+    this.kip = 'yok';
+    this.sonVurus = null;
+  }
+  /** Parmak eşyanın kenarını en çok `r` piksel mi kaçırdı? */
+  private yakininda(x: number, y: number, r: number): boolean {
+    return [0, 1, 2, 3, 4, 5, 6, 7].some((i) => this.vur(x + r * Math.cos((i * Math.PI) / 4), y - this.pay + r * Math.sin((i * Math.PI) / 4)));
   }
 
   /** Dokunuş işe mi yarıyor, yoksa eşyayı mı çeviriyor? */
@@ -1124,8 +1183,7 @@ export class Oyun {
       return !!p && (vurdu || Math.hypot(p.x - x, p.y - y) < 150);
     }
     // Alet eldeyken kenarı kıl payı kaçıran parmak eşyayı çevirmesin.
-    const kenar = () => this.eldeki !== null && [0, 1, 2, 3, 4, 5, 6, 7].some((i) => this.vur(x + 42 * Math.cos(i * Math.PI / 4), y - this.pay + 42 * Math.sin(i * Math.PI / 4)));
-    return !this.g.kir.tamamlaniyor && (vurdu || kenar());
+    return !this.g.kir.tamamlaniyor && (vurdu || (this.eldeki !== null && this.yakininda(x, y, 42)));
   }
 
   private gez(e: PointerEvent): void {
@@ -1159,6 +1217,9 @@ export class Oyun {
     if (!this.parmak.delete(e.pointerId)) return;
     const dokunus = Math.hypot(e.clientX - this.basX, e.clientY - this.basY) < 12;
     if (this.parmak.size) return;
+    if (this.denek) { this.denekBirak(); return; }
+    // Bırakılmış alet yuvada beklerken eşyaya dokunmak da aleti geri alır.
+    if (dokunus && this.birakti && this.hal === 'tezgah' && this.yuvaAcik && this.vur(e.clientX, e.clientY)) { this.yuvaBas(); return; }
     if (this.kip === 'is' && this.islem === 'takma') this.parcaBirak(120);
     this.tutulan = -1;
     if (this.kip === 'is') { this.bosta = 0; if (this.kayitT > 2) this.yarimiSakla(); }
@@ -1439,7 +1500,7 @@ export class Oyun {
       return;
     }
     if (ne === 'alet') {
-      const a = this.aletler[this.arac!].asili, p = this.ekran(this.v2.set(a.x, a.y + 0.5, a.z));
+      const a = this.aletler[this.arac!].asili, p = this.ekran(this.v2.set(a.x, a.y + 0.5 * (this.dizS.ara / PANO.ara), a.z));
       this.arayuz.elGoster({ x: p.x, y: p.y + 7 * Math.sin(t * 4) }, Math.sin(t * 4) < 0);
     } else if (ne === 'vida') {
       const p = this.ekran(this.dunyaNokta(this.g.vidaYeri[Math.max(0, this.vidalama.sira)].yer));
@@ -1985,7 +2046,19 @@ export class Oyun {
   private aletKare(dt: number): void {
     const goz = this.gozYon.copy(this.kamera.position).sub(this.esyaYer).normalize();
     this.arayuz.yuvaGoster(this.yuvaAcik, this.birakti);
-    for (const a of Object.values(this.aletler)) {
+    const s = this.dizS, dizF = 1 - Math.exp(-6 * dt);
+    s.y += (this.dizH.y - s.y) * dizF;
+    s.ara += (this.dizH.ara - s.ara) * dizF;
+    if (this.hal !== 'tezgah') this.denek = null;
+    for (const [n, a] of Object.values(this.aletler).entries()) {
+      a.as((n - 3) * s.ara, s.y, s.ara / PANO.ara);
+      if (a.islem === this.denek) {
+        const r = this.isinKur(this.imlec.x, this.imlec.y - this.pay).ray;
+        r.at(r.origin.distanceTo(this.esyaYer) - 1.1, this.elYer);
+        a.onde = false;
+        a.tut(this.elYer, this.elYon.set(0.62, -0.42, 0.25).addScaledVector(goz, 0.55), goz, dt, true);
+        continue;
+      }
       a.onde = a.islem === this.eldeki && a.islem !== 'vida' && this.kip === 'is' && this.hal === 'tezgah';
       if (a.islem !== this.eldeki || this.hal !== 'tezgah') {
         a.kopuklu(false);
