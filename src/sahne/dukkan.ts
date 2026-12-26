@@ -1,9 +1,10 @@
 /** Dükkân: tezgâh, alet panosu, raflar, pencere, emaye leğen, zil. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { malBul, type MalId } from '../sim/pazar';
 import { rastgele } from '../sim/rastgele';
 import { birlestir, mal } from './birlestir';
-import { ahsap, huzme, isikLekesi, pano, pencereIsigi } from './dokular';
+import { ahsap, dokuYap, huzme, isikLekesi, pano, pencereIsigi, tuval } from './dokular';
 import type { Zemin } from './parcacik';
 
 export const DUVAR_Z = -3.4;
@@ -43,6 +44,8 @@ export class Dukkan implements Zemin {
   private readonly kedi = new THREE.Group();
   private readonly kediGovde = new THREE.Group();
   private kuyruk!: THREE.Mesh;
+  private readonly legenM = new THREE.MeshStandardMaterial({ color: 0xf7efe0, roughness: 0.22, side: THREE.DoubleSide });
+  private readonly agizM = new THREE.MeshStandardMaterial({ color: 0x2f5d8a, roughness: 0.25 });
 
   constructor(private readonly hareketAz: boolean) {
     const g = this.g;
@@ -151,8 +154,8 @@ export class Dukkan implements Zemin {
     // Emaye leğen: beyaz, lacivert ağızlı.
     const e = new THREE.SplineCurve([[0, 0.03], [0.95, 0.03], [1.13, 0.07], [1.36, 0.3], [1.44, 0.385], [1.53, 0.4]].map(([a, b]) => new THREE.Vector2(a, b)));
     const lg = new THREE.LatheGeometry(e.getPoints(36), 72);
-    const l = new THREE.Mesh(lg, mal(0xf7efe0, 0.22, 0, { side: THREE.DoubleSide }));
-    const ag = new THREE.Mesh(new THREE.TorusGeometry(1.53, 0.034, 12, 80), mal(0x2f5d8a, 0.25));
+    const l = new THREE.Mesh(lg, this.legenM);
+    const ag = new THREE.Mesh(new THREE.TorusGeometry(1.53, 0.034, 12, 80), this.agizM);
     ag.rotation.x = Math.PI / 2;
     ag.position.y = LEGEN_H;
     const lgr = new THREE.Group();
@@ -201,7 +204,7 @@ export class Dukkan implements Zemin {
     this.toz = new THREE.Points(tg, new THREE.PointsMaterial({ map: isikLekesi(), size: 0.045, transparent: true, opacity: 0.5, color: 0xffdca4, depthWrite: false, blending: THREE.AdditiveBlending }));
     g.add(this.toz);
     this.susKur();
-    birlestir(g, [this.isiklar, this.kedi, this.zil, this.rafHedef, this.su, this.toz, leke, logo, ...this.dolgu]);
+    birlestir(g, [this.isiklar, this.kedi, this.zil, this.rafHedef, this.su, this.toz, l, ag, leke, logo, ...this.dolgu]);
   }
 
   /** Boş raf yerlerinde duran atölye eşyası; tamir edilen eşya gelince yerini verir. */
@@ -319,6 +322,28 @@ export class Dukkan implements Zemin {
     this.kedi.rotation.y = 0.3;
     this.g.add(this.isiklar, this.kedi);
     this.susle(null);
+  }
+
+  private legenId: MalId | null = null;
+  /** Bit pazarından alınan leğen; null: beyaz emaye. */
+  legenKur(id: MalId | null): void {
+    if (id === this.legenId) return;
+    this.legenId = id;
+    const m = malBul(id), { legenM: l, agizM: a } = this, desenli = id === 'cizgili' || id === 'puanli', hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
+    l.map?.dispose();
+    l.map = null;
+    if (m && desenli) {
+      const [c, x] = tuval(1024, 256);
+      x.fillStyle = hex(m.renk); x.fillRect(0, 0, 1024, 256);
+      x.fillStyle = hex(m.ikinci);
+      if (id === 'cizgili') for (let i = 0; i < 32; i += 2) x.fillRect(i * 32, 0, 32, 150);
+      else for (let j = 0; j < 4; j++) for (let i = 0; i < 24; i++) { x.beginPath(); x.ellipse((i + 0.5 * (j % 2) + 0.25) * 42.67, 22 + j * 38, 6.5, 9, 0, 0, 7); x.fill(); }
+      l.map = dokuYap(c);
+    }
+    l.color.setHex(desenli ? 0xffffff : (m?.renk ?? 0xf7efe0));
+    l.metalness = a.metalness = id === 'altin' ? 1 : 0;
+    a.color.setHex(m?.ikinci ?? 0x2f5d8a);
+    l.needsUpdate = true;
   }
 
   /** null: kart yok, sade dükkân. */

@@ -1,6 +1,7 @@
 import type { Musteri } from '../esya/hepsi';
 import type { OdulId } from '../sim/ilerleme';
 import { trHikaye } from './hikaye';
+import { trPazar, type PazarMetni } from './pazar';
 import type { Islem } from '../sim/islem';
 
 /** ad, dert (2 cümle), teslim (2 cümle), hikâye */
@@ -9,10 +10,12 @@ type Ikili = [string, string];
 
 const tr = {
   ...trHikaye,
+  pz: trPazar as PazarMetni,
   dilKodu: 'tr-TR',
-  islem: { sokme: 'Etiketleri sök', cekic: 'Göçükleri düzelt', kazima: 'Pası kazı', kopuk: 'Köpükle', yikama: 'Yıka', vida: 'Vidaları sık', takma: 'Parçayı tak', boya: 'Boya', parlatma: 'Parlat' } as Record<Islem, string>,
-  onceAlet: { sokme: 'Önce etiketler sökülecek.', cekic: 'Önce göçükler düzelecek.', kazima: 'Önce kazınacak.', kopuk: 'Sıra köpükte.', yikama: 'Önce durulanacak.', vida: 'Sıra vidalarda.', takma: 'Önce parça yerine oturacak.', boya: 'Sıra boyada.', parlatma: 'Sıra bezde.' } as Record<Islem, string>,
+  islem: { kabuk: 'Kabuğu kır', sokme: 'Etiketleri sök', cekic: 'Göçükleri düzelt', kazima: 'Pası kazı', kopuk: 'Köpükle', yikama: 'Yıka', vida: 'Vidaları sık', takma: 'Parçayı tak', boya: 'Boya', parlatma: 'Parlat' } as Record<Islem, string>,
+  onceAlet: { kabuk: 'Önce kabuk kırılacak.', sokme: 'Önce etiketler sökülecek.', cekic: 'Önce göçükler düzelecek.', kazima: 'Önce kazınacak.', kopuk: 'Sıra köpükte.', yikama: 'Önce durulanacak.', vida: 'Sıra vidalarda.', takma: 'Önce parça yerine oturacak.', boya: 'Sıra boyada.', parlatma: 'Sıra bezde.' } as Record<Islem, string>,
   ogret: {
+    kabuk: 'Çamurun üstüne dokun, parça parça kırılsın',
     sokme: 'Etiketi tut, çek',
     cekic: 'Göçüğe birkaç kez dokun',
     kazima: 'Pasın üstünde parmağını gezdir',
@@ -127,7 +130,7 @@ const tr = {
   ustaAlt: 'Dükkânın anahtarı sende dursun.',
   ustaMadde: [
     ['Reklamsız dükkân', 'Hiçbir reklam çıkmaz.'],
-    ['Sınırsız tamir', 'Günde bir eşyayla sınırlı değilsin.'],
+    ['Sınırsız tamir', 'Günde bir eşyayla, pazarda bir topakla sınırlı değilsin.'],
     ['Her hafta yeni koli', 'Üçer eşyalık 8 koli hazır, haftada bir açılır.'],
     ['Pirinç alet takımı', 'Ağzı daha geniş, işi daha çabuk bitirir.'],
     ['Dükkân süsleri', 'Duvar renkleri, ampuller ve uyuyan bir kedi.'],

@@ -2,6 +2,7 @@
 <body style="margin:0"><script type="module">
 import * as THREE from 'three';
 import { ESYALAR } from '/src/esya/hepsi.ts';
+import { TURLER, pazarEsyasi } from '/src/esya/pazar.ts';
 import { esyaGeometrisi, rafCami, rafMalzemesi, resimDokusu } from '/src/sahne/esyaGorunum.ts';
 import { ortamHaritasi } from '/src/sahne/ortam.ts';
 await Promise.all(['700 20px "Baloo 2"'].map((f) => document.fonts.load(f)));
@@ -12,7 +13,7 @@ const l = new THREE.DirectionalLight(0xffe9cc, 2.3); l.position.set(-6, 7, 7); s
 const c = new THREE.PerspectiveCamera(16, 1, 1, 40);
 window.ciz = (id, en = 192) => {
   const S = Math.max(320, en * 1.5); r.setSize(S, S);
-  const e = ESYALAR[id], g = new THREE.Group();
+  const e = ESYALAR[id] ?? turEsyasi(id.slice(3)), g = new THREE.Group();
   g.add(new THREE.Mesh(esyaGeometrisi(e, null, 1, false), rafMalzemesi(resimDokusu(e))));
   for (const q of e.camlar) g.add(new THREE.Mesh(esyaGeometrisi({ ...e, yamalar: [q.yama] }, null, 1, true), rafCami(q.renk)));
   g.rotation.set(0.12, e.durus, 0, 'XYZ'); s.add(g);
@@ -23,5 +24,8 @@ window.ciz = (id, en = 192) => {
   const k = document.createElement('canvas'); k.width = k.height = en; const x = k.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement, 0, 0, en, en);
   return k.toDataURL('image/webp', 0.86);
 };
-window.idler = Object.keys(ESYALAR);
+// Pazar türlerinin defterdeki resmi: ilk biçim, boyalıysa ilk uygun renkte.
+window.__t = 1;
+const turEsyasi = (t) => { const s = TURLER.findIndex((x) => x.id === t), n = TURLER[s].bicim; let no = (n - (s % n)) % n; while (pazarEsyasi(`pz_${t}_${no}_1`).yamalar[0].malzeme.metal > .5 && TURLER[s].yuz === 'ikisi' && no < 40) no += n; return pazarEsyasi(`pz_${t}_${no}_1`); };
+window.idler = [...Object.keys(ESYALAR), ...TURLER.map((t) => `pz_${t.id}`)];
 </script>

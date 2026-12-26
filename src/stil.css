@@ -63,10 +63,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 #ev .ilerle small { grid-column: 1 / -1; font-size: 15px; font-weight: 700; line-height: 1.2; color: var(--altin); }
 #ev .ilerle b { display: block; height: 100%; border-radius: 5px; background: var(--altin); transform-origin: 0 50%; }
 #ev .dugme { display: block; width: 100%; max-width: none; min-height: 66px; font-size: 24px; }
-#ev .uc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 17px; }
-#ev .uc button { min-height: 74px; padding: 8px 4px 6px; border-radius: 18px; background: var(--krem); box-shadow: 0 4px 0 #C9A67C; font: 700 16px/1.1 'Baloo 2'; color: var(--koyu); transition: transform .1s, box-shadow .1s; }
+#ev .uc { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 17px; }
+#ev .uc button { min-height: 74px; padding: 8px 4px 6px; border-radius: 18px; background: var(--krem); box-shadow: 0 4px 0 #C9A67C; font: 700 15px/1.1 'Baloo 2'; white-space: nowrap; color: var(--koyu); transition: transform .1s, box-shadow .1s; }
 #ev .uc button:active { transform: translateY(4px); box-shadow: 0 0 0 #C9A67C; }
 #ev .uc svg { display: block; width: 29px; height: 29px; margin: 0 auto 3px; color: var(--acik-kiremit); stroke-width: 2; }
+#ev .uc .kapali svg, #ev .uc .kapali span { opacity: .45; }
+#ev .uc .yeni::after { content: ''; position: absolute; right: 9px; top: 7px; width: 13px; height: 13px; border-radius: 50%; background: var(--mavi); border: 2px solid var(--krem); }
 #ev:not(.gizli) ~ #not { bottom: calc(var(--alt) + 270px); }
 #ev:not(.gizli):has(.misafir:not([hidden])) ~ #not { bottom: calc(var(--alt) + 412px); }
 #ev .misafir { position: relative; display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; margin-bottom: 10px; padding: 12px 14px; border-radius: 20px; background: var(--krem); }
@@ -138,6 +140,27 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 #kart h2 { margin: 0 0 3px; font: 700 24px/1.1 'Baloo 2'; color: var(--kiremit); }
 #kart p { margin: 0; font-size: 17px; line-height: 1.42; }
 #kart small { display: block; margin-top: 7px; font-size: 14px; font-weight: 700; color: #8A5E42; }
+
+#arayuz:has(#alt.iki:not(.gizli)) #kart { bottom: calc(var(--alt) + 148px); }
+
+/* Bit pazarı */
+#para { position: absolute; top: calc(var(--ust) + 5px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 42px; padding: 2px 17px 0 9px; border-radius: 21px; background: var(--ceviz); color: var(--krem); font: 700 19px/1 'Baloo 2'; white-space: nowrap; transition: opacity .25s, visibility .25s; }
+#para i, .kese::before { content: ''; flex: none; width: 27px; height: 27px; margin-top: -2px; border-radius: 50%; background: radial-gradient(circle, transparent 30%, #B97A1C 32% 37%, transparent 39%), var(--altin); border: 2.5px solid #B97A1C; }
+#perde { position: absolute; inset: 0; background: var(--kiremit); transition: opacity .2s, visibility .2s; }
+.kese { display: flex; align-items: center; gap: 9px; margin: 4px 0 14px; font: 700 24px/1 'Baloo 2'; }
+.kagit.mallar h3 { margin: 24px 0 4px; }
+.mal { display: grid; grid-template-columns: 62px 1fr auto; gap: 14px; align-items: center; min-height: 72px; border-bottom: 2px solid #EED9B8; }
+.mal b { display: block; font-size: 17px; line-height: 1.2; }
+.mal small { font-size: 14px; font-weight: 700; color: #7A5038; }
+.mal button { min-width: 104px; min-height: 46px; padding: 4px 12px; border-radius: 15px; background: var(--altin); font: 700 17px/1.1 'Baloo 2'; }
+.mal button.sahip { background: #F3DDB9; } .mal button.takili { background: var(--mavi); color: #fff; }
+.mal button[disabled] { background: #EED9B8; color: #7A5038; }
+.mal > i { background: var(--r); }
+.mal.legen > i { width: 60px; height: 27px; border-radius: 6px 6px 26px 26px; border-top: 6px solid var(--q); }
+.mal.sap > i { width: 17px; height: 56px; margin: 0 auto; border-radius: 9px 9px 7px 7px; box-shadow: inset 5px 0 0 rgba(255,255,255,.18); }
+.mal > i.cizgili { background: repeating-linear-gradient(90deg, var(--q) 0 7px, var(--r) 7px 14px); }
+.mal > i.puanli { background: radial-gradient(circle, var(--q) 2.4px, transparent 3px) 0 0 / 11px 10px, var(--r); }
+.defter .goz .rozet { font: 800 13px/1 Figtree; }
 
 /* Alttan açılan kâğıt: ayarlar, koliler, Usta Kart, süsler */
 #levha { position: absolute; inset: 0; background: rgba(48,20,12,.55); display: flex; align-items: flex-end; justify-content: center; transition: opacity .2s, visibility .2s; }

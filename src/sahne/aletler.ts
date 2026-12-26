@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { birlestir, mal } from './birlestir';
 import type { Kesim } from '../sim/aletYeri';
-import type { ElIslem, Islem } from '../sim/islem';
+import type { AletIslem } from '../sim/islem';
+export type { AletIslem };
 import { gurultu } from '../sim/rastgele';
 
-export type AletIslem = Exclude<Islem, ElIslem>;
 
 const CELIK = mal(0xc9ccd0, 0.28, 1);
 const PIRINC = mal(0xe0ac4c, 0.25, 1);
@@ -236,12 +236,14 @@ export class Alet {
     this.kopuklu(false);
   }
 
-  /** Usta takımı: metal yerleri pirinç, sapları kiremit. */
-  altin(v: boolean): void {
+  /** Usta takımı: metal yerleri pirinç, sapları kiremit. Pazardan alınan sap rengi ikisinin de üstüne geçer. */
+  giy(v: boolean, sap: number | null): void {
+    const boyali = sap === null ? null : mal(sap, 0.35);
     this.ic.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
       const m = (o.userData.asil ??= o.material) as THREE.Material;
-      o.material = !v ? m : m === CELIK ? ALTIN : m === CEVIZ || m === MAVI || m === KIREMIT ? ALTIN_SAP : m;
+      const sapMi = m === CEVIZ || m === MAVI || m === KIREMIT;
+      o.material = sapMi && boyali ? boyali : !v ? m : m === CELIK ? ALTIN : sapMi ? ALTIN_SAP : m;
     });
   }
 

@@ -1,7 +1,9 @@
 /** Kayıt biçimi. Bozuk ya da eski kayıt oyunu asla durdurmaz, okunabilen kısmı alınır. */
 import type { Musteri } from '../esya/hepsi';
+import { kimlikOku, pazarEsyasi } from '../esya/pazar';
 import type { Islem } from './islem';
 import { KIMLER, KIRLER, RENK, type Istek, type KirId, type RenkId } from './istek';
+import { bosPazar, malBul, type MalId, type Pazar } from './pazar';
 
 export interface YarimIs { esya: string; tohum: number; adim: number; veri: string | null; /** Sıradaki işin adı; eşyanın iş listesi değişirse yeri bundan bulunur. */ islem?: Islem; /** Günün işiyse. */ istek?: Istek }
 export interface BitenEsya { esya: string; tohum: number; tarih: string; kac: number; /** Son istekte boyandığı renk; yoksa kendi rengi. */ renk?: RenkId }
@@ -26,10 +28,11 @@ export interface Kayit {
   /** Haber verme önerisi kendiliğinden bir kez çıkar. */
   haberSoruldu: boolean;
   sus: { duvar: number; isik: boolean; kedi: boolean };
+  pazar: Pazar;
 }
 
 export function bosKayit(): Kayit {
-  return { surum: 1, is: null, raf: [], ayar: { ses: true, muzik: true, titresim: true, bildirim: false }, ogrenildi: [], dil: null, usta: false, koliBas: null, gun: null, istek: { no: 0, tarih: '' }, teklif: false, haberSoruldu: false, sus: { duvar: 0, isik: true, kedi: true } };
+  return { surum: 1, is: null, raf: [], ayar: { ses: true, muzik: true, titresim: true, bildirim: false }, ogrenildi: [], dil: null, usta: false, koliBas: null, gun: null, istek: { no: 0, tarih: '' }, teklif: false, haberSoruldu: false, sus: { duvar: 0, isik: true, kedi: true }, pazar: bosPazar() };
 }
 
 type Nesne = Record<string, unknown>;
@@ -40,7 +43,7 @@ const tam = (x: unknown): x is number => typeof x === 'number' && Number.isInteg
 function yeriniBul(l: Islem[], adim: number, ad: unknown): number {
   if (adim >= l.length) return l.length;
   if (typeof ad === 'string') return Math.max(0, l.indexOf(ad as Islem));
-  return l.includes('sokme') || l.includes('cekic') ? 0 : adim;
+  return l.includes('kabuk') || l.includes('sokme') || l.includes('cekic') ? 0 : adim;
 }
 
 const renkMi = (x: unknown): x is RenkId => typeof x === 'string' && Object.hasOwn(RENK, x);
@@ -66,8 +69,9 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
     }
   }
   const i = nesne(h.is);
-  if (i && var_(i.esya) && tam(i.tohum) && tam(i.adim) && i.adim <= esyalar[i.esya].islemler.length) {
-    const l = esyalar[i.esya].islemler, adim = yeriniBul(l, i.adim, i.islem), ayni = i.islem === undefined ? adim === i.adim : l[adim] === i.islem;
+  const isler = i && typeof i.esya === 'string' ? (var_(i.esya) ? esyalar[i.esya] : pazarEsyasi(i.esya))?.islemler : null;
+  if (i && typeof i.esya === 'string' && isler && tam(i.tohum) && tam(i.adim) && i.adim <= isler.length) {
+    const l = isler, adim = yeriniBul(l, i.adim, i.islem), ayni = i.islem === undefined ? adim === i.adim : l[adim] === i.islem;
     k.is = { esya: i.esya, tohum: i.tohum, adim, veri: ayni && typeof i.veri === 'string' ? i.veri : null, ...(l[adim] && i.islem !== undefined ? { islem: l[adim] } : {}) };
     const s = nesne(i.istek);
     if (s && tam(s.no) && KIMLER.includes(s.kim as Musteri) && KIRLER.includes(s.kir as KirId) && (s.renk === null || renkMi(s.renk)))
@@ -91,7 +95,21 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
     if (tam(s.duvar) && s.duvar < 4) k.sus.duvar = s.duvar;
     for (const q of ['isik', 'kedi'] as const) if (typeof s[q] === 'boolean') k.sus[q] = s[q];
   }
+  pazarOku(nesne(h.pazar), k.pazar, gunMu);
   return k;
+}
+
+function pazarOku(h: Nesne | null, p: Pazar, gunMu: (x: unknown) => x is string): void {
+  if (!h) return;
+  for (const a of ['para', 'tohum', 'no', 'biten'] as const) if (tam(h[a])) p[a] = h[a];
+  if (gunMu(h.tarih)) p.tarih = h.tarih;
+  for (const [t, v] of Object.entries(nesne(h.tur) ?? {})) if (kimlikOku(`pz_${t}_0_1`) && Array.isArray(v) && tam(v[0]) && tam(v[1])) p.tur[t] = [v[0], v[1]];
+  if (Array.isArray(h.raf)) for (const x of h.raf) {
+    const b = nesne(x);
+    if (b && typeof b.esya === 'string' && kimlikOku(b.esya) && !p.raf.some((r) => r.esya === b.esya)) p.raf.push({ esya: b.esya, tohum: tam(b.tohum) ? b.tohum : 1, tarih: gunMu(b.tarih) ? b.tarih : '' });
+  }
+  if (Array.isArray(h.mal)) p.mal = [...new Set(h.mal)].filter((x): x is MalId => typeof x === 'string' && !!malBul(x));
+  for (const a of ['legen', 'sap'] as const) if (typeof h[a] === 'string' && malBul(h[a])?.tur === a && p.mal.includes(h[a] as MalId)) p[a] = h[a] as MalId;
 }
 
 /** Biten eşyayı rafa koyar; aynı eşya ikinci kez gelirse sayacı artar. */
