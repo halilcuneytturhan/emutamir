@@ -33,7 +33,7 @@ Kullanıcıda:
 App Store Connect'te yapılanlar (27 Aralık 2026): 32 mağaza görseli yüklendi, TR/EN açıklamalar reklamsız ve pazarlı hâliyle kaydedildi, gizlilik yanıtları yayınlandı. Üç aboneliğin açıklaması, inceleme görseli (`node arac/abonelik_cek.mjs`) ve notu reklamsıza çevrildi.
 
 Sonra:
-3. 103 (`c8db93b`; Bit Pazarı, alet yuvası, etiket, göçük, gerçek sesler) 27 Aralık 2026'da TestFlight'a yüklendi, Apple işliyordu. İşlenince sürümde 101 yerine 103'ü seç ve kaydet, iPhone'da dene.
+3. 103 (`c8db93b`; Bit Pazarı, alet yuvası, etiket, göçük, gerçek sesler) 27 Aralık 2026'da TestFlight'a yüklendi, işlendi ve App Store sürümüne (1.0) bağlandı. iPhone'da denenmedi.
 4. Üç abonelik sürümle birlikte "Add for Review" ile ekleniyor; bu düğmeye ve gönderime yalnız kullanıcı denemeden sonra "gönder" deyince basılır.
 5. Mağaza görsellerinde Bit Pazarı ve alet yuvası yok; görseller 26 Aralık'tan önce çekildi.
 
@@ -44,4 +44,4 @@ Sonra:
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-103'ü sürüme bağla. Kullanıcı iletişim bilgilerini girsin ve 103'ü iPhone'da denesin, bulduğu eksikleri düzelt.
+Kullanıcı iletişim bilgilerini girsin ve 103'ü iPhone'da denesin, bulduğu eksikleri düzelt.
