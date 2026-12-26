@@ -294,6 +294,8 @@ export class Emu {
     return d + 0.2;
   }
 
+  /** Yürümeden, olduğu yerde belirir ya da kaybolur; sahne değişirken. */
+  burada(v: boolean): void { this.hedefX = this.neredeX = v ? 0 : 6; this.hiz = 0; }
   gel(): void { this.hedefX = 0; }
   git(): void { this.hedefX = 6; }
   get geldi(): boolean { return Math.abs(this.neredeX) < 0.05; }

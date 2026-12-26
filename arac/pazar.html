@@ -1,0 +1,29 @@
+<!-- Bit pazarı kataloğu: npm run dev, sonra /arac/pazar.html?a=0,24&s=6 (idler: ?id=pz_vazo_0_5,...) -->
+<body style="margin:0;background:#a86"><script type="module">
+import * as THREE from 'three';
+import { pazarEsyasi, pazarOrnekleri } from '/src/esya/pazar.ts';
+import { esyaGeometrisi, rafCami, rafMalzemesi, resimDokusu } from '/src/sahne/esyaGorunum.ts';
+import { trPazar } from '/src/metin/pazar.ts';
+import { kimlikOku } from '/src/esya/pazar.ts';
+import { ortamHaritasi } from '/src/sahne/ortam.ts';
+const q = new URLSearchParams(location.search), [a, b] = (q.get('a') || '0,24').split(',').map(Number), s = +(q.get('s') || 6);
+const L = q.get('id') ? q.get('id').split(',') : pazarOrnekleri().slice(a, b);
+await document.fonts.load('700 20px "Baloo 2"').catch(() => {});
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
+r.toneMapping = THREE.NeutralToneMapping; r.setClearColor(0xb98a5c);
+const S = new THREE.Scene(); S.environment = ortamHaritasi(r); S.environmentIntensity = 0.66;
+const l = new THREE.DirectionalLight(0xffe9cc, 2.3); l.position.set(-6, 7, 7); S.add(l);
+const W = s * 3, H = W * innerHeight / innerWidth, c = new THREE.OrthographicCamera(-W / 2, W / 2, H / 2, -H / 2, 0.1, 60); c.position.set(0, 5, 20); c.lookAt(0, 0, 0);
+L.forEach((id, i) => {
+  const e = pazarEsyasi(id), g = new THREE.Group();
+  g.add(new THREE.Mesh(esyaGeometrisi(e, null, 1, false), rafMalzemesi(resimDokusu(e))));
+  for (const k of e.camlar) g.add(new THREE.Mesh(esyaGeometrisi({ ...e, yamalar: [k.yama] }, null, 1, true), rafCami(k.renk)));
+  g.rotation.set(0.1, e.durus, 0, 'XYZ');
+  g.position.set((i % s - (s - 1) / 2) * 3, H / 2 - 1.6 - Math.floor(i / s) * 3, 0); S.add(g);
+  const k = kimlikOku(id), d = document.createElement('div');
+  d.textContent = trPazar.tur[k.tur].bicim[k.bicim];
+  d.style.cssText = `position:fixed;left:${((i % s) * innerWidth) / s}px;top:${((Math.floor(i / s) + 0.88) * 3 * innerHeight) / H}px;width:${innerWidth / s}px;text-align:center;font:700 15px Figtree,sans-serif;color:#fff`;
+  document.body.append(d);
+});
+r.render(S, c); document.title = 'ok';
+</script>

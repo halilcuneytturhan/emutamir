@@ -18,7 +18,7 @@ const caydanlik = (): Esya => {
   k.boru(g, [[-0.8, 0.35, 0], [-1.12, 0.5, 0], [-1.22, 0.78, 0], [-1.4, 0.9, 0]], (t) => 0.15 - t * 0.075);
   k.boru(g, [[-0.55, 1.18, 0], [-0.78, 1.28, 0], [-0.86, 1.46, 0], [-1.0, 1.55, 0]], (t) => 0.1 - t * 0.05);
   k.boru(M.bakalit, [[0.85, 0.72, 0], [1.2, 0.78, 0], [1.28, 0.5, 0], [1.1, 0.2, 0]], 0.07).boru(M.bakalit, [[0.52, 1.5, 0], [0.88, 1.55, 0], [0.95, 1.32, 0], [0.82, 1.1, 0]], 0.06);
-  return k.bitir('caydanlik', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'kaynar', durus: -0.25 });
+  return k.bitir('caydanlik', ['kazima', 'yikama', 'cekic', 'boya', 'takma', 'parlatma'], { imza: 'kaynar', durus: -0.25 });
 };
 const havan = (): Esya => {
   const k = new Kit();
@@ -26,7 +26,7 @@ const havan = (): Esya => {
   k.halka(M.pirinc, 0.63, 0.035, { y: [0, 0.95, 0] }).halka(M.pirinc, 0.57, 0.03, { y: [0, 0.62, 0] });
   for (const x of [-1, 1]) k.boru(M.pirinc, [[x * 0.62, 1.12, 0], [x * 0.88, 1.12, 0], [x * 0.88, 0.8, 0], [x * 0.58, 0.8, 0]], 0.055);
   k.parca([0, 0.9, 0.4], (q) => q.torna(M.pirinc, [[0, 0], [0.17, 0.03], [0.19, 0.14], [0.09, 0.3], [0.075, 0.9], [0.09, 1.25], [0.17, 1.42], [0.13, 1.55], [0, 1.58]], { y: [-0.1, 0.62, 0], d: [0, 0, -0.32] }));
-  return k.bitir('havan', ['kazima', 'kopuk', 'yikama', 'takma', 'parlatma'], { imza: 'gong' });
+  return k.bitir('havan', ['kazima', 'kopuk', 'yikama', 'cekic', 'takma', 'parlatma'], { imza: 'gong' });
 };
 const semaver = (): Esya => {
   const k = new Kit();
@@ -53,7 +53,7 @@ const kalemtiras = (): Esya => {
   k.parca([0, 0.2, -1], (q) => q.torna(M.mese, [[0, 0], [0.09, 0.02], [0.13, 0.2], [0.1, 0.36], [0, 0.4]], { y: [0.52, 1.58, -0.64], d: [-D, 0, 0] }));
   k.prizma(renkli(0xf6b840, 0.35), disli(0.075, 6, 0.08), 0.9, { y: [0, 1.08, 1.12], d: ON }).torna(M.mese, [[0, 0], [0.07, 0], [0.02, 0.2], [0, 0.22]], { y: [0, 1.08, 0.68], d: [-D, 0, 0] }).silindir(renkli(0xd98a80, 0.6), 0.07, 0.14, { y: [0, 1.08, 1.62], d: ON });
   k.vida([-0.4, 0.17, 0.6], [0, 1, 0], 0.06).vida([0.4, 0.17, 0.6], [0, 1, 0], 0.06);
-  return k.bitir('kalemtiras', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'vida'], { imza: 'cark', durus: 0.65 });
+  return k.bitir('kalemtiras', ['sokme', 'kazima', 'kopuk', 'yikama', 'boya', 'takma'], { imza: 'cark', durus: 0.65 });
 };
 const kureDunya = (): Esya => {
   const k = new Kit();
@@ -78,7 +78,7 @@ const kureDunya = (): Esya => {
   k.torna(M.ceviz, [[0, 0], [0.7, 0], [0.72, 0.08], [0.45, 0.16], [0.14, 0.24], [0.1, 0.36], [0, 0.42]]);
   k.parca([0.4, 0.9, 0.3], (q) => q.torna(M.pirinc, [[0, 0], [0.09, 0], [0.05, 0.07], [0.1, 0.14], [0, 0.22]], { y: [s(e) * 1.13, 1.5 + c(e) * 1.13, 0], d: [0, 0, -e] }));
   k.vida([0.38, 0.17, 0.3], [0, 1, 0.2], 0.06);
-  return k.bitir('kure', ['kazima', 'kopuk', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'cark', durus: -0.1 });
+  return k.bitir('kure', ['sokme', 'kazima', 'kopuk', 'yikama', 'takma', 'parlatma'], { imza: 'cark', durus: -0.1 });
 };
 const okulzili = (): Esya => {
   const k = new Kit();
@@ -100,7 +100,7 @@ const fener = (): Esya => {
   k.tekrar(4, (a) => k.boru(M.celik, [[c(a + 0.8) * 0.5, 0.48, s(a + 0.8) * 0.5], [c(a + 0.8) * 0.57, 0.95, s(a + 0.8) * 0.57], [c(a + 0.8) * 0.44, 1.44, s(a + 0.8) * 0.44]], 0.018));
   k.parca([0, 0.2, 1], (q) => q.torna(M.pirinc, [[0, 0], [0.13, 0], [0.13, 0.06], [0.06, 0.1], [0, 0.1]], { kose: 0.02, y: [0, 0.24, 0.62], d: ON }));
   k.boru(M.celik, [[-0.76, 1.3, 0], [-0.7, 2.0, 0.1], [0, 2.38, 0.15], [0.7, 2.0, 0.1], [0.76, 1.3, 0]], 0.028);
-  return k.bitir('fener', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'dalga', durus: -0.3 });
+  return k.bitir('fener', ['kazima', 'yikama', 'cekic', 'boya', 'takma', 'parlatma'], { imza: 'dalga', durus: -0.3 });
 };
 const dumen = (): Esya => {
   const k = new Kit(), Y = 1.3;
@@ -157,7 +157,7 @@ const pikap = (): Esya => {
   for (const z of [0.2, 0.52]) k.silindir(M.krom, 0.1, 0.12, { y: [0.84, 0.67, z] });
   for (let i = 0; i < 9; i++) k.kutu(M.krom, 0.04, 0.26, 0.04, { y: [-0.4 + i * 0.1, 0.32, 0.855], r: 0.015 });
   for (const x of [-0.95, 0.95]) k.vida([x, 0.63, 0.68], [0, 1, 0], 0.05);
-  return k.bitir('pikap', ['kopuk', 'yikama', 'boya', 'takma', 'vida', 'parlatma'], { imza: 'plak', durus: -0.35 });
+  return k.bitir('pikap', ['sokme', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'plak', durus: -0.35 });
 };
 const metronom = (): Esya => {
   const k = new Kit();
@@ -168,7 +168,7 @@ const metronom = (): Esya => {
   k.parca([0, 0, 1], (q) => q.boru(M.celik, [[0.1, 0.38, 0.6], [-0.08, 1.2, 0.5], [-0.26, 2.0, 0.4]], 0.022).kutu(M.pirinc, 0.24, 0.2, 0.08, { y: [-0.14, 1.45, 0.47], d: [-0.15, 0, 0.22], dar: 0.8 }));
   k.silindir(M.pirinc, 0.035, 0.24, { y: [0.6, 0.7, 0], d: SAG }).kutu(M.pirinc, 0.05, 0.26, 0.14, { y: [0.74, 0.7, 0], r: 0.02 });
   k.vida([-0.46, 0.3, 0.55], [0, 0.1, 1], 0.05).vida([0.46, 0.3, 0.55], [0, 0.1, 1], 0.05);
-  return k.bitir('metronom', ['kazima', 'kopuk', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'tiktak', durus: -0.35 });
+  return k.bitir('metronom', ['sokme', 'kazima', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'tiktak', durus: -0.35 });
 };
 
 // --- 5. Bakkal -------------------------------------------------------------
@@ -180,7 +180,7 @@ const terazi = (): Esya => {
   kefe(k, -1.0); k.parca([0.2, 0.9, 0.5], (q) => kefe(q, 1.0));
   k.boru(M.pirinc, [[0, 1.05, 0.05], [0, 1.3, 0.06], [0, 1.52, 0.05]], (t) => 0.05 - t * 0.03).kadran(M.krem, 0.24, { y: [0, 0.7, 0.2], resim: (x, S) => { zemin(x, S, '#fbf1dc'); for (let i = 0; i < 11; i++) { const a = -1 + i * 0.2; cizgi(x, S, 0.5 + s(a) * 0.42, 0.62 - c(a) * 0.42, 0.5 + s(a) * 0.33, 0.62 - c(a) * 0.33, 0.016); } cizgi(x, S, 0.5, 0.65, 0.5, 0.24, 0.03, '#be4228'); yazi(x, S, 'KG', 0.5, 0.8, 0.16); } });
   [[0.13, 0.26], [0.1, 0.2], [0.075, 0.15]].forEach(([r, h], i) => k.torna(M.pirinc, [[0, 0], [r, 0], [r, h * 0.7], [r * 0.4, h * 0.78], [r * 0.55, h], [0, h * 1.05]], { kose: 0.012, y: [-1.16 + i * 0.22, 1.25, 0.08] }));
-  return k.bitir('terazi', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'kasa', durus: -0.25 });
+  return k.bitir('terazi', ['kazima', 'yikama', 'cekic', 'boya', 'takma', 'parlatma'], { imza: 'kasa', durus: -0.25 });
 };
 const yazarkasa = (): Esya => {
   const k = new Kit(), g = boya(0x8a2a22, 0.14);
@@ -195,7 +195,7 @@ const yazarkasa = (): Esya => {
   k.kutu(M.krom, 1.5, 0.5, 0.3, { y: [0, 1.86, -0.3], r: 0.08 }).levha(M.krem, 1.25, 0.32, { y: [0, 1.87, -0.14], kalin: 0.04, resim: (x, S) => { zemin(x, S, '#fbf1dc'); x.scale(1, 3.9); yazi(x, S, '12,50', 0.5, 0.13, 0.2, '#86261a'); } });
   k.parca([1, 0.2, 0.3], (q) => q.boru(M.krom, [[0.88, 1.0, -0.1], [1.1, 1.0, -0.1], [1.14, 1.35, 0.1], [1.14, 1.6, 0.22]], 0.045).kure(M.siyah, 0.11, { y: [1.14, 1.68, 0.26] }));
   k.vida([-0.85, 0.3, 0.86], [0, 0, 1], 0.045).vida([0.85, 0.3, 0.86], [0, 0, 1], 0.045);
-  return k.bitir('yazarkasa', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'vida'], { imza: 'kasa', durus: -0.4 });
+  return k.bitir('yazarkasa', ['sokme', 'kazima', 'yikama', 'boya', 'takma', 'vida'], { imza: 'kasa', durus: -0.4 });
 };
 const biskuvi = (): Esya => {
   const k = new Kit(), g = boya(0xbe4228, 0.12);
@@ -206,7 +206,7 @@ const biskuvi = (): Esya => {
   } });
   k.parca([0, 1, 0.3], (q) => q.kutu(g, 1.58, 0.16, 1.18, { y: [0, 1.58, 0], r: 0.11, pah: 0.05 }).torna(M.pirinc, [[0, 1.65], [0.12, 1.65], [0.08, 1.72], [0.16, 1.8], [0, 1.88]]));
   for (const x of [-1, 1]) k.boru(M.pirinc, [[x * 0.76, 0.95, -0.28], [x * 0.95, 0.85, -0.2], [x * 0.95, 0.85, 0.2], [x * 0.76, 0.95, 0.28]], 0.035);
-  return k.bitir('biskuvi', ['kazima', 'kopuk', 'yikama', 'boya', 'takma'], { imza: 'tok', durus: -0.4 });
+  return k.bitir('biskuvi', ['kazima', 'kopuk', 'yikama', 'cekic', 'boya', 'takma'], { imza: 'tok', durus: -0.4 });
 };
 
 // --- 6. Berber -------------------------------------------------------------
@@ -218,7 +218,7 @@ const fon = (): Esya => {
   k.parca([-0.4, 0, 0.9], (q) => q.kutu(M.kirmizi, 0.12, 0.26, 0.4, { y: [0.05, 0.86, 0.0], d: [0, 0, 0.12], r: 0.04 }));
   k.boru(M.siyah, [[0.24, 0.12, 0], [0.3, -0.12, 0], [0.7, -0.2, 0.1], [1.0, 0.1, 0.1], [1.15, 0.0, 0.0]], 0.04);
   k.vida([0.12, 1.42, 0.52], [0, 0, 1], 0.06).vida([0.3, 1.18, 0.42], [0, -0.5, 1], 0.045);
-  return k.bitir('fon', ['kopuk', 'yikama', 'boya', 'takma', 'vida', 'parlatma'], { imza: 'motor', durus: -0.2 });
+  return k.bitir('fon', ['sokme', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'motor', durus: -0.2 });
 };
 const berberkoltugu = (): Esya => {
   const k = new Kit(), g = boya(0xfff0d6, 0.12);
@@ -270,7 +270,7 @@ const carpisanaraba = (): Esya => {
   k.boru(M.celik, [[-0.98, 0.5, 0], [-1.05, 1.5, 0], [-0.98, 2.2, 0]], 0.028).torna(boya(0xbe4228, 0.2), [[0, 0], [0.02, 0], [0.02, 0.34], [0, 0.34]], { kose: 0.005, y: [-1.18, 1.95, 0], o: [9, 1, 1] });
   k.levha(M.krem, 0.42, 0.42, { y: [0.1, 0.52, 0.7], r: 0.2, d: [-0.12, 0, 0], kalin: 0.05, resim: (x, S) => { zemin(x, S, '#fff0d6'); daire(x, S, 0.5, 0.5, 0.45, '#86261a', 0.04); yazi(x, S, '7', 0.5, 0.52, 0.74, '#86261a'); } });
   k.vida([0.55, 0.88, 0.2], [0, 1, 0.1], 0.05).vida([0.55, 0.88, -0.2], [0, 1, -0.1], 0.05);
-  return k.bitir('carpisanaraba', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'motor', durus: -0.55 });
+  return k.bitir('carpisanaraba', ['kazima', 'yikama', 'cekic', 'boya', 'takma', 'parlatma'], { imza: 'motor', durus: -0.55 });
 };
 const atlikarinca = (): Esya => {
   const k = new Kit(), g = boya(0xfff0d6, 0.12), y = boya(0xbe4228, 0.16), Y = 1.15;
@@ -326,7 +326,7 @@ const bavul = (): Esya => {
   const et = (x: number, y: number, w: number, h: number, a: number, z: string, t: string, m: string, r = 0.04) => k.levha(M.krem, w, h, { y: [x, y, 0.385], d: [0, 0, a], r, kalin: 0.03, resim: (q, S) => { zemin(q, S, z); q.strokeStyle = m; q.lineWidth = S * 0.03; q.strokeRect(S * 0.06, S * 0.06, S * 0.88, S * 0.88); yazi(q, S, t, 0.5, 0.5, 0.95 / t.length, m); } });
   et(-0.18, 0.62, 0.5, 0.34, 0.14, '#fff0d6', 'KARS', '#86261a'); et(0.26, 0.5, 0.44, 0.32, -0.2, '#f6b840', 'İZMİR', '#5a3524'); et(0.12, 1.28, 0.42, 0.42, 0.1, '#7fb3a8', 'VAN', '#2c3f3a', 0.2);
   for (const x of [-0.7, 0.7]) k.vida([x, 0.42, 0.395], [0, 0, 1], 0.05);
-  return k.bitir('bavul', ['kazima', 'kopuk', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'tok', durus: -0.35 });
+  return k.bitir('bavul', ['sokme', 'kazima', 'kopuk', 'yikama', 'takma', 'parlatma'], { imza: 'tok', durus: -0.35 });
 };
 
 export const KOLI_ESYALARI: Esya[] = [

@@ -18,7 +18,10 @@ Son güncelleme: 27 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 - Yansıma odasının zemini düz renk değil; parlayan eşyanın altı artık mat durmuyor. Cezve, gaz lambası ve çalar saate bakıldı.
 - Siyah pas hatası düzeltildi: özel kiri olmayan eşyalarda pas simsiyah çiziliyordu (boş `Vector4`). TestFlight 101'de var, 102'de yok.
 - Mağaza görselleri baştan tasarlandı (8 kare, iki dil, iki boy). 1.0 reklamsız çıkacağı için mağaza metinleri, gizlilik sayfası ve Usta Kart maddeleri reklamsıza uyarlandı.
-- 233 test geçiyor (`npm test`).
+- Sağ altta alet yuvası: aleti bırakınca tek parmak eşyayı çevirir, geri alınca iş sürer (kullanıcı iPhone'da eşyayı çeviremediğini bildirdi). 102 sürümüne girmeli.
+- Çeşit: iki yeni iş. Etiket sökme 11 eşyada, tokmakla göçük düzeltme 9 eşyada (sandığın 12 eşyasından 7'sinde). İş listesi değişen eşyanın eski sürümden yarım kaydı baştan başlar.
+- Bit Pazarı modu (26 Aralık 2026): 50 tür, 170 biçim. Kullanıcı isteğiyle `main`'e alındı; `main`'den alınacak ilk derlemeye girer. 14 eşya botla baştan sona bitirildi, 170 biçimin hepsine katalogda bakıldı. Mağaza metnine (`magaza/metinler.md`) eklendi, App Store Connect'e geçirilmedi; pazarın olmadığı bir sürüme (101) bu satırlar konmasın.
+- 498 test geçiyor (`npm test`).
 
 ## Kalan
 Kullanıcıda:
@@ -32,7 +35,8 @@ App Store Connect'te yapılanlar (25 Aralık 2026): 32 mağaza görseli yüklend
 Sonra:
 3. Haftalık ve yıllık aboneliğin açıklamasını da değiştir: "Sınırsız tamir, yeni koliler, pirinç aletler" / "Unlimited repairs, new crates, brass tools".
 4. Üç abonelikte inceleme görselini `magaza/abonelik_inceleme.png` ile yenile, inceleme notundan "Removes ads" sözünü çıkar. Aylıkta görsel yüklemesi yarıda kesildi, önce ona bak.
-5. 102 Apple'a yüklendi, son bakıldığında işleniyordu. İşlendiyse sürüme 101 yerine onu bağla, iPhone'da dene.
+5. 102 Apple'a yüklendi ama `afc4eae`'den derlendi: alet yuvası, etiket sökme, göçük düzeltme, Bit Pazarı ve gerçek sesler içinde yok. Mağazaya 103 gitmeli: Codemagic'te `main`'den derle, sürüme bağla, iPhone'da dene.
+   103 bağlanınca `magaza/metinler.md`'deki pazarlı açıklamaları ve inceleme notunu App Store Connect'e geçir; oradaki açıklamalar şimdilik pazarsız.
 6. Üç abonelik sürümle birlikte "Add for Review" ile ekleniyor; bu düğmeye ve gönderime yalnız kullanıcı denemeden sonra "gönder" deyince basılır.
 
 ## Denenmedi
@@ -42,4 +46,4 @@ Sonra:
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-App Store Connect oturumu açıkken yukarıdaki 3, 4 ve 5. Kullanıcı 102'yi denesin, bulduğu eksikleri düzelt.
+Codemagic'te 103'ü derle; App Store Connect oturumu açıkken yukarıdaki 3, 4 ve 5. Kullanıcı 103'ü denesin, bulduğu eksikleri düzelt.

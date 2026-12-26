@@ -8,8 +8,10 @@ export const IKON = {
   yanyana: svg('<path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5"/>'),
   raf: svg('<path d="M3 10.5h18M3 20h18"/><path d="M6 10.500V5h4v5.500M14 10.500l1.200-5 3.200.8-1 4.200M7 20v-4.500h5V20M16 20v-3.500h2.500V20"/>'),
   koli: svg('<path d="M4 8.500 12 4.500l8 4v8l-8 4-8-4zM4 8.500l8 4 8-4M12 12.500v8"/>'),
+  pazar: svg('<path d="M4 9.500 5.500 4.500h13L20 9.500M4 9.500a2.670 2.670 0 0 0 5.330 0 2.670 2.670 0 0 0 5.340 0 2.670 2.670 0 0 0 5.330 0M5.500 12.500V20h13v-7.500M5.500 16h13"/>'),
   usta: svg('<circle cx="8" cy="8" r="4"/><path d="m11 11 8.500 8.500M16 16l2.500-2.500M13.500 13.500l2-2"/>'),
   kapat: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  cevir: svg('<path d="M19.5 12a7.500 7.500 0 1 1-2.400-5.500M19.500 3.500v4h-4"/>'),
   el: svg('<path d="M8.6 12.6V4.3a1.75 1.75 0 0 1 3.5 0v5.4l5 1.05c1.4.3 2.3 1.55 2.15 2.95l-.5 4.3A3.6 3.6 0 0 1 15.2 21h-2.6c-1.2 0-2.3-.55-3-1.5l-4.2-5.4c-.6-.8-.45-1.9.35-2.45.7-.5 1.65-.4 2.25.2z"/>'),
 };
 
@@ -31,12 +33,16 @@ export interface Misafir { resim: string; baslik: string; ipucu: string; dugme: 
 export class Arayuz {
   readonly geri = el<HTMLButtonElement>('button', '', IKON.geri, 'kose sol');
   readonly ayarD = el<HTMLButtonElement>('button', '', IKON.ayar, 'kose sag');
+  /** Aletin sağ alttaki yeri: bırak ve çevir, geri al ve çalış. */
+  readonly yuva = el<HTMLButtonElement>('button', 'yuva', `<i>${IKON.cevir}</i><span></span>`);
   private readonly alt = el('div', 'alt');
   private readonly balon = el('div', 'balon', '<b></b><div></div>');
   private readonly metre = el('div', 'metre', '<div class="ad"></div><div class="serit"><div class="dolu"></div><div class="cizgi"></div></div>');
   private readonly not = el('div', 'not', '<span></span>');
   private readonly elI = el('div', 'el', IKON.el);
   private readonly karsi = el('div', 'karsi', `<div class="yaz o">${metin.once}</div><div class="yaz s">${metin.sonra}</div><div class="hat dokun" role="slider" aria-label="${metin.once} / ${metin.sonra}" tabindex="0"><i>${IKON.yanyana}</i></div>`);
+  private readonly para = el('div', 'para', '<i></i><span></span>');
+  private readonly perdeI = el('div', 'perde');
   private readonly kart = el('div', 'kart', '<h2></h2><p></p><small></small>');
   private readonly levhaI = el('div', 'levha', '', 'dokun');
   private readonly hat = this.karsi.querySelector<HTMLElement>('.hat')!;
@@ -54,13 +60,14 @@ export class Arayuz {
     let c = '';
     for (let i = 1; i < 60; i++) c += `<path d="M${i * 5} 0V${i % 10 === 0 ? 17 : i % 5 === 0 ? 12 : 7}"/>`;
     this.metre.querySelector('.cizgi')!.innerHTML = `<svg viewBox="0 0 300 30" preserveAspectRatio="none">${c}</svg>`;
-    kok.append(this.evI, this.karsi, this.balon, this.metre, this.kart, this.alt, this.elI, this.not, this.geri, this.ayarD, this.levhaI);
-    for (const e of [this.evI, this.karsi, this.balon, this.metre, this.kart, this.alt, this.elI, this.not, this.geri, this.levhaI]) goster(e, false);
+    kok.append(this.evI, this.karsi, this.balon, this.metre, this.yuva, this.kart, this.alt, this.elI, this.not, this.para, this.geri, this.ayarD, this.perdeI, this.levhaI);
+    for (const e of [this.evI, this.karsi, this.balon, this.metre, this.yuva, this.kart, this.alt, this.elI, this.not, this.para, this.perdeI, this.geri, this.levhaI]) goster(e, false);
 
     this.levhaI.onclick = (e) => { if (e.target === this.levhaI) this.levhaKapat(); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape') this.levhaKapat(); });
 
     // Önce/sonra sürgüsü ekranın her yerinden değil, hattından tutulur.
+    addEventListener('resize', () => { this.yuvaP = null; });
     let tutan = -1;
     this.hat.onpointerdown = (e) => { tutan = e.pointerId; this.hat.setPointerCapture(e.pointerId); };
     this.hat.onpointermove = (e) => { if (e.pointerId === tutan) this.bol(e.clientX / innerWidth, true); };
@@ -87,6 +94,9 @@ export class Arayuz {
     this.levhaI.replaceChildren(k);
     goster(this.levhaI, true);
   }
+  /** Açık kâğıdın kaydırma yeri; sayfa yenilenince korunur. */
+  get levhaKay(): number { return this.levhaI.querySelector('.ic')?.scrollTop ?? 0; }
+  set levhaKay(y: number) { const i = this.levhaI.querySelector('.ic'); if (i) i.scrollTop = y; }
   levhaKapat(): void { goster(this.levhaI, false); }
   get levhaAcik(): boolean { return !this.levhaI.inert; }
 
@@ -106,7 +116,7 @@ export class Arayuz {
   }
 
   /** Ana sayfa: 3B dükkânın üstünde tabela, ilerleme ve düğmeler. Başka düğme gösterilince kapanır. */
-  ev(e: { ana: string; is: () => void; rutbe: string; esya: string; oran: number; sonraki: string; dukkan: () => void; misafir: Misafir | null; raf: () => void; koli: () => void; usta: () => void }): void {
+  ev(e: { ana: string; is: () => void; rutbe: string; esya: string; oran: number; sonraki: string; dukkan: () => void; misafir: Misafir | null; pazar: { acik: boolean; yeni: boolean; is: () => void }; raf: () => void; koli: () => void; usta: () => void }): void {
     goster(this.alt, false);
     const ana = this.evI.querySelector<HTMLButtonElement>('.dugme')!;
     ana.textContent = e.ana;
@@ -118,10 +128,11 @@ export class Arayuz {
     il.onclick = () => { this.tikla(); e.dukkan(); };
     this.misafirGoster(e.misafir);
     this.evI.querySelector<HTMLElement>('.ilerle b')!.style.transform = `scaleX(${e.oran})`;
-    this.evI.querySelector('.uc')!.replaceChildren(...([[metin.raf, IKON.raf, e.raf], [metin.koli, IKON.koli, e.koli], [metin.ustaKart, IKON.usta, e.usta]] as const).map(([ad, ikon, is]) => {
+    this.evI.querySelector('.uc')!.replaceChildren(...([[metin.raf, IKON.raf, e.raf], [metin.pz.ad, IKON.pazar, e.pazar.is], [metin.koli, IKON.koli, e.koli], [metin.ustaKart, IKON.usta, e.usta]] as const).map(([ad, ikon, is]) => {
       const b = el<HTMLButtonElement>('button', '', `${ikon}<span></span>`);
       b.querySelector('span')!.textContent = ad;
       b.onclick = () => { this.tikla(); is(); };
+      if (is === e.pazar.is) { b.classList.toggle('kapali', !e.pazar.acik); b.classList.toggle('yeni', e.pazar.yeni); }
       return b;
     }));
     goster(this.evI, true);
@@ -185,6 +196,21 @@ export class Arayuz {
     this.balon.style.bottom = `${Math.min(innerHeight - this.geri.offsetTop - 58 - this.balonBoy, Math.max(120, innerHeight - y))}px`;
   }
 
+  private yuvaHal = '';
+  private yuvaP: { x: number; y: number } | null = null;
+  yuvaGoster(v: boolean, birakti: boolean): void {
+    const h = `${v}${birakti}`;
+    if (h === this.yuvaHal) return;
+    this.yuvaHal = h;
+    goster(this.yuva, v);
+    this.yuva.classList.toggle('bos', birakti);
+    this.yuva.querySelector('span')!.textContent = birakti ? metin.aletiAl : metin.cevir;
+  }
+  /** Yuvanın ortası, ekranda. */
+  yuvaYeri(): { x: number; y: number } {
+    return (this.yuvaP ??= { x: this.yuva.offsetLeft + this.yuva.offsetWidth / 2, y: this.yuva.offsetTop + this.yuva.offsetWidth / 2 });
+  }
+
   metreGoster(ad: string | null): void {
     goster(this.metre, ad !== null);
     if (ad !== null) this.metre.querySelector('.ad')!.textContent = ad;
@@ -215,5 +241,9 @@ export class Arayuz {
     this.kart.querySelector('small')!.textContent = k.alt;
   }
 
+  /** Kesedeki akçe; yalnız pazarda ve pazarlıkta görünür. */
+  paraGoster(s: string | null): void { goster(this.para, s !== null); if (s !== null) this.para.querySelector('span')!.textContent = s; }
+  /** Sahne değişirken ekranı örter. */
+  perde(v: boolean): void { goster(this.perdeI, v); }
   geriGoster(v: boolean): void { goster(this.geri, v); }
 }

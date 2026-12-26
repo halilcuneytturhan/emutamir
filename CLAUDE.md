@@ -50,6 +50,10 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - Yansıma odasının zemini düz renk olmamalı (`sahne/ortam.ts`): parlayan eşyanın altı mat boya gibi durur.
 - `Oyun.ileri` tek "devam" düğmesidir (ana sayfa, raf, eşya kartı): yarım işe döner ya da sıradaki müşteriyi çağırır. Yarım iş varken de raf gezilebilir.
 - Parlak yüzeyde keskin sırt yansımayı kırar: ince kabartma, ağın birkaç köşesine yayılacak kadar yumuşak olmalı (`test/parlatma.test.ts`). Vidalar yüzeye kendiliğinden oturur (`sim/vidaYeri.ts`).
+- Etiket (`sokme`, 11 eşya) ve göçük (`cekic`, 9 eşya) yerleri elle yazılmaz: `sim/yerBul.ts` tohumdan bulur, her gelişte başka yerdedir. Bu işler eşyaya eklenirken başka bir iş çıkarıldı (köpük ya da vida); eşyalar aynı sırayla ilerlemesin. Köpüksüz eşyada su isi doğrudan söker (`Kir.kopuklu`). Göçük köşe gölgelendiricisinde çöker (`GOCUK_BAS`), etiketi `sahne/etiket.ts` kıvırır. İşlerin sırası `SIRA`; yarım iş kayıtta adıyla da durur (`YarimIs.islem`).
+- Bit Pazarı (`src/esya/pazar.ts`, `sim/pazar.ts`, `sahne/pazar.ts`, metinler `metin/pazar.ts`): üç eşyadan sonra ana sayfadan açılır. Ne olduğu belli olmayan çamurlu topak alınır, kabuğu tokmakla kırılır (`kabuk` işi, `sim/kabuk.ts`, `sahne/kabuk.ts`), tamir edilir, rafa konur ya da pazarlıkla Hikmet'e satılır. 50 tür, 170 biçim (`pazar.ts` ve `pazar2.ts`). Bütün türler bir kez çıkmadan hiçbiri yinelenmez; yinelenen başka biçim ve renkte gelir (nadir gümüş, %8, aynı biçime denk gelebilir).
+- Pazar eşyasının kimliği her şeyini söyler: `pz_<tür>_<kaçıncı>_<tohum>`; `esyaBul` ikisini de çözer. Yeni tür listenin sonuna eklenir; sıra, biçim sayısı ya da renk hesabı değişirse oyuncunun rafındaki eşya değişir. Hepsi `/arac/pazar.html`de adlarıyla görünür; defter resimlerini `arac/kucuk.cjs` çizer.
+- Pazar eşyaları `k.pazar.raf`ta durur, `k.raf`a girmez (koleksiyon, günün işi ve koliler ondan türer). Tamir sayısına girerler. Ücretsiz günde bir topak, Usta Kart'ta sınırsız; müşterilerin günlük hakkından yemez, reklam yeri değildir. Akçe yalnız tamirle kazanılır, gerçek parayla satılmaz; leğen ve alet sapı alır (`MALLAR`).
 - Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
 - Henüz gerçek iPhone'da denenmedi: kare hızı, açılış süresi (hedef 2,5 sn), ses ve titreşim cihazda ayarlanacak.
 
@@ -60,15 +64,18 @@ Süre, can, puan cezası ve başarısızlık yok. Bir eşya 2-4 dakika sürer; y
 ### İşlemler (her eşya 4-6 tanesini kullanır)
 | İşlem | Hareket | Geri bildirim |
 |---|---|---|
+| Kabuk kırma (yalnız pazar) | dokun (tokmak) | çatlayıp dökülen çamur, kuru çatırtı |
 | Pas kazıma | sürt | pul pul dökülen parçacık, tırtıklı titreşim |
 | Köpük | sür | kabaran köpük |
 | Yıkama | bas ve gezdir | akan kirli su, giderek berraklaşır |
 | Vida | çevir | diş diş tık |
 | Parça takma | sürükle, bırak | mıknatıs gibi oturur |
+| Etiket sökme | tut, çek | kıvrılarak kalkan kâğıt, yapışkan hışırtısı |
+| Göçük düzeltme | dokun (tokmak) | sac yerine yaylanır, sesi tokluktan çınlamaya döner |
 | Boya | sür | ıslaktan mata kurur |
 | Parlatma | daire çiz | yansıma açılır, parıltı |
 
-- Eşya iki parmakla döner; boş alandan tek parmakla da döner.
+- Sağ alttaki yuva (`Oyun.yuvaBas`) aleti bırakır: tek parmak ekranın her yerinden eşyayı çevirir. Aleti geri alınca eşya o açıda kalır, iş sürer (vidada sıradaki vidaya döner). İki parmak ve boş alandan tek parmak da çevirir.
 - Bir işlem %96'ya gelince kalan kısım kendiliğinden tamamlanır. Oyuncuya son lekeyi arattırma; %85'ten sonra kalan lekeler hafifçe parlar.
 - Kir, UV uzayında maske dokusudur: fırça ışınla bulunan UV'ye damgalanır, malzeme gölgelendiricisi temiz ve paslı yüzeyi maskeye göre karıştırır. Yüzde, küçültülmüş maskeden hesaplanır (her karede tam okuma yapma). UV dikişlerinde fırça kesilmemeli.
 - Mantık (`src/sim`) DOM ve three içermez, vitest ile sınanır.
@@ -109,7 +116,7 @@ Eşyalarda gerçek marka, logo ya da tanınan bir ürünün birebir tasarımı k
 Zemin düz `#86261A`, native splash ile aynı. Sıra: paslı EMU ve paslı yay (`layer_emu_pas`, `layer_arc_pas`) → raspa soldan sağa pası kazır, pullar dökülür, altından temizleri (`layer_emu`, `layer_arc`) çıkar, parıltı geçer → "— TAMİR —" belirir → altın yükleme çubuğu dolar. Arkada `cark.png` yavaş döner. Toplam en çok 2,5 sn; dokununca geçilir. "Hareketi azalt" açıksa çark dönmez, temiz logo yumuşakça belirir. Yükleme ana iş parçacığını doldurur; splash'ta yalnız `transform` ve `opacity` canlandır, yoksa kare atlar. Pulları `arac/splash_pul.py` üretir.
 
 ## Ses
-Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hızına göre değişir; WebAudio ile kodda üretilir. Müzik çok hafif, ayrı kapatılır. Oyun sessizken de eksiksiz oynanır.
+Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hızına göre değişir; hepsi gerçek kayıttır (`public/ses`, üretimi `arac/ses/tamir.py`, kaynaklar `arac/ses/KAYNAK.md`). Kodla sentez ses üretme. Müzik çok hafif, ayrı kapatılır. Oyun sessizken de eksiksiz oynanır.
 
 ## Yayın
 - Yükleme Codemagic'ten: `codemagic.yaml`, değişken grubu `emutamir_yayin`. AdMob kimlikleri yoksa reklamsız derlenir. Aşağıdaki GitHub akışı yedektir.

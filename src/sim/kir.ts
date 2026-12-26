@@ -4,7 +4,7 @@
  * Yüzde, değişen piksellerin ağırlığıyla artımlı tutulur; GPU'dan geri okuma yoktur.
  */
 import { katmanli, gurultu, rastgele } from './rastgele';
-import type { FircaIslem, Islem } from './islem';
+import { fircali, type FircaIslem, type Islem } from './islem';
 import type { V3, Yuzey } from './yuzey';
 
 /** İşlem bu orana gelince kalan kısım kendiliğinden biter. */
@@ -39,6 +39,8 @@ export class Kir {
   private readonly gizliPiksel: number[] = [];
   private gizliOran = 0;
   islem: FircaIslem = 'kazima';
+  /** Köpüksüz yıkanan eşyada su doğrudan isi söker. */
+  kopuklu = true;
   /** Etkin işlemin piksel ağırlıkları: boyada yalnız boyanan yüzeyler sayılır. */
   private agirlik: Float32Array;
   private readonly boyaAgirlik: Float32Array;
@@ -152,7 +154,8 @@ export class Kir {
   adimKur(l: Islem[], adim: number): void {
     this.esik = BITIS;
     const i = l[adim], kalan = (x: Islem) => l.indexOf(x) >= adim;
-    if (i && i !== 'vida' && i !== 'takma') this.islem = i;
+    if (i && fircali(i)) this.islem = i;
+    this.kopuklu = l.includes('kopuk');
     this.agirlik = i === 'boya' ? this.boyaAgirlik : this.yuzey.agirlik;
     this.yapilan = this.gizliOran = 0;
     this.bitti = this.tamamlaniyor = false;
@@ -160,7 +163,7 @@ export class Kir {
     this.deger.fill(0);
     this.can.fill(1);
     const { n, piksel, yamaNo, yamalar } = this.yuzey, m = this.maske;
-    const c = [kalan('kazima') ? 255 : 0, i === 'yikama' ? 255 : 0, kalan('yikama') ? 255 : 0, i === 'boya' || kalan('parlatma') ? 0 : 255];
+    const c = [kalan('kazima') ? 255 : 0, i === 'yikama' && this.kopuklu ? 255 : 0, kalan('yikama') ? 255 : 0, i === 'boya' || kalan('parlatma') ? 0 : 255];
     // Eksik parça sandıkta sarılı durmuştur: temizdir.
     const temiz = [0, 0, 0, 255];
     for (let k = 0; k < n; k++) m.set(yamalar[yamaNo[k]].parca ? temiz : c, piksel[k] * 4);
@@ -212,7 +215,7 @@ export class Kir {
       if (this.maske[p + 3] === 0) this.islak.push(p);
       this.maske[p + 3] = 255;
     } else if (this.islem === 'yikama') {
-      this.maske[p + 1] = 255 - Math.min(255, b * 1.25);
+      if (this.kopuklu) this.maske[p + 1] = 255 - Math.min(255, b * 1.25);
       this.maske[p + 2] = 255 - b;
     }
     this.isaretle(px);
@@ -325,6 +328,9 @@ export class Kir {
    * Çalıştıkça bitiş eşiği biraz iner; son leke kimseyi bekletmez.
    */
   sabret(): void { this.esik = Math.max(0.86, this.esik - 0.015); }
+
+  /** Birkaç saniye çalışıldığı halde iş ilerlemedi: kalan yer örtülüdür, eşik daha hızlı iner. */
+  bosEmek(): void { if (this.yapilan > 0.7) this.esik = Math.max(0.78, this.esik - 0.06); }
 
   private tamamla(): void {
     this.tamamlaniyor = true;

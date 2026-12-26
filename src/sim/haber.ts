@@ -1,10 +1,11 @@
 /** Oyuncu yokken ne haber verileceği. Saf mantık; bildirimi `src/bildirim.ts` kurar. */
 import { koliKalan, type Icerik } from './erisim';
 import { gelecek, type Istek } from './istek';
+import { pazarMi } from '../esya/pazar';
 import type { Kayit } from './kayit';
 
 /** `gun`: bugünden kaç gün sonra. */
-export type Haber = { gun: number } & ({ tur: 'musteri'; esya: string } | { tur: 'istek'; istek: Istek } | { tur: 'yarim'; esya: string } | { tur: 'koli'; koli: string } | { tur: 'sessiz'; kac: number });
+export type Haber = { gun: number } & ({ tur: 'musteri'; esya: string } | { tur: 'istek'; istek: Istek } | { tur: 'yarim'; esya: string; /** Topak daha kırılmadı; ne olduğu söylenmez. */ kapali?: boolean } | { tur: 'koli'; koli: string } | { tur: 'sessiz'; kac: number });
 
 /** `bugun`den n gün sonrası, YYYY-AA-GG. */
 export function gunEkle(bugun: string, n: number): string {
@@ -18,7 +19,7 @@ export const yarinki = (k: Kayit, i: Icerik, boyali: string[], usta: boolean, bu
 export function haberler(k: Kayit, i: Icerik, boyali: string[], usta: boolean, bugun: string): Haber[] {
   const l: Haber[] = [];
   const y = yarinki(k, i, boyali, usta, bugun);
-  if (k.is) l.push({ gun: 1, tur: 'yarim', esya: k.is.esya });
+  if (k.is) l.push({ gun: 1, tur: 'yarim', esya: k.is.esya, ...(pazarMi(k.is.esya) && !k.is.adim ? { kapali: true } : {}) });
   else if (y) l.push(y.istek ? { gun: 1, tur: 'istek', istek: y.istek } : { gun: 1, tur: 'musteri', esya: y.esya });
   l.push({ gun: 3, tur: 'sessiz', kac: 3 }, { gun: 7, tur: 'sessiz', kac: 7 });
   i.koliler.forEach((q, n) => {

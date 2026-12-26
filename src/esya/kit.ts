@@ -53,6 +53,8 @@ export interface Ek {
   agirlik?: number;
   yogunluk?: number;
   resim?: Resim['ciz'];
+  /** Resim yüzeyin çevresine sarılır (desen); yoksa tepeden bakan düz çizimdir. */
+  sar?: boolean;
   seg?: [number, number];
   /** Yalnız bu yönden bakınca görünür. */
   acik?: { eksen: V3; esik: number };
@@ -157,7 +159,7 @@ export class Kit {
     };
     const y: Yama = { ad: `y${this.l.length}`, fn, sarU, segU: 0, segV: 0, malzeme: m, yogunluk: e.yogunluk, aciklik: e.acik, parca: this.parcaNo };
     if (e.agirlik !== undefined) { const w = e.agirlik; y.agirlik = () => w; }
-    if (e.resim) y.resim = { ciz: e.resim, uv: duz ?? ((u, v) => [u, v]) };
+    if (e.resim) y.resim = { ciz: e.resim, uv: (!e.sar && duz) || ((u, v) => [u, v]) };
     // Kapalı yüzeylerde yön, imzalı hacimden kendiliğinden bulunur.
     y.ters = hacim(fn) < 0;
     y.segU = e.seg?.[0] ?? 0;

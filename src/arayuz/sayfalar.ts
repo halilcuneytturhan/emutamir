@@ -1,6 +1,7 @@
 /** Kâğıtta açılan sayfalar: ayarlar, koliler, Usta Kart, dükkân süsleri. */
 import gizlilik from '../../docs/gizlilik.html?raw';
 import { ICERIK } from '../esya/hepsi';
+import { TURLER } from '../esya/pazar';
 import type { AlisSonucu, Magaza, Paket } from '../magaza';
 import { metin } from '../metin/metin';
 import type { Oyun } from '../oyun';
@@ -8,6 +9,7 @@ import type { Reklam } from '../reklam';
 import { esyaDurumu, koliKalan, tarihYaz, type Durum } from '../sim/erisim';
 import { ODULLER, rutbe, tamirSayisi } from '../sim/ilerleme';
 import type { Kayit } from '../sim/kayit';
+import { bulunan, MALLAR, type MalTur } from '../sim/pazar';
 import { el, svg } from './arayuz';
 
 const SARTLAR = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
@@ -30,7 +32,7 @@ export class SayfaYoneticisi {
   private acikAlis = false;
 
   constructor(private readonly oyun: Oyun, private readonly k: Kayit, private readonly magaza: Magaza, private readonly reklam: Reklam, private readonly dilDegis: () => void) {
-    oyun.sayfalar = { dukkan: () => this.dukkan(), koliler: () => this.koliler(), usta: () => this.usta(), gunDoldu: (e) => this.gunDoldu(e), odulVar: () => this.reklam.odulVar, odul: () => this.reklam.odul() };
+    oyun.sayfalar = { dukkan: () => this.dukkan(), koliler: () => this.koliler(), usta: () => this.usta(), gunDoldu: (e) => this.gunDoldu(e), defter: () => this.defter(), mallar: () => this.mallar(), odulVar: () => this.reklam.odulVar, odul: () => this.reklam.odul() };
     oyun.arayuz.ayarD.onclick = () => { this.a.tikla(); this.ayarlar(); };
   }
   private get a() { return this.oyun.arayuz; }
@@ -140,6 +142,41 @@ export class SayfaYoneticisi {
         return bolum(metin.koliler[q.id], q.esyalar, n === null ? metin.koliBekler : n > 0 ? metin.koliGun(n) : kalan ? metin.koliUsta : '');
       }),
     ]);
+  }
+
+  /** Pazardan çıkan türler; hiç çıkmayan gölge olarak durur. */
+  private defter(): void {
+    const p = this.k.pazar, g = el('div', '', '', 'gozler dort');
+    g.append(...TURLER.map((t) => {
+      const n = p.tur[t.id]?.[0] ?? 0, b = el('div', '', '', `goz${n ? '' : ' sakli'}`), r = el<HTMLImageElement>('img');
+      r.src = resim(`pz_${t.id}`);
+      r.loading = 'lazy';
+      r.alt = n ? `${metin.pz.tur[t.id].bicim[0]}, ${metin.pz.kere(n)}` : '';
+      b.append(r);
+      if (n) { const i = yaz('i', String(n), 'rozet'); b.append(i); }
+      return b;
+    }));
+    this.a.levha(metin.pz.defter, [yaz('p', metin.pz.defterGiris(bulunan(p), TURLER.length), 'giris'), g], 'defter');
+  }
+
+  private mallar(): void {
+    const p = this.k.pazar, h = metin.pz, l = (tur: MalTur) => MALLAR.filter((m) => m.tur === tur).map((m) => {
+      const var_ = p.mal.includes(m.id), takili = p[tur] === m.id, s = el('div', '', `<i class="${m.id}" style="--r:#${m.renk.toString(16).padStart(6, '0')};--q:#${m.ikinci.toString(16).padStart(6, '0')}"></i>`, `mal ${tur}`), b = el<HTMLButtonElement>('button');
+      b.textContent = var_ ? (takili ? h.kaldir : h.kullan) : h.para(m.fiyat);
+      b.className = var_ ? (takili ? 'takili' : 'sahip') : '';
+      b.disabled = !var_ && p.para < m.fiyat;
+      b.setAttribute('aria-label', `${h.mal[m.id]}, ${b.textContent}`);
+      b.onclick = () => {
+        const kay = this.a.levhaKay;
+        if (this.oyun.malAl(m.id)) { this.mallar(); this.a.levhaKay = kay; }
+      };
+      const ad = el('div');
+      ad.append(yaz('b', h.mal[m.id]));
+      if (b.disabled) ad.append(yaz('small', h.yetmez(m.fiyat - p.para)));
+      s.append(ad, b);
+      return s;
+    });
+    this.a.levha(h.mallar, [yaz('p', h.malGiris, 'giris'), yaz('p', h.para(p.para), 'kese'), yaz('h3', h.legenler), ...l('legen'), yaz('h3', h.saplar), ...l('sap')], 'mallar');
   }
 
   private goz(id: string, d: Durum): HTMLElement {

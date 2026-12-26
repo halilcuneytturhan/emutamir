@@ -30,7 +30,7 @@ export const SANDIK = [
     for (const x of [-0.85, 0.85]) k.kutu(M.pirinc, 0.16, 0.1, 0.26, { y: [x, 0.73, 0] });
     for (const x of [-0.9, 0.9]) for (const z of [-0.25, 0.25]) k.silindir(M.lastik, 0.08, 0.1, { y: [x, -0.75, z] });
     for (const [x, y] of [[-1.05, 0.58], [1.08, 0.6], [1.08, -0.6], [-1.05, -0.6]]) k.vida([x, y, 0.425], [0, 0, 1], 0.05);
-    return k.bitir('radyo', ['kazima', 'kopuk', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'radyo', durus: -0.35 });
+    return k.bitir('radyo', ['sokme', 'kazima', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'radyo', durus: -0.35 });
   })(),
   // Gaz lambası
   (() => {
@@ -43,7 +43,7 @@ export const SANDIK = [
     k.boru(renkli(0xf6b840, 0.5), [[0, 1.3, 0], [0.01, 1.44, 0], [-0.02, 1.58, 0], [0, 1.72, 0]], (t) => 0.08 * Math.sin(Math.PI * Math.min(1, t * 0.8 + 0.16)), { agirlik: 0 });
     k.cam([[0.3, 1.14], [0.33, 1.25], [0.47, 1.5], [0.42, 1.75], [0.25, 2.05], [0.21, 2.4], [0.23, 2.55]]);
     k.boru(M.pirinc, [[-0.6, 0.62, 0], [-0.95, 0.75, 0], [-0.98, 0.48, 0], [-0.58, 0.5, 0]], 0.04);
-    return k.bitir('gazlambasi', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'tok' });
+    return k.bitir('gazlambasi', ['kazima', 'yikama', 'cekic', 'boya', 'takma', 'parlatma'], { imza: 'tok' });
   })(),
   // Daktilo
   (() => {
@@ -97,7 +97,7 @@ export const SANDIK = [
     k.parca([0, 0.5, 0.8], (q) => q.silindir(M.krom, 0.03, 0.34, { y: [0, 2.16, 0] }).kure(M.krom, 0.1, { y: [0, 2.32, 0], o: [1.5, 0.8, 0.8] }));
     k.halka(M.krom, 0.26, 0.035, { y: [0, 2.62, 0], d: ON });
     k.vida([0.62, 1.72, 0.02], [0.6, 0.8, 0], 0.05).vida([-0.62, 1.72, 0.02], [-0.6, 0.8, 0], 0.05);
-    return k.bitir('calarsaat', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'zil', durus: -0.3 });
+    return k.bitir('calarsaat', ['sokme', 'kazima', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'zil', durus: -0.3 });
   })(),
   // Kahve değirmeni
   (() => {
@@ -109,7 +109,7 @@ export const SANDIK = [
     k.torna(M.demir, [[0, 1.95], [0.1, 1.95], [0.1, 2.15], [0.06, 2.2], [0, 2.2]], { kose: 0.02 });
     k.boru(M.demir, [[0, 2.16, 0], [0.4, 2.2, 0.15], [0.95, 2.16, 0.36]], 0.045).torna(M.mese, [[0, 0], [0.08, 0.01], [0.09, 0.12], [0.14, 0.26], [0.08, 0.38], [0, 0.4]], { y: [0.95, 2.16, 0.36] });
     for (const x of [-0.55, 0.55]) k.vida([x, 1.33, 0.55], [0, 1, 0], 0.055);
-    return k.bitir('kahvedegirmeni', ['kazima', 'kopuk', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'cark', durus: -0.45 });
+    return k.bitir('kahvedegirmeni', ['sokme', 'kazima', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'cark', durus: -0.45 });
   })(),
   // Çevirmeli telefon
   (() => {
@@ -130,7 +130,7 @@ export const SANDIK = [
     // Kıvırcık kordon: her sarımda en az on nokta, yoksa köşeli durur.
     k.boru(M.siyah, Array.from({ length: 111 }, (_, i): V3 => { const t = i / 110, a = t * Math.PI * 18; return [-0.95 - 0.12 * Math.sin(t * 3.1) + Math.cos(a) * 0.05, 1.02 - t * 0.92, -0.2 + Math.sin(a) * 0.05]; }), 0.026, { seg: [8, 216] });
     for (const x of [-0.75, 0.75]) k.vida([x, 0.2, 0.83], [0, 0.18, 1], 0.05);
-    return k.bitir('telefon', ['kopuk', 'yikama', 'boya', 'takma', 'vida', 'parlatma'], { imza: 'telefon', durus: -0.4 });
+    return k.bitir('telefon', ['sokme', 'kopuk', 'yikama', 'boya', 'takma', 'parlatma'], { imza: 'telefon', durus: -0.4 });
   })(),
   // Bisiklet zili
   (() => {
@@ -142,7 +142,7 @@ export const SANDIK = [
     k.halka(M.celik, 0.36, 0.075, { y: [0, -0.12, 0], d: SAG, yassi: 2.4 }).kutu(M.celik, 0.36, 0.2, 0.3, { y: [0, 0.2, 0] });
     k.silindir(M.lastik, 0.29, 0.5, { y: [0, -0.12, 0], d: SAG });
     k.vida([0, -0.42, 0.1], [0, -0.35, 1], 0.09);
-    return k.bitir('bisikletzili', ['kazima', 'kopuk', 'yikama', 'takma', 'vida', 'parlatma'], { imza: 'zil', durus: -0.4 });
+    return k.bitir('bisikletzili', ['kazima', 'kopuk', 'yikama', 'cekic', 'takma', 'parlatma'], { imza: 'zil', durus: -0.4 });
   })(),
   // Körüklü fotoğraf makinesi
   (() => {
@@ -191,6 +191,6 @@ export const SANDIK = [
     k.vida([-1.08, 0.62, 0.5], [0, 0, 1], 0.05).vida([1.08, 0.62, 0.5], [0, 0, 1], 0.05);
     // Kurma anahtarı
     k.silindir(M.pirinc, 0.03, 0.3, { y: [0.35, 0.62, -0.6], d: ON }).halka(M.pirinc, 0.1, 0.035, { y: [0.25, 0.62, -0.78] }).halka(M.pirinc, 0.1, 0.035, { y: [0.45, 0.62, -0.78] });
-    return k.bitir('tramvay', ['kazima', 'kopuk', 'yikama', 'boya', 'takma', 'vida'], { imza: 'zil', durus: -0.35 });
+    return k.bitir('tramvay', ['kazima', 'yikama', 'cekic', 'boya', 'takma', 'vida'], { imza: 'zil', durus: -0.35 });
   })(),
 ];

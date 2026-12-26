@@ -2,7 +2,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { BOYALI, ICERIK, MUSTERI } from './esya/hepsi';
-import { istekMetni, metin } from './metin/metin';
+import { esyaYazi, istekMetni, metin } from './metin/metin';
 import { tarihYaz } from './sim/erisim';
 import { haberler, type Haber } from './sim/haber';
 import type { Kayit } from './sim/kayit';
@@ -16,7 +16,7 @@ export function haberYazi(h: Haber): string {
   if (h.tur === 'sessiz') return h.kac === 3 ? metin.haberUc : metin.haberYedi;
   if (h.tur === 'istek') return `${metin.musteri[h.istek.kim]}: ${istekMetni(h.istek).yarin}`;
   if (h.tur === 'musteri') return metin.haberMusteri[MUSTERI[h.esya]];
-  if (h.tur === 'yarim') return metin.haberYarim(metin.esya[h.esya][0]);
+  if (h.tur === 'yarim') return metin.haberYarim(h.kapali ? metin.pz.topak : esyaYazi(h.esya).ad);
   return metin.haberKoli(metin.koliler[h.koli]);
 }
 

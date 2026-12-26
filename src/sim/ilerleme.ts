@@ -8,8 +8,8 @@ export const ODULLER: { id: OdulId; kac: number }[] = [1, 3, 6, 9, 12, 15, 19, 2
 /** Rütbelerin başladığı tamir sayısı; adları metinde. */
 export const RUTBE = [0, 6, 12, 24, 37];
 
-/** Aynı eşyanın yeniden tamiri de sayılır. */
-export const tamirSayisi = (k: Kayit) => k.raf.reduce((a, b) => a + b.kac, 0);
+/** Aynı eşyanın yeniden tamiri de, bit pazarından çıkanlar da sayılır. */
+export const tamirSayisi = (k: Kayit) => k.raf.reduce((a, b) => a + b.kac, 0) + k.pazar.biten;
 export const rutbe = (n: number) => RUTBE.filter((x) => n >= x).length - 1;
 export const gelenler = (n: number) => ODULLER.filter((o) => o.kac <= n).map((o) => o.id);
 export const yeniOdul = (n: number): OdulId | null => ODULLER.find((o) => o.kac === n)?.id ?? null;
