@@ -265,7 +265,6 @@ svg.dolu { fill: currentColor; stroke: none; fill-rule: evenodd; }
 .secim .dugme.ikinci { background-color: #FBF1DA; }
 #ev .uc { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 #ev .ilerle em { white-space: nowrap; }
-@media (max-width: 350px) { .dugme { padding: 6px 38px; font-size: 21px; } #ev .dugme { font-size: 24px; } #ev .uc { gap: 5px; } #ev .uc button { font-size: 13px; white-space: normal; padding: 6px 1px 4px; } #ev .ilerle span { font-size: 12px; letter-spacing: .06em; } #ev .ilerle em { font-size: 15px; } .usta .dugme { font-size: 21px; } .secim .dugme { font-size: 19px; } }
 
 /* Somun: basınca sıkılır */
 .kose { width: 52px; height: 52px; border-radius: 0; background: url(/ui/somun.svg) center / 52px no-repeat; box-shadow: none; filter: drop-shadow(0 3px 2px rgba(30,12,6,.4)); }
@@ -379,6 +378,8 @@ svg.dolu { fill: currentColor; stroke: none; fill-rule: evenodd; }
 .mal button.sahip { background: #FBF1DA; color: var(--emaye); box-shadow: inset 0 0 0 1.5px var(--emaye); }
 .mal button.takili { background: var(--damga); box-shadow: inset 0 0 0 2px var(--damga), inset 0 0 0 3px #FFF0D6; }
 .mal button[disabled] { background: none; color: #6A5238; box-shadow: inset 0 0 0 1.5px rgba(106,82,56,.5); }
+
+@media (max-width: 350px) { .dugme { padding: 6px 38px; font-size: 21px; } #ev .dugme { font-size: 24px; } #ev .uc { gap: 5px; } #ev .uc button { font-size: 13px; white-space: normal; padding: 6px 1px 4px; } #ev .ilerle span { font-size: 12px; letter-spacing: .06em; } #ev .ilerle em { font-size: 15px; } .usta .dugme { font-size: 21px; } .secim .dugme { font-size: 19px; } }
 
 /* Splash: brand/logo.py içindeki splash() ile aynı ölçüler */
 #splash { --e: min(100vw, 62vh); position: fixed; inset: 0; background: #86261A; overflow: hidden; transition: opacity .32s; z-index: 5; }
