@@ -28,7 +28,7 @@ Kullanıcıda:
 1. Yükleme Codemagic'ten yapılıyor (`codemagic.yaml`; Apple anahtarı orada "EmuFit ASC" adıyla kayıtlı). `emutamir_yayin` grubunda `REVENUECAT_IOS_KEY` girili. GitHub'daki `iOS TestFlight` akışı yedek; onun 8 secret'ı boş.
    - AdMob hesabı geçersiz trafik nedeniyle geçici askıda (25 Aralık 2026'da görüldü; süresi Google'ın e-postasında). Kimlikler girilmezse uygulama reklamsız derlenir. Askı kalkınca `ADMOB_APP_ID_IOS`, `ADMOB_REWARDED_IOS`, `ADMOB_INTERSTITIAL_IOS` aynı gruba eklenecek. Kendi reklamına tıklama, denemede test cihazı kullan. Reklam eklentisi gerçek birimi yalnız App Store kurulumunda açar; TestFlight'ta Google'ın test reklamı çıkar (`ReklamGuvenligi`, 101 sürümünde yok).
    - Codemagic'e uygulama eklendi; `com.emutamir.app` profili (`emutamir_appstore`, 15 Aralık 2027'ye kadar) oluşturuldu ve sertifikayla eşleşti. İlk derleme (1.0, 101; `35b4f78`, reklamsız) 25 Aralık 2026'da TestFlight'a yüklendi ve işlendi; iç test grubu `emugroup`.
-2. App Store Connect → sürüm sayfası → App Review Information: ad, soyad, telefon, e-posta. Boşken inceleme notu da kaydedilemiyor; oradaki not hâlâ eski, reklamlı hâli. Alanlar dolunca `magaza/metinler.md`'deki reklamsız not geçirilecek.
+2. 103'ü iPhone'da denemek. İletişim bilgileri girildi, inceleme notu reklamsız ve pazarlı hâliyle kaydedildi (27 Aralık 2026).
 
 App Store Connect'te yapılanlar (27 Aralık 2026): 32 mağaza görseli yüklendi, TR/EN açıklamalar reklamsız ve pazarlı hâliyle kaydedildi, gizlilik yanıtları yayınlandı. Üç aboneliğin açıklaması, inceleme görseli (`node arac/abonelik_cek.mjs`) ve notu reklamsıza çevrildi.
 
@@ -44,4 +44,4 @@ Sonra:
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-Kullanıcı iletişim bilgilerini girsin ve 103'ü iPhone'da denesin, bulduğu eksikleri düzelt.
+Kullanıcı 103'ü iPhone'da denesin, bulduğu eksikleri düzelt. "Gönder" derse abonelikleri sürüme ekle ve incelemeye yolla.
