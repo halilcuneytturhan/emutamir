@@ -168,6 +168,12 @@ export class Ses {
     this.ton(1370 + duzgun * 1100, 0.02 + duzgun * 0.03, 0.001, 0.08 + duzgun * 0.3);
   }
   /** Yapışkanın sökülüşü: çektikçe gelen kısa hışırtılar. */
+  /** Kuru çamur: çatlarken kısa ve tok, koparken çıtırtılı. */
+  catir(koptu: boolean): void {
+    this.patlat(520 + Math.random() * 160, 0.9, 0.42, 0.06);
+    this.ton(150 + Math.random() * 30, 0.26, 0.002, 0.08, 'triangle', 0, 84);
+    if (koptu) for (let i = 0; i < 4; i++) this.patlat(900 + Math.random() * 1700, 1.8, 0.16, 0.05 + i * 0.03);
+  }
   sok(hiz: number): void { this.patlat(1500 + hiz * 1900 + Math.random() * 500, 1.1, 0.07 + hiz * 0.13, 0.035); }
   koptu(): void { this.patlat(2600, 1, 0.3, 0.07); this.ton(420, 0.12, 0.002, 0.08, 'triangle', 0, 760); }
   hisirti(): void { this.patlat(900, 0.7, 0.12, 0.22); }

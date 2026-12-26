@@ -1,5 +1,6 @@
 /** Bir eşyanın ağı, kir gölgelendiricisi ve köpüğü. */
 import * as THREE from 'three';
+import { pazarMi } from '../esya/pazar';
 import type { Esya, VidaYeri } from '../esya/esya';
 import { rnk } from '../esya/kit';
 import type { KirId } from '../sim/istek';
@@ -40,6 +41,8 @@ export function resimDokusu(e: Esya): THREE.Texture {
   });
   t = dokuYap(c);
   t.flipY = false;
+  // Pazardan çıkan eşyanın sonu yok; eskilerin resmi atılır (gerekirse yeniden çizilir).
+  if (pazarMi(e.id)) { const p = [...resimOnbellek.keys()].filter(pazarMi); if (p.length > 24) { resimOnbellek.get(p[0])!.dispose(); resimOnbellek.delete(p[0]); } }
   resimOnbellek.set(e.id, t);
   return t;
 }

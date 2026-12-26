@@ -1,13 +1,16 @@
 import { enHikaye } from './hikaye';
+import { enPazar } from './pazar';
 import type { Metin } from './tr';
 
 /** İngilizcesi çeviri değil: tutmayan şakalar baştan yazıldı. */
 const en: Metin = {
   ...enHikaye,
+  pz: enPazar,
   dilKodu: 'en-GB',
-  islem: { sokme: 'Peel the labels', cekic: 'Knock out the dents', kazima: 'Scrape it', kopuk: 'Lather up', yikama: 'Rinse', vida: 'Tighten the screws', takma: 'Fit the part', boya: 'Paint', parlatma: 'Polish' },
-  onceAlet: { sokme: 'Labels come off first.', cekic: 'The dents go first.', kazima: 'Scraping comes first.', kopuk: 'Soap comes next.', yikama: 'Rinse it first.', vida: 'Screws come next.', takma: 'The part goes in first.', boya: 'Paint comes next.', parlatma: 'Cloth comes next.' },
+  islem: { kabuk: 'Crack the shell', sokme: 'Peel the labels', cekic: 'Knock out the dents', kazima: 'Scrape it', kopuk: 'Lather up', yikama: 'Rinse', vida: 'Tighten the screws', takma: 'Fit the part', boya: 'Paint', parlatma: 'Polish' },
+  onceAlet: { kabuk: 'The shell comes off first.', sokme: 'Labels come off first.', cekic: 'The dents go first.', kazima: 'Scraping comes first.', kopuk: 'Soap comes next.', yikama: 'Rinse it first.', vida: 'Screws come next.', takma: 'The part goes in first.', boya: 'Paint comes next.', parlatma: 'Cloth comes next.' },
   ogret: {
+    kabuk: 'Tap the mud and it breaks away',
     sokme: 'Grab the label and pull',
     cekic: 'Tap the dent a few times',
     kazima: 'Rub your finger over the rust',
@@ -122,7 +125,7 @@ const en: Metin = {
   ustaAlt: 'You may as well have your own key.',
   ustaMadde: [
     ['No ads in the shop', 'None at all.'],
-    ['Unlimited repairs', 'No more one a day.'],
+    ['Unlimited repairs', 'No more one a day, on the bench or at the market.'],
     ['A new crate every week', '8 crates of three are packed, one opens each week.'],
     ['The brass tool set', 'Wider heads, quicker work.'],
     ['Shop decorations', 'Wall colours, string lights and a sleeping cat.'],

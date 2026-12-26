@@ -51,6 +51,9 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - `Oyun.ileri` tek "devam" düğmesidir (ana sayfa, raf, eşya kartı): yarım işe döner ya da sıradaki müşteriyi çağırır. Yarım iş varken de raf gezilebilir.
 - Parlak yüzeyde keskin sırt yansımayı kırar: ince kabartma, ağın birkaç köşesine yayılacak kadar yumuşak olmalı (`test/parlatma.test.ts`). Vidalar yüzeye kendiliğinden oturur (`sim/vidaYeri.ts`).
 - Etiket (`sokme`, 11 eşya) ve göçük (`cekic`, 9 eşya) yerleri elle yazılmaz: `sim/yerBul.ts` tohumdan bulur, her gelişte başka yerdedir. Bu işler eşyaya eklenirken başka bir iş çıkarıldı (köpük ya da vida); eşyalar aynı sırayla ilerlemesin. Köpüksüz eşyada su isi doğrudan söker (`Kir.kopuklu`). Göçük köşe gölgelendiricisinde çöker (`GOCUK_BAS`), etiketi `sahne/etiket.ts` kıvırır. İşlerin sırası `SIRA`; yarım iş kayıtta adıyla da durur (`YarimIs.islem`).
+- Bit Pazarı (`src/esya/pazar.ts`, `sim/pazar.ts`, `sahne/pazar.ts`, metinler `metin/pazar.ts`): üç eşyadan sonra ana sayfadan açılır. Ne olduğu belli olmayan çamurlu topak alınır, kabuğu tokmakla kırılır (`kabuk` işi, `sim/kabuk.ts`, `sahne/kabuk.ts`), tamir edilir, rafa konur ya da pazarlıkla Hikmet'e satılır. 50 tür, 170 biçim (`pazar.ts` ve `pazar2.ts`). Bütün türler bir kez çıkmadan hiçbiri yinelenmez; yinelenen başka biçim ve renkte gelir (nadir gümüş, %8, aynı biçime denk gelebilir).
+- Pazar eşyasının kimliği her şeyini söyler: `pz_<tür>_<kaçıncı>_<tohum>`; `esyaBul` ikisini de çözer. Yeni tür listenin sonuna eklenir; sıra, biçim sayısı ya da renk hesabı değişirse oyuncunun rafındaki eşya değişir. Hepsi `/arac/pazar.html`de adlarıyla görünür; defter resimlerini `arac/kucuk.cjs` çizer.
+- Pazar eşyaları `k.pazar.raf`ta durur, `k.raf`a girmez (koleksiyon, günün işi ve koliler ondan türer). Tamir sayısına girerler. Ücretsiz günde bir topak, Usta Kart'ta sınırsız; müşterilerin günlük hakkından yemez, reklam yeri değildir. Akçe yalnız tamirle kazanılır, gerçek parayla satılmaz; leğen ve alet sapı alır (`MALLAR`).
 - Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
 - Henüz gerçek iPhone'da denenmedi: kare hızı, açılış süresi (hedef 2,5 sn), ses ve titreşim cihazda ayarlanacak.
 
@@ -61,6 +64,7 @@ Süre, can, puan cezası ve başarısızlık yok. Bir eşya 2-4 dakika sürer; y
 ### İşlemler (her eşya 4-6 tanesini kullanır)
 | İşlem | Hareket | Geri bildirim |
 |---|---|---|
+| Kabuk kırma (yalnız pazar) | dokun (tokmak) | çatlayıp dökülen çamur, kuru çatırtı |
 | Pas kazıma | sürt | pul pul dökülen parçacık, tırtıklı titreşim |
 | Köpük | sür | kabaran köpük |
 | Yıkama | bas ve gezdir | akan kirli su, giderek berraklaşır |

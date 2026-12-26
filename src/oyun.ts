@@ -2,13 +2,17 @@
 import * as THREE from 'three';
 import { Arayuz, type Misafir } from './arayuz/arayuz';
 import type { Esya } from './esya/esya';
-import { BOYALI, ESYALAR, ICERIK, MUSTERI, type Musteri } from './esya/hepsi';
-import { istekMetni, metin } from './metin/metin';
+import { kimlikOku } from './esya/pazar';
+import { BOYALI, ICERIK, MUSTERI, type Musteri } from './esya/hepsi';
+import { esyaBul, pazarMi } from './esya/bul';
+import { esyaYazi, istekMetni, metin } from './metin/metin';
 import { Alet, KESIM, UZAK, type AletIslem } from './sahne/aletler';
 import { inceGurultu, isikLekesi, parilti } from './sahne/dokular';
 import { Dukkan, DUVAR_Z, RAF_SAYFA, rafYeri } from './sahne/dukkan';
 import { Emu } from './sahne/emu';
 import { boyali, EsyaGorunum, esyaGeometrisi, rafCami, rafMalzemesi, resimDokusu } from './sahne/esyaGorunum';
+import { Kabuk } from './sahne/kabuk';
+import { PazarYeri } from './sahne/pazar';
 import { ODUL_YER, Oduller } from './sahne/oduller';
 import { ortamHaritasi } from './sahne/ortam';
 import { Havuz, Isilti } from './sahne/parcacik';
@@ -18,25 +22,28 @@ import { Adetli, elisiOku, elisiYaz, Takma, Vidalama } from './sim/elisi';
 import { acikYeni, basladi, ekHakKalan, ekHakVer, esyaDurumu, gunDoldu, koliBaslat, sandikBitti, tarihYaz, teklifZamani } from './sim/erisim';
 import type { OdulSonucu } from './reklam';
 import { erkenIsi, erkenVer, gelecek, gununIsi, RENK, type Gelecek, type Istek, type KirId } from './sim/istek';
-import { elle, fircali, type FircaIslem, type Islem } from './sim/islem';
+import { KABUK_PARCA } from './sim/kabuk';
+import { malBul, malSec, pazarAcik, pazarRafa, sat, teklifler, tezgah, topakAl, topakHakki, type MalId } from './sim/pazar';
+import { aracOf, elle, fircali, type FircaIslem, type Islem } from './sim/islem';
 import { yarinki } from './sim/haber';
 import { gelenler, rutbe, RUTBE, sonrakiOdul, tamirSayisi, yeniOdul, type OdulId } from './sim/ilerleme';
-import { b64Oku, b64Yaz, rafaKoy, type Kayit } from './sim/kayit';
+import { b64Oku, b64Yaz, rafaKoy, type BitenEsya, type Kayit } from './sim/kayit';
 import { IPUCU, Kir, type Kopan } from './sim/kir';
 import { vidaBoy } from './sim/vidaYeri';
 import { bosYon, ornekler } from './sim/aletYeri';
 import type { Yer } from './sim/yerBul';
 import { Yuzey, type V3 } from './sim/yuzey';
 
-type Hal = 'bos' | 'gelis' | 'dert' | 'dukkan' | 'tezgah' | 'karsi' | 'teslim' | 'rafaGit' | 'raf' | 'detay' | 'odul';
+type Hal = 'bos' | 'gelis' | 'dert' | 'dukkan' | 'tezgah' | 'karsi' | 'teslim' | 'rafaGit' | 'raf' | 'detay' | 'odul' | 'pazar';
 interface Bakis { hedef: [number, number, number]; egim: number; en: number; boy: number }
 
-const BAKIS: Record<'ev' | 'dukkan' | 'tezgah' | 'karsi' | 'raf' | 'detay', Bakis> = {
+const BAKIS: Record<'ev' | 'dukkan' | 'tezgah' | 'karsi' | 'raf' | 'detay' | 'pazar', Bakis> = {
   ev: { hedef: [0, 2.35, -1.6], egim: 0.12, en: 5.1, boy: 9.3 },
   dukkan: { hedef: [0, 3.0, -1.6], egim: 0.12, en: 5.1, boy: 9 },
   tezgah: { hedef: [0, 1.95, 0], egim: 0.2, en: 2.95, boy: 5.6 },
   karsi: { hedef: [0, 1.6, 0], egim: 0.18, en: 2.75, boy: 5.4 },
   raf: { hedef: [0, 7.1, DUVAR_Z + 0.5], egim: 0.03, en: 5.0, boy: 6 },
+  pazar: { hedef: [0, 2.2, -1.0], egim: 0.16, en: 5.2, boy: 9.7 },
   detay: { hedef: [0, 7.0, 0], egim: 0.12, en: 2.8, boy: 5.4 },
 };
 const TEZGAH_YER = new THREE.Vector3(-0.05, 1.78, 0.15);
@@ -57,6 +64,8 @@ const asilRenk = (e: Esya) => new THREE.Color(...e.yamalar.find((y) => y.malzeme
 
 /** Müşterinin elindeki eşyanın boyu ve müşterinin uzayındaki yüksekliği. */
 const TASIMA_BOY = 0.72, TASIMA_Y = 1.62;
+/** Aynı topak tezgâhta ve pazarda aynı biçimdedir. */
+const topakTohumu = (id: string) => kimlikOku(id)?.tohum ?? 1;
 /** Leğende duran eşyanın merkezi; altı tabana değer. */
 const legende = (e: Esya) => new THREE.Vector3(0, 0.06 + e.merkez[1] - e.alt, 0.15);
 /** Rafta komşusuna değmeyecek boy. */
@@ -65,7 +74,7 @@ function rafBoy(e: Esya): number {
   return Math.min(0.56, 1.04 / w, 0.98 / e.boyut[1]);
 }
 /** Oyunun açtığı ama kendi çizmediği sayfalar. */
-export interface Sayfalar { dukkan(): void; koliler(): void; usta(): void; gunDoldu(istenen?: string): void; odulVar(): boolean; odul(): Promise<OdulSonucu> }
+export interface Sayfalar { dukkan(): void; koliler(): void; usta(): void; gunDoldu(istenen?: string): void; defter(): void; mallar(): void; odulVar(): boolean; odul(): Promise<OdulSonucu> }
 
 interface Sizinti { p: V3; n: V3; hiz: number; omur: number }
 
@@ -76,6 +85,12 @@ export class Oyun {
   private readonly dukkan: Dukkan;
   private readonly oduller: Oduller;
   private readonly emu = new Emu();
+  private readonly aletG = new THREE.Group();
+  private readonly pazar: PazarYeri;
+  private kabuk: Kabuk | null = null;
+  private kirma = new Adetli(0);
+  /** Raftan satışa indirilen pazar eşyası. */
+  private raftan = false;
   private readonly aletler = {} as Record<AletIslem, Alet>;
   private readonly ince = inceGurultu();
   private readonly pullar: Havuz;
@@ -202,9 +217,10 @@ export class Oyun {
 
     this.dukkan = new Dukkan(this.hareketAz);
     this.oduller = new Oduller(this.hareketAz, () => metin.dilKodu);
-    s.add(this.dukkan.g, this.oduller.g, this.emu.g);
+    this.pazar = new PazarYeri(this.ince);
+    s.add(this.dukkan.g, this.oduller.g, this.emu.g, this.aletG, this.pazar.g);
     (['kazima', 'kopuk', 'yikama', 'cekic', 'boya', 'vida', 'parlatma'] as AletIslem[]).forEach((i, n) => {
-      this.aletler[i] = new Alet(i, -1.8 + n * 0.6, 4.42, DUVAR_Z + 0.1, s);
+      this.aletler[i] = new Alet(i, -1.8 + n * 0.6, 4.42, DUVAR_Z + 0.1, this.aletG);
     });
 
     this.titret(k.ayar.titresim);
@@ -308,11 +324,28 @@ export class Oyun {
     this.k.usta = v;
     const koli = koliBaslat(this.k, ICERIK, v, this.bugun);
     if (once !== v || koli) this.kaydet(this.k);
-    for (const a of Object.values(this.aletler)) a.altin(v);
+    this.donat();
     this.susle();
+    if (once !== v && this.hal === 'pazar') this.pazarSoz();
     if (once !== v && this.hal === 'dukkan' && !this.k.is) this.bosDukkan();
   }
   susle(): void { this.dukkan.susle(this.k.usta ? this.k.sus : null); }
+
+  /** Pazardan alınan leğen ve sap rengi. */
+  private donat(): void {
+    const p = this.k.pazar;
+    for (const a of Object.values(this.aletler)) a.giy(this.k.usta, malBul(p.sap)?.renk ?? null);
+    this.dukkan.legenKur(p.legen);
+  }
+  malAl(id: MalId): boolean {
+    const once = this.k.pazar.para;
+    if (!malSec(this.k, id)) return false;
+    if (once !== this.k.pazar.para) this.ses.imza('kasa'); else this.ses.tak();
+    this.donat();
+    this.kaydet(this.k);
+    if (this.hal === 'pazar') this.arayuz.paraGoster(metin.pz.para(this.k.pazar.para));
+    return true;
+  }
 
   /** Koliler sayfasından seçilen eşya. */
   esyaGelsin(id: string): void {
@@ -377,7 +410,10 @@ export class Oyun {
   }
 
   private siradaki(): Gelecek | null { return gelecek(this.k, ICERIK, BOYALI, this.k.usta, this.bugun); }
-  private get kim(): Musteri { return this.istek?.kim ?? MUSTERI[this.esyaId]; }
+  private get kim(): Musteri { return this.istek?.kim ?? MUSTERI[this.esyaId] ?? 'hikmet'; }
+  private get arac(): AletIslem | null { return this.islem && !elle(this.islem) ? aracOf(this.islem) : null; }
+  /** Raftaki her şey: müşterilerin bıraktıkları, sonra pazardan çıkanlar. */
+  private get rafL(): BitenEsya[] { return [...this.k.raf, ...this.k.pazar.raf.map((b) => ({ ...b, kac: 1 }))]; }
 
   private yeniTohum(): number { return 1 + Math.floor(Math.random() * 1e9); }
 
@@ -386,7 +422,7 @@ export class Oyun {
     if (!y) {
       // Atlas birkaç megabayt; yalnız son ikisi elde tutulur.
       if (this.yuzeyler.size > 1) this.yuzeyler.delete(this.yuzeyler.keys().next().value!);
-      this.yuzeyler.set(id, (y = new Yuzey(ESYALAR[id].yamalar)));
+      this.yuzeyler.set(id, (y = new Yuzey(esyaBul(id).yamalar)));
     }
     return y;
   }
@@ -394,11 +430,13 @@ export class Oyun {
   private esyaKur(id: string, tohum: number, adim: number, veri: string | null, istek: Istek | null = null): void {
     // Raftaki eşya son boyandığı renktedir; istek varsa üstüne yenisi gelir.
     const eski = this.k.raf.find((b) => b.esya === id)?.renk, renk = istek?.renk ?? eski;
-    const e = boyali(ESYALAR[id], renk ? RENK[renk] : null), kir = new Kir(this.yuzey(id), tohum);
+    const e = boyali(esyaBul(id), renk ? RENK[renk] : null), kir = new Kir(this.yuzey(id), tohum);
     if (this.g) this.g.yokEt();
+    this.kabuk?.yokEt();
+    this.kabuk = null;
     this.hazir = '';
     this.istek = istek;
-    this.g = new EsyaGorunum(e, kir, this.ince, { eskiRenk: istek?.renk ? (eski ? RENK[eski] : asilRenk(ESYALAR[id])) : null, kir: istek?.kir ?? null });
+    this.g = new EsyaGorunum(e, kir, this.ince, { eskiRenk: istek?.renk ? (eski ? RENK[eski] : asilRenk(esyaBul(id))) : null, kir: istek?.kir ?? null });
     this.g.grup.rotation.order = 'XYZ';
     this.esyaId = id;
     this.yaw = e.durus;
@@ -420,6 +458,12 @@ export class Oyun {
     this.takma = new Takma(e.parcalar.length, eli('takma', e.parcalar.length));
     this.sokme = new Adetli(this.g.etiket.length, eli('sokme', this.g.etiket.length));
     this.cekic = new Adetli(this.g.gocukler.length, eli('cekic', this.g.gocukler.length));
+    this.kirma = new Adetli(l.includes('kabuk') ? KABUK_PARCA : 0, eli('kabuk', KABUK_PARCA));
+    this.dagil = false;
+    if (i === 'kabuk') {
+      if (!this.kabuk) { this.kabuk = new Kabuk(e, topakTohumu(e.id), this.ince, this.sahne); this.g.grup.add(this.kabuk.grup); }
+      this.kabuk.goster(this.kirma.pay);
+    } else if (this.kabuk) this.kabuk.grup.visible = false;
     this.sokme.pay.forEach((p, n) => { if (p === 1) this.g.etiket[n].sokuk(); });
     this.g.gocukGoster(this.cekic.pay);
     this.tutulan = -1;
@@ -440,7 +484,7 @@ export class Oyun {
   }
 
   private get oran(): number {
-    return this.islem === 'vida' ? this.vidalama.oran : this.islem === 'takma' ? this.takma.oran : this.islem === 'sokme' ? this.sokme.oran : this.islem === 'cekic' ? this.cekic.oran : this.g.kir.oran;
+    return this.islem === 'kabuk' ? this.kirma.oran : this.islem === 'vida' ? this.vidalama.oran : this.islem === 'takma' ? this.takma.oran : this.islem === 'sokme' ? this.sokme.oran : this.islem === 'cekic' ? this.cekic.oran : this.g.kir.oran;
   }
 
   private esyaKoy(p: THREE.Vector3, hemen = false, boy = 1): void {
@@ -460,6 +504,7 @@ export class Oyun {
       rutbe: metin.rutbeler[rutbe(say)], esya: metin.esyaSayisi(n, t), oran: s ? s.oran : 1,
       sonraki: s ? metin.odulKalan(s.kalan, metin.odul[s.id][0]) : metin.odulTamam, dukkan: () => this.sayfalar.dukkan(),
       misafir: this.misafir(),
+      pazar: { acik: pazarAcik(k), yeni: !k.is && topakHakki(k, k.usta, this.bugun), is: () => this.pazaraGit() },
       raf: () => this.rafaBak(), koli: () => this.sayfalar.koliler(), usta: () => this.sayfalar.usta(),
     });
   }
@@ -621,7 +666,7 @@ export class Oyun {
     this.yakinlik = 1;
     this.esyaKoy(TEZGAH_YER);
     if (i === 'vida') this.vidayaDon();
-    else if (i === 'sokme' || i === 'cekic') this.yereDon();
+    else if (i === 'sokme' || i === 'cekic' || i === 'kabuk') this.yereDon();
     else if (i === 'takma') { this.parcaYer.set(2.6, 0.7, 1.3); this.yuvayaDon(); } else this.cevirHedef(this.g.esya.durus, 0.28);
     this.bakisKur(this.bakis);
   }
@@ -646,6 +691,12 @@ export class Oyun {
     this.adimKur(is.adim);
     if (is.adim < l.length) {
       this.adimGoster();
+      if (biten === 'kabuk') {
+        const { imza } = this.g.esya;
+        this.arayuz.notGoster(metin.pz.cikan(esyaYazi(this.esyaId).ad), 3200);
+        this.ogretT = -3.2;
+        this.sonra(0.5, () => this.ses.imza(imza));
+      }
     } else {
       this.arayuz.metreGoster(null);
       this.arayuz.geriGoster(false);
@@ -672,7 +723,9 @@ export class Oyun {
     this.cevirHedef(this.g.esya.durus, 0.3);
     this.arayuz.karsilastir(true);
     this.arayuz.geriGoster(false);
-    this.arayuz.dugmeler({ yazi: metin.teslim, is: () => this.teslim() });
+    if (pazarMi(this.esyaId)) {
+      this.arayuz.dugmeler({ yazi: metin.pz.satHikmet, ikinci: true, is: () => { this.raftan = false; this.teslim(); } }, { yazi: metin.rafa, is: () => { this.arayuz.karsilastir(false); this.rafaKoy(); } });
+    } else this.arayuz.dugmeler({ yazi: metin.teslim, is: () => this.teslim() });
   }
 
   private teslim(): void {
@@ -687,6 +740,7 @@ export class Oyun {
   }
 
   private tesekkur(): void {
+    if (pazarMi(this.esyaId)) { this.pazarlik(0); return; }
     this.hal = 'bos';
     this.emu.soyle(1.9);
     this.ses.emu(this.emu.ses);
@@ -698,13 +752,13 @@ export class Oyun {
     this.arayuz.soyle('', null);
     this.arayuz.dugmeler();
     this.emu.git();
-    const id = this.esyaId, boy = rafBoy(ESYALAR[id]);
-    const b = rafaKoy(this.k, id, this.g.kir.tohum, this.bugun, this.istek ?? undefined);
+    const id = this.esyaId, boy = rafBoy(esyaBul(id));
+    if (pazarMi(id)) pazarRafa(this.k, id, this.g.kir.tohum, this.bugun); else rafaKoy(this.k, id, this.g.kir.tohum, this.bugun, this.istek ?? undefined);
     if (this.istek?.renk) this.raftanSil(id);
     koliBaslat(this.k, ICERIK, this.k.usta, this.bugun);
     this.kaydet(this.k);
     this.isBitti = true;
-    const sira = this.k.raf.indexOf(b);
+    const sira = this.rafL.findIndex((b) => b.esya === id);
     this.sayfa = Math.floor(sira / RAF_SAYFA);
     this.rafDiz();
     this.rafAg.get(id)!.visible = false;
@@ -745,7 +799,7 @@ export class Oyun {
   private rafaBak(): void {
     if (this.hal === 'gelis' || this.hal === 'dert') return;
     this.hal = 'raf';
-    this.arayuz.notGoster(this.k.raf.length ? metin.rafIpucu : null, 2600);
+    this.arayuz.notGoster(this.rafL.length ? metin.rafIpucu : null, 2600);
     this.sayfaDugme();
     this.arayuz.kartGoster(null);
     this.arayuz.karsilastir(false);
@@ -754,14 +808,14 @@ export class Oyun {
   }
 
   private sayfaDugme(): void {
-    const son = Math.floor(Math.max(0, this.k.raf.length - 1) / RAF_SAYFA), l: { yazi: string; ikinci?: boolean; is: () => void }[] = [];
+    const son = Math.floor(Math.max(0, this.rafL.length - 1) / RAF_SAYFA), l: { yazi: string; ikinci?: boolean; is: () => void }[] = [];
     if (this.sayfa > 0) l.push({ yazi: metin.onceki, ikinci: true, is: () => this.sayfaCevir(-1) });
     if (this.sayfa < son) l.push({ yazi: metin.sonrakiRaf, ikinci: true, is: () => this.sayfaCevir(1) });
     this.arayuz.dugmeler(...l, { yazi: this.ileriYazi(), is: () => this.ileri() });
   }
   private sayfaCevir(y: number): void {
     const n = this.sayfa + y;
-    if (this.hal !== 'raf' || n < 0 || n > Math.floor((this.k.raf.length - 1) / RAF_SAYFA)) return;
+    if (this.hal !== 'raf' || n < 0 || n > Math.floor((this.rafL.length - 1) / RAF_SAYFA)) return;
     this.sayfa = n;
     this.ses.hisirti();
     this.rafDiz();
@@ -769,14 +823,14 @@ export class Oyun {
   }
 
   private detay(id: string): void {
-    const b = this.k.raf.find((x) => x.esya === id)!, m = metin.esya[id], boy = rafBoy(ESYALAR[id]);
+    const b = this.rafL.find((x) => x.esya === id)!, m = esyaYazi(id), boy = rafBoy(esyaBul(id)), q = kimlikOku(id);
     if (this.k.is) this.isKalkti = true;
     this.hal = 'detay';
     this.ses.tak();
     titresim.vur();
     if (this.esyaId !== id || this.islem || this.istek) this.esyaKur(id, b.tohum, 99, null);
-    this.arayuz.dugmeler({ yazi: this.ileriYazi(), is: () => this.ileri() });
-    this.sonra(0.7, () => { if (this.hal === 'detay' && this.esyaId === id) this.ses.imza(ESYALAR[id].imza); });
+    this.arayuz.dugmeler(...(q ? [{ yazi: metin.pz.satHikmet, ikinci: true, is: () => this.raftanSat() }] : []), { yazi: this.ileriYazi(), is: () => this.ileri() });
+    this.sonra(0.7, () => { if (this.hal === 'detay' && this.esyaId === id) this.ses.imza(esyaBul(id).imza); });
     const a = this.rafAg.get(id)!;
     a.visible = false;
     this.esyaKoy(a.position, true, boy);
@@ -788,7 +842,7 @@ export class Oyun {
     this.arayuz.notGoster(null);
     this.arayuz.karsilastir(true, true);
     const t = b.tarih ? new Date(`${b.tarih}T12:00`).toLocaleDateString(metin.dilKodu, { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-    this.arayuz.kartGoster({ ad: m[0], hikaye: m[5], alt: [metin.musteri[MUSTERI[id]], b.renk && metin.renk[b.renk], t, metin.kacKez(b.kac)].filter(Boolean).join('  ·  ') });
+    this.arayuz.kartGoster({ ad: m.ad, hikaye: m.hikaye, alt: (q ? [q.nadir ? metin.pz.nadir : metin.pz.pazardan, q.nadir ? '' : q.metal ? metin.pz.metal[q.metal] : metin.renk[q.renk], t] : [metin.musteri[MUSTERI[id]], b.renk && metin.renk[b.renk], t, metin.kacKez(b.kac)]).filter(Boolean).join('  ·  ') });
   }
 
   private geriDon(): void {
@@ -804,6 +858,7 @@ export class Oyun {
       this.bakisKur(BAKIS.raf);
       this.sonra(0.5, () => { a.visible = true; this.g.grup.visible = false; this.ses.tok(); this.rafaBak(); });
     } else if (this.hal === 'raf') this.bosDukkan();
+    else if (this.hal === 'pazar') this.pazardanCik(() => this.bosDukkan());
     else if (this.hal === 'dert') {
       this.arayuz.soyle('', null);
       this.emu.git();
@@ -832,7 +887,7 @@ export class Oyun {
     const is = this.k.is;
     if (!is || this.hal !== 'tezgah' || is.adim >= this.g.esya.islemler.length || this.oran === 0) return;
     is.islem = this.islem!;
-    is.veri = this.islem === 'vida' ? elisiYaz(this.vidalama.tur) : this.islem === 'takma' ? elisiYaz(this.takma.tamam) : this.islem === 'sokme' ? elisiYaz(this.sokme.pay) : this.islem === 'cekic' ? elisiYaz(this.cekic.pay) : b64Yaz(this.g.kir.sakla());
+    is.veri = this.islem === 'kabuk' ? elisiYaz(this.kirma.pay) : this.islem === 'vida' ? elisiYaz(this.vidalama.tur) : this.islem === 'takma' ? elisiYaz(this.takma.tamam) : this.islem === 'sokme' ? elisiYaz(this.sokme.pay) : this.islem === 'cekic' ? elisiYaz(this.cekic.pay) : b64Yaz(this.g.kir.sakla());
     this.kayitT = 0;
     this.kaydet(this.k);
   }
@@ -840,7 +895,7 @@ export class Oyun {
   // --- Raf ----------------------------------------------------------------
 
   private rafKonum(sira: number, id: string): THREE.Vector3 {
-    const p = rafYeri(sira % RAF_SAYFA), e = ESYALAR[id];
+    const p = rafYeri(sira % RAF_SAYFA), e = esyaBul(id);
     p.y += (e.merkez[1] - e.alt) * rafBoy(e);
     p.x += 0.02;
     return p;
@@ -856,11 +911,12 @@ export class Oyun {
   }
 
   private rafDiz(): void {
-    const l = this.k.raf.slice(this.sayfa * RAF_SAYFA, (this.sayfa + 1) * RAF_SAYFA).map((b) => b.esya);
+    const hepsi = this.rafL, l = hepsi.slice(this.sayfa * RAF_SAYFA, (this.sayfa + 1) * RAF_SAYFA).map((b) => b.esya);
     for (const id of [...this.rafAg.keys()]) if (!l.includes(id)) this.raftanSil(id);
     l.forEach((id, i) => {
-      if (this.rafAg.has(id)) return;
-      const renk = this.k.raf.find((b) => b.esya === id)!.renk, e = boyali(ESYALAR[id], renk ? RENK[renk] : null), a = new THREE.Mesh(esyaGeometrisi(e, null, 0.42, false), rafMalzemesi(resimDokusu(e)));
+      const v = this.rafAg.get(id);
+      if (v) { v.position.copy(this.rafKonum(i, id)); return; }
+      const renk = hepsi.find((b) => b.esya === id)!.renk, e = boyali(esyaBul(id), renk ? RENK[renk] : null), a = new THREE.Mesh(esyaGeometrisi(e, null, 0.42, false), rafMalzemesi(resimDokusu(e)));
       for (const c of e.camlar) a.add(new THREE.Mesh(esyaGeometrisi({ ...e, yamalar: [c.yama] }, null, 0.6, true), rafCami(c.renk)));
       a.scale.setScalar(rafBoy(e));
       a.rotation.y = e.durus;
@@ -916,7 +972,7 @@ export class Oyun {
   }
   /** Sıradaki etiket ya da göçük; `yakin` verilirse önce göze bakanlar. */
   private yerler(): { l: Yer[]; pay: number[] } {
-    return this.islem === 'sokme' ? { l: this.g.etiket.map((e) => e.yer), pay: this.sokme.pay } : { l: this.g.gocukler, pay: this.cekic.pay };
+    return this.islem === 'kabuk' ? { l: this.kabukYer, pay: this.kirma.pay } : this.islem === 'sokme' ? { l: this.g.etiket.map((e) => e.yer), pay: this.sokme.pay } : { l: this.g.gocukler, pay: this.cekic.pay };
   }
   private yereDon(): void {
     const { l, pay } = this.yerler();
@@ -1014,7 +1070,8 @@ export class Oyun {
   private get pay(): number { return this.imlec.dokunma ? 24 : 0; }
 
   private vur(x: number, y: number): THREE.Intersection | null {
-    return this.isinKur(x, y).intersectObject(this.g.vekil, false)[0] ?? null;
+    const i = this.isinKur(x, y);
+    return (this.islem === 'kabuk' && this.kabuk && i.intersectObjects(this.kabuk.duran, false)[0]) || (i.intersectObject(this.g.vekil, false)[0] ?? null);
   }
 
   private bas(e: PointerEvent): void {
@@ -1031,9 +1088,9 @@ export class Oyun {
     else if (this.hal === 'tezgah' && this.bitisT < 0) {
       const v = this.vur(e.clientX, e.clientY - this.pay) ?? this.vur(e.clientX, e.clientY), is = this.islem!;
       if (this.isTutar(e.clientX, e.clientY, !!v)) {
-        if (elle(is)) { this.ses.tuttu(); titresim.tik(); } else if (!this.eldeki) this.aletAl(is);
+        if (elle(is)) { this.ses.tuttu(); titresim.tik(); } else if (!this.eldeki) this.aletAl(this.arac!);
         if (is === 'sokme') this.tutulan = this.yerSec(e.clientX, e.clientY, 120);
-        if (is === 'cekic' && this.vurT > 0.12) this.vur0();
+        if ((is === 'cekic' || is === 'kabuk') && this.vurT > 0.12) this.vur0();
         this.kip = 'is';
         this.donus = null;
         this.yawHiz = this.pitchHiz = 0;
@@ -1043,7 +1100,7 @@ export class Oyun {
       const l = Object.values(this.aletler), h = this.isinKur(e.clientX, e.clientY).intersectObjects(l.map((a) => a.hedef), false)[0];
       if (h) {
         const a = l.find((q) => q.hedef === h.object)!;
-        if (a.islem === is) { if (this.eldeki !== a.islem) this.aletAl(a.islem); } else if (this.eldeki !== a.islem) {
+        if (a.islem === this.arac) { if (this.eldeki !== a.islem) this.aletAl(a.islem); } else if (this.eldeki !== a.islem) {
           a.uyar();
           this.arayuz.notGoster(metin.onceAlet[is], 1500);
         }
@@ -1060,6 +1117,7 @@ export class Oyun {
       return !!p && Math.hypot(p.x - x, p.y - y) < 105;
     }
     if (this.islem === 'sokme') return this.yerSec(x, y, 120) >= 0;
+    if (this.islem === 'kabuk') return this.kirma.sira >= 0 && (vurdu || this.yerSec(x, y, 90) >= 0);
     if (this.islem === 'cekic') return this.cekic.sira >= 0 && (vurdu || this.yerSec(x, y, 90) >= 0);
     if (this.islem === 'vida') {
       const v = this.g.vidaYeri[this.vidalama.sira], p = v && this.ekran(this.dunyaNokta(v.yer));
@@ -1120,6 +1178,9 @@ export class Oyun {
     } else if (this.hal === 'raf') {
       const h = i.intersectObjects([...this.rafAg.values()].filter((a) => a.visible), false)[0];
       if (h) this.detay(h.object.userData.id as string);
+    } else if (this.hal === 'pazar') {
+      const h = i.intersectObjects(this.pazar.hedefler, false)[0];
+      if (h) this.topakSec(h.object.userData.topak as number);
     }
   }
 
@@ -1135,7 +1196,7 @@ export class Oyun {
   /** Sağ alttaki yuva: aleti bırakır ya da geri alır. */
   private yuvaBas(): void {
     if (this.hal !== 'tezgah' || !this.yuvaAcik) return;
-    if (!this.eldeki) this.aletAl(this.islem as AletIslem);
+    if (!this.eldeki) this.aletAl(this.arac!);
     else { this.ses.tak(); titresim.vur(); }
     this.birakti = !this.birakti;
     this.arayuz.elGoster(null);
@@ -1152,7 +1213,7 @@ export class Oyun {
     this.bakisKur(this.bakis);
   }
   private get yuvaAcik(): boolean {
-    return this.hal === 'tezgah' && !!this.islem && !elle(this.islem) && this.bitisT < 0 && !this.g.kir.tamamlaniyor && (this.islem !== 'vida' || this.vidalama.sira >= 0) && (this.islem !== 'cekic' || this.cekic.sira >= 0);
+    return this.hal === 'tezgah' && !!this.islem && !elle(this.islem) && this.bitisT < 0 && !this.g.kir.tamamlaniyor && (this.islem !== 'vida' || this.vidalama.sira >= 0) && (this.islem !== 'cekic' || this.cekic.sira >= 0) && (this.islem !== 'kabuk' || this.kirma.sira >= 0);
   }
 
   private ogren(s: string): void {
@@ -1364,21 +1425,21 @@ export class Oyun {
     let ne: keyof typeof metin.ogret | null = null;
     if (i === 'kazima' && !k.includes('kazima')) { if (this.oran > 0.05) this.ogren('kazima'); else ne = 'kazima'; } else if (i === 'takma' && !k.includes('takma')) ne = 'takma';
     else if (i === 'sokme') { if (!k.includes('sokme')) ne = 'sokme'; } else if (i !== 'takma' && adim > 0 && !this.eldeki && !k.includes('alet')) ne = 'alet';
-    else if ((i === 'vida' || i === 'boya' || i === 'cekic') && !k.includes(i)) { if (this.oran > 0.25) this.ogren(i); else ne = i; } else if (fircali(i) && !k.includes('birak') && this.oran > 0.12) ne = this.birakti ? 'cevir' : 'birak';
+    else if ((i === 'vida' || i === 'boya' || i === 'cekic' || i === 'kabuk') && !k.includes(i)) { if (this.oran > 0.25) this.ogren(i); else ne = i; } else if (fircali(i) && !k.includes('birak') && this.oran > 0.12) ne = this.birakti ? 'cevir' : 'birak';
     // Alet yuvadayken iş dersi verilmez.
     if (!ne || (this.birakti && ne !== 'cevir')) return;
     if (once < 0.9) this.arayuz.notGoster(metin.ogret[ne]);
     if (ne === 'birak') { const y = this.arayuz.yuvaYeri(); this.arayuz.elGoster({ x: y.x, y: y.y + 7 * Math.sin(t * 4) }, Math.sin(t * 4) < 0); return; }
-    if (ne === 'sokme' || ne === 'cekic') {
+    if (ne === 'sokme' || ne === 'cekic' || ne === 'kabuk') {
       const { l, pay } = this.yerler(), s = this.yerSec(innerWidth / 2, innerHeight / 2, 9e9), y = l[s < 0 ? pay.findIndex((q) => q < 1) : s];
       if (!y) return;
       const p = this.ekran(this.dunyaNokta(y.yer)), f = (t * 0.6) % 1, g = Math.min(1, f * 1.3);
-      if (ne === 'cekic') this.arayuz.elGoster({ x: p.x, y: p.y + 5 + 9 * Math.sin(t * 7) }, Math.sin(t * 7) < 0);
+      if (ne !== 'sokme') this.arayuz.elGoster({ x: p.x, y: p.y + 5 + 9 * Math.sin(t * 7) }, Math.sin(t * 7) < 0);
       else this.arayuz.elGoster({ x: p.x + 26 - 110 * g * g * (3 - 2 * g), y: p.y - 14 * g }, f > 0.05 && f < 0.95);
       return;
     }
     if (ne === 'alet') {
-      const a = this.aletler[i as AletIslem].asili, p = this.ekran(this.v2.set(a.x, a.y + 0.5, a.z));
+      const a = this.aletler[this.arac!].asili, p = this.ekran(this.v2.set(a.x, a.y + 0.5, a.z));
       this.arayuz.elGoster({ x: p.x, y: p.y + 7 * Math.sin(t * 4) }, Math.sin(t * 4) < 0);
     } else if (ne === 'vida') {
       const p = this.ekran(this.dunyaNokta(this.g.vidaYeri[Math.max(0, this.vidalama.sira)].yer));
@@ -1439,6 +1500,8 @@ export class Oyun {
     this.g.etiket.forEach((e, i) => e.guncelle(this.sokme.pay[i], dt, bol));
 
     this.g.guncelle(dt);
+    this.kabuk?.guncelle(dt);
+    this.pazar.guncelle(dt);
     this.dukkan.guncelle(dt);
     this.oduller.guncelle(dt);
     for (const h of [this.pullar, this.damlalar, this.sular, this.kopukler]) h.guncelle(dt);
@@ -1497,6 +1560,7 @@ export class Oyun {
     else if (i === 'takma') this.takmaKare(dt);
     else if (i === 'sokme') this.sokmeKare(dt);
     else if (i === 'cekic') this.cekicKare(dt);
+    else if (i === 'kabuk') this.kabukKare(dt);
     else if (this.kip === 'is' && !k.tamamlaniyor && this.bitisT < 0) {
       this.calis(dt);
       this.emekOlc(dt, k.oran);
@@ -1596,6 +1660,17 @@ export class Oyun {
   /** Tokmak kalkar; yüze değdiği an `cekicKare` işi yapar. */
   private vur0(): void {
     const m = this.imlec, s = this.yerSec(m.x, m.y - this.pay * 0.5, 95), v = this.vur(m.x, m.y - this.pay * 0.5) ?? this.vur(m.x, m.y);
+    if (this.islem === 'kabuk') {
+      // Parça parmağın altındaysa o, açıkta kalan eşyaya vurulduysa en yakındaki kırılır.
+      const o = v?.object.userData.kabuk as number | undefined, i = o ?? s;
+      if (i < 0) return;
+      this.vurYon.copy(this.dunyaYon(this.kabuk!.parcalar[i].n));
+      this.vurYer.copy(o === undefined ? this.dunyaNokta(this.kabuk!.parcalar[i].orta) : v!.point);
+      this.vurHedef = i;
+      this.vurT = 0;
+      this.vurIs = true;
+      return;
+    }
     if (s >= 0) {
       const y = this.g.gocukler[s];
       this.vurYon.copy(this.dunyaYon(y.n));
@@ -1640,6 +1715,194 @@ export class Oyun {
     if (this.cekic.sira >= 0) { this.yerBekle(dt); return; }
     this.elisiT += dt;
     if (this.elisiT > 0.6) this.adimBitti();
+  }
+
+  private dagil = false;
+  private get kabukYer(): Yer[] { return this.kabuk!.parcalar.map((p) => ({ yer: p.orta, n: p.n, r: p.r }) as Yer); }
+  /** Topağın kabuğu: iki vuruşta bir parça kopar, komşuları da çatlar; son parçalar kendiliğinden dökülür. */
+  private kabukKare(dt: number): void {
+    const q = this.kirma, kb = this.kabuk!;
+    this.hiz = 0;
+    this.vurdu = false;
+    this.vurT += dt;
+    const vurulsun = (i: number, guc: number) => {
+      if (q.pay[i] >= 1 || !q.ekle(i, guc)) return false;
+      const n = this.dunyaYon(kb.parcalar[i].n), p = this.dunyaNokta(kb.parcalar[i].orta).clone();
+      kb.kopar(i, n);
+      this.tozKalk(p, 4, 0.4);
+      for (let k = 0; k < 9; k++) {
+        const h = n.clone().multiplyScalar(0.8 + Math.random() * 1.8);
+        h.x += (Math.random() - 0.5) * 2; h.y += Math.random() * 1.6; h.z += (Math.random() - 0.5) * 1.2;
+        this.pullar.at(p.clone().add(new THREE.Vector3(Math.random() - 0.5, Math.random() - 0.5, 0).multiplyScalar(0.4)), h, 0.02 + Math.random() * 0.05, 6, this.renk1.setHSL(0.07, 0.32, 0.2 + Math.random() * 0.14));
+      }
+      this.elisiT = 0;
+      return true;
+    };
+    if (this.vurIs && this.vurT > 0.07) {
+      this.vurIs = false;
+      const s = this.vurHedef, n = this.vurYon;
+      this.sarsHiz.addScaledVector(n, -0.9);
+      titresim.vur();
+      const kop = vurulsun(s, this.k.usta ? 0.7 : 0.5);
+      this.ses.catir(kop);
+      if (!kop) this.tozKalk(this.vurYer.clone().addScaledVector(n, 0.05), 3, 0.22);
+      kb.parcalar.forEach((p, i) => { const a = kb.parcalar[s].n; if (i !== s && p.n[0] * a[0] + p.n[1] * a[1] + p.n[2] * a[2] > 0.6) vurulsun(i, 0.16); });
+      kb.goster(q.pay.map((p) => Math.min(p, 0.99)));
+      this.yarimiSakla();
+    }
+    if (this.kip === 'is' && this.vurT > 0.3 && q.sira >= 0 && !this.donus) this.vur0();
+    if (q.sira >= 0) {
+      if (q.oran > 0.8 && !this.dagil) {
+        this.dagil = true;
+        q.pay.forEach((p, i) => { if (p < 1) this.sonra(0.12 + 0.09 * (i % 7), () => { if (this.islem === 'kabuk' && this.kabuk === kb && vurulsun(i, 1)) this.ses.catir(true); }); });
+      }
+      this.yerBekle(dt);
+      return;
+    }
+    this.elisiT += dt;
+    if (this.elisiT > 0.75) this.adimBitti();
+  }
+
+  // --- Bit pazarı ---------------------------------------------------------
+
+  /** Dükkân ile pazar aynı yerde durur; ekran kararıp açılırken yer değiştirirler. */
+  private sahneSec(pazar: boolean): void {
+    this.pazar.g.visible = pazar;
+    this.dukkan.g.visible = this.oduller.g.visible = this.aletG.visible = !pazar;
+    for (const a of this.rafAg.values()) a.visible = !pazar;
+    this.g.grup.visible = false;
+  }
+  private pazaraGit(): void {
+    const { k } = this;
+    if (this.hal !== 'dukkan') return;
+    if (!pazarAcik(k)) { this.arayuz.notGoster(metin.pz.kapali, 2600); return; }
+    if (!k.pazar.tohum) { k.pazar.tohum = this.yeniTohum(); this.kaydet(k); }
+    this.hal = 'bos';
+    this.arayuz.dugmeler();
+    this.arayuz.perde(true);
+    this.sonra(0.24, () => {
+      this.pazar.diz(tezgah(k.pazar));
+      this.sahneSec(true);
+      this.emu.ol('hikmet');
+      this.emu.burada(true);
+      this.bakisKur(BAKIS.pazar, true);
+      this.bakS.yer.z += 1.6;
+      this.hal = 'pazar';
+      this.arayuz.geriGoster(true);
+      this.arayuz.paraGoster(metin.pz.para(k.pazar.para));
+      this.arayuz.perde(false);
+      this.pazarSoz();
+    });
+  }
+  private pazardanCik(sonra: () => void): void {
+    this.hal = 'bos';
+    this.arayuz.soyle('', null);
+    this.arayuz.dugmeler();
+    this.arayuz.geriGoster(false);
+    this.arayuz.notGoster(null);
+    this.arayuz.perde(true);
+    this.sonra(0.24, () => {
+      this.sahneSec(false);
+      this.emu.burada(false);
+      this.arayuz.paraGoster(null);
+      this.arayuz.perde(false);
+      sonra();
+      this.bakisKur(this.bakis, true);
+    });
+  }
+  private hikmet(l: string[]): void {
+    this.emu.soyle(1.5);
+    this.ses.emu(this.emu.ses);
+    this.arayuz.soyle(metin.musteri.hikmet, l);
+  }
+  private pazarDugme(...son: { yazi: string; ikinci?: boolean; is: () => void }[]): void {
+    this.arayuz.dugmeler({ yazi: metin.pz.defter, ikinci: true, is: () => this.sayfalar.defter() }, { yazi: metin.pz.mallar, ikinci: true, is: () => this.sayfalar.mallar() }, ...son);
+  }
+  private pazarSoz(): void {
+    const { k } = this;
+    this.pazar.secili = -1;
+    if (k.is) {
+      this.hikmet(metin.pz.dolu);
+      this.pazarDugme({ yazi: metin.devam, is: () => this.pazardanCik(() => { this.bosDukkan(); this.tezgaha(); }) });
+    } else if (!topakHakki(k, k.usta, this.bugun)) {
+      this.hikmet(metin.pz.yarin);
+      this.pazarDugme({ yazi: metin.pz.sinirsiz, is: () => this.sayfalar.usta() });
+    } else {
+      this.hikmet(metin.pz.giris);
+      this.pazarDugme();
+      this.arayuz.notGoster(metin.pz.ipucu, 3000);
+    }
+  }
+  private topakSec(i: number): void {
+    this.ses.tuttu();
+    titresim.vur();
+    const { k } = this, id = this.pazar.sec(i);
+    if (k.is || !topakHakki(k, k.usta, this.bugun)) { this.pazarSoz(); return; }
+    this.arayuz.notGoster(null);
+    this.hikmet([metin.pz.ses[esyaBul(id).imza as keyof typeof metin.pz.ses]]);
+    this.pazarDugme({ yazi: metin.pz.sec, is: () => this.topakAl(id) });
+  }
+  private topakAl(id: string): void {
+    const { k } = this, tohum = topakTohumu(id);
+    if (k.is || !topakHakki(k, k.usta, this.bugun)) return;
+    topakAl(k, id, this.bugun);
+    k.is = { esya: id, tohum, adim: 0, veri: null, islem: 'kabuk' };
+    this.kaydet(k);
+    this.ses.tok();
+    this.pazardanCik(() => {
+      this.esyaKur(id, tohum, 0, null);
+      this.esyaKoy(legende(this.g.esya), true);
+      this.tezgaha();
+    });
+  }
+
+  /** Raftaki pazar eşyası satılmak üzere tezgâha iner. */
+  private raftanSat(): void {
+    this.raftan = true;
+    this.arayuz.kartGoster(null);
+    this.arayuz.geriGoster(false);
+    this.teslim();
+    this.esyaKoy(legende(this.g.esya), true);
+  }
+  private pazarlik(i: number): void {
+    const id = this.esyaId, l = teklifler(id), son = i === l.length - 1, q = kimlikOku(id)!, h = metin.pz, s = i === 0 ? h.teklif : son ? h.sonSoz : h.artir;
+    const [f, y] = s[(q.tohum + i) % s.length];
+    this.hal = 'bos';
+    this.hikmet([f(l[i]), i === 0 && q.nadir ? h.nadirSoz : y]);
+    this.arayuz.paraGoster(h.para(this.k.pazar.para));
+    const kal = () => {
+      this.arayuz.paraGoster(null);
+      if (!this.raftan) { this.rafaKoy(); return; }
+      this.arayuz.soyle('', null);
+      this.emu.git();
+      this.rafAg.get(id)!.visible = true;
+      this.g.grup.visible = false;
+      this.rafaBak();
+    };
+    this.arayuz.dugmeler({ yazi: h.rafta, ikinci: true, is: kal }, ...(son ? [] : [{ yazi: h.olmaz, ikinci: true, is: () => this.pazarlik(i + 1) }]), { yazi: h.satAl(l[i]), is: () => this.satildi(l[i]) });
+  }
+  private satildi(n: number): void {
+    const id = this.esyaId, { k } = this, h = metin.pz;
+    sat(k, id, n);
+    this.kaydet(k);
+    this.raftanSil(id);
+    this.sayfa = Math.min(this.sayfa, Math.floor(Math.max(0, this.rafL.length - 1) / RAF_SAYFA));
+    this.rafDiz();
+    this.ses.imza('kasa');
+    titresim.vur();
+    this.arayuz.dugmeler();
+    this.arayuz.paraGoster(h.para(k.pazar.para));
+    this.hikmet([h.satildi[topakTohumu(id) % h.satildi.length]]);
+    this.arayuz.notGoster(h.kazandin(n), 2600);
+    this.sonra(1.7, () => { this.arayuz.soyle('', null); this.emu.git(); this.esyaKoy(new THREE.Vector3(7, 1.6, -1.3), false, TASIMA_BOY); });
+    this.sonra(3.0, () => {
+      this.arayuz.notGoster(null);
+      this.g.grup.visible = false;
+      this.arayuz.paraGoster(null);
+      if (this.raftan) { this.rafaBak(); return; }
+      const o = yeniOdul(tamirSayisi(k));
+      if (o) this.odulGeldi(o); else this.bosDukkan();
+    });
   }
 
   private readonly hedefP = new THREE.Vector3();
@@ -1726,7 +1989,7 @@ export class Oyun {
       a.onde = a.islem === this.eldeki && a.islem !== 'vida' && this.kip === 'is' && this.hal === 'tezgah';
       if (a.islem !== this.eldeki || this.hal !== 'tezgah') {
         a.kopuklu(false);
-        a.panoda(dt, this.z, this.hal === 'tezgah' && !this.eldeki && this.bitisT < 0 && a.islem === this.islem);
+        a.panoda(dt, this.z, this.hal === 'tezgah' && !this.eldeki && this.bitisT < 0 && a.islem === this.arac);
         continue;
       }
       if (a.islem === 'vida' && !this.birakti) {
@@ -1766,7 +2029,7 @@ export class Oyun {
 
   /** Geliştirme denemeleri için; yayın paketinde kullanılmaz. */
   durum() {
-    return { hal: this.hal, islem: this.islem, oran: this.oran, id: this.esyaId, adim: this.k.is?.adim ?? -1, parca: this.ekran(this.parcaYer), yuva: this.islem === 'takma' && this.takma.sira >= 0 ? this.ekran(this.dunyaNokta(this.g.esya.parcalar[this.takma.sira].merkez)) : null, vida: this.islem === 'vida' && this.vidalama.sira >= 0 ? this.ekran(this.dunyaNokta(this.g.vidaYeri[this.vidalama.sira].yer)) : null, yerler: this.islem === 'sokme' || this.islem === 'cekic' ? this.yerler().l.map((y, i) => ({ ...this.ekran(this.dunyaNokta(y.yer)), z: this.dunyaYon(y.n).z, pay: this.yerler().pay[i] })) : [], eldeki: this.eldeki, birakti: this.birakti, yaw: this.yaw, pitch: this.pitch, uc: this.r.info.render.triangles, cagri: this.r.info.render.calls, raf: this.k.raf.length, esya: this.ekran(this.esyaYer), donuyor: !!this.donus };
+    return { hal: this.hal, islem: this.islem, oran: this.oran, id: this.esyaId, adim: this.k.is?.adim ?? -1, parca: this.ekran(this.parcaYer), yuva: this.islem === 'takma' && this.takma.sira >= 0 ? this.ekran(this.dunyaNokta(this.g.esya.parcalar[this.takma.sira].merkez)) : null, vida: this.islem === 'vida' && this.vidalama.sira >= 0 ? this.ekran(this.dunyaNokta(this.g.vidaYeri[this.vidalama.sira].yer)) : null, topak: this.hal === 'pazar' ? this.pazar.hedefler.map((_, i) => this.ekran(this.pazar.ekranda(i))) : [], yerler: this.islem === 'sokme' || this.islem === 'cekic' || this.islem === 'kabuk' ? this.yerler().l.map((y, i) => ({ ...this.ekran(this.dunyaNokta(y.yer)), z: this.dunyaYon(y.n).z, pay: this.yerler().pay[i] })) : [], eldeki: this.eldeki, birakti: this.birakti, yaw: this.yaw, pitch: this.pitch, uc: this.r.info.render.triangles, cagri: this.r.info.render.calls, raf: this.k.raf.length, esya: this.ekran(this.esyaYer), donuyor: !!this.donus };
   }
   rafEkran(): { x: number; y: number } { return this.ekran(rafYeri(0).add(new THREE.Vector3(0, 0.35, 0))); }
 }
