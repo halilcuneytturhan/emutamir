@@ -32,15 +32,16 @@ Pası kazırsın, pul pul leğene dökülür. Köpük kabarır, su önce kararı
 • Huyu suyu belli müşteriler: 1987’den beri skoru bekleyen Nuri Emu, her şeyi dün almış Şükran Hanım, hep pazarlık eden Hikmet
 • Tamir ettikçe dükkân dolar: gerçek saati gösteren duvar saati, sardunya, kanarya ve başkaları. Hepsi ücretsiz, hepsi kalıcı
 • Her gün özel bir iş: yeni bir renk, başka bir kir ve müşterinin hikâyesinin devamı
+• Bit Pazarı: çamurlu bir topak seç, kabuğunu kır, içinden ne çıktığını gör. 50 tür, 170 ayrı biçim; rafına koy ya da pazarlıkla sat
 • Süre yok, can yok, kaybetmek yok
 • Biten eşya rafta durur; dokun, hikâyesini oku, önceki haline bak
 • Hesap yok, internetsiz de oynanır
 
 ÜCRETSİZ
-12 eşyalık Dedenin Sandığı baştan sona ücretsiz. Sonra her gün bir eşya tamir edebilirsin; her gün yeni bir müşteri, hikâyenin yeni bir bölümü. Reklam yok.
+12 eşyalık Dedenin Sandığı baştan sona ücretsiz. Sonra her gün bir eşya tamir edebilirsin; her gün yeni bir müşteri, hikâyenin yeni bir bölümü. Bit pazarından da her gün bir topak alırsın. Reklam yok.
 
 USTA KART
-İsteğe bağlı abonelik: haftalık, aylık ya da yıllık. Sınırsız tamir, haftada bir açılan 8 koli (üçer eşya), pirinç alet takımı ve dükkân süsleri.
+İsteğe bağlı abonelik: haftalık, aylık ya da yıllık. Sınırsız tamir, pazardan sınırsız topak, haftada bir açılan 8 koli (üçer eşya), pirinç alet takımı ve dükkân süsleri.
 Ödeme, onayladığında Apple hesabından alınır. Dönem bitmeden en az 24 saat önce iptal edilmezse abonelik aynı tutarla yenilenir. App Store hesabındaki Abonelikler’den yönetir, iptal edersin. Abonelik biterse tamir ettiklerin sende kalır.
 
 Gizlilik: https://halilcuneytturhan.github.io/emutamir/gizlilik.html
@@ -67,15 +68,16 @@ Rust comes off in flakes and rattles into the basin. Foam puffs up. The water ru
 • Regulars with habits: Nuri has been waiting for a score since 1987, Mrs Shukran bought everything yesterday, Hikmet always haggles
 • One special job a day: a new colour, a different mess, and the next part of a customer’s story
 • The shop fills up as you work: a wall clock that tells the real time, a geranium, a canary and more. All free, all yours to keep
+• The flea market: pick a muddy lump, crack it open, find out what it is. 50 kinds in 170 shapes, to keep or to haggle over
 • No timer, no lives, no losing
 • Finished items stay on your shelf; tap one for its story and its “before”
 • No account needed, works offline
 
 FREE
-Grandad’s Trunk, all 12 items, is free from start to finish. After that you can fix one item a day, with a new customer and the next part of a story each time. No ads.
+Grandad’s Trunk, all 12 items, is free from start to finish. After that you can fix one item a day, with a new customer and the next part of a story each time, plus one lump a day from the flea market. No ads.
 
 WORKSHOP PASS
-An optional weekly, monthly or yearly subscription: unlimited repairs, 8 crates of three items with one opening each week, the brass tool set and shop decorations.
+An optional weekly, monthly or yearly subscription: unlimited repairs, unlimited flea market lumps, 8 crates of three items with one opening each week, the brass tool set and shop decorations.
 Payment is charged to your Apple account when you confirm. The subscription renews at the same price unless you cancel at least 24 hours before the period ends. Manage or cancel under Subscriptions in your App Store account. If it ends, everything you fixed stays yours.
 
 Privacy: https://halilcuneytturhan.github.io/emutamir/gizlilik.html
@@ -93,7 +95,7 @@ RevenueCat, AdMob ya da oyunun kaydettiği veri değişirse bu bölüm, `docs/gi
 
 ## İnceleme notu (App Review)
 
-> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12. This version shows no ads, and no tracking is used, so there is no ATT prompt. Notifications are optional local reminders, at most one a day; permission is requested only when the player taps “Remind me tomorrow” or turns on “Customer alerts” in Settings.
+> No account or login is needed. The first 12 items are free. To see the subscription, open Settings (top right) → Workshop Pass. The optional subscription unlocks unlimited repairs, weekly crates, wider brass tools and shop decorations. A free player can fix one item per day after the first 12, plus one flea market item per day (the market opens after three repairs). Flea market coins are earned only by selling repaired items; they are never sold for money, and there are no paid random items. This version shows no ads, and no tracking is used, so there is no ATT prompt. Notifications are optional local reminders, at most one a day; permission is requested only when the player taps “Remind me tomorrow” or turns on “Customer alerts” in Settings.
 
 ## Abonelik kurulumu
 

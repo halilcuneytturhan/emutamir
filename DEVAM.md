@@ -20,8 +20,8 @@ Son güncelleme: 26 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 - Mağaza görselleri baştan tasarlandı (8 kare, iki dil, iki boy). 1.0 reklamsız çıkacağı için mağaza metinleri, gizlilik sayfası ve Usta Kart maddeleri reklamsıza uyarlandı.
 - Sağ altta alet yuvası: aleti bırakınca tek parmak eşyayı çevirir, geri alınca iş sürer (kullanıcı iPhone'da eşyayı çeviremediğini bildirdi). 102 sürümüne girmeli.
 - Çeşit: iki yeni iş. Etiket sökme 11 eşyada, tokmakla göçük düzeltme 9 eşyada (sandığın 12 eşyasından 7'sinde). İş listesi değişen eşyanın eski sürümden yarım kaydı baştan başlar.
-- Bit Pazarı modu (26 Aralık 2026): yalnız `claude/cool-fermi-winkaf` dalında, `main`'de ve 102'de yok; ilk büyük güncelleme olarak düşünüldü. 6 eşya botla baştan sona bitirildi, 123 biçimin hepsine katalogda bakıldı. `magaza/metinler.md`'ye henüz yazılmadı: bu mod yayına girecekse mağaza metnine eklenecek.
-- 450 test geçiyor (`npm test`).
+- Bit Pazarı modu (26 Aralık 2026): 50 tür, 170 biçim. Kullanıcı isteğiyle `main`'e alındı; `main`'den alınacak ilk derlemeye girer. 14 eşya botla baştan sona bitirildi, 170 biçimin hepsine katalogda bakıldı. Mağaza metnine (`magaza/metinler.md`) eklendi, App Store Connect'e geçirilmedi; pazarın olmadığı bir sürüme (101) bu satırlar konmasın.
+- 498 test geçiyor (`npm test`).
 
 ## Kalan
 Kullanıcıda:

@@ -5,44 +5,11 @@
 import type { Islem } from '../sim/islem';
 import { RENK, type RenkId } from '../sim/istek';
 import { rastgele } from '../sim/rastgele';
-import type { Malzeme, Resim, V3 } from '../sim/yuzey';
+import type { Resim, V3 } from '../sim/yuzey';
 import type { Esya } from './esya';
 import { boya, cizgi, daire, disli, Kit, M, renkli, saatYuzu, yazi, zemin } from './kit';
-
-const D = Math.PI / 2, T = Math.PI * 2;
-const ON: V3 = [D, 0, 0], SAG: V3 = [0, 0, -D];
-type P2 = [number, number];
-
-interface C {
-  k: Kit;
-  /** Kaçıncı biçim. */
-  f: number;
-  /** a ile b arasında, tohuma bağlı oran. */
-  o: (a: number, b: number) => number;
-  /** Ana yüzey (boya ya da metal), metal aksam, ahşap, ikinci renk. */
-  b: Malzeme; m: Malzeme; a: Malzeme; v: Malzeme;
-  /** Yuvarlak gövdeye sarılan desen; düz renkse boş. */
-  des: { resim?: Resim['ciz']; sar?: boolean };
-}
-interface Tur {
-  id: string;
-  bicim: number;
-  /** Ana yüzey boyalı mı, çıplak metal mi, ikisi dönüşümlü mü. */
-  yuz: 'boya' | 'metal' | 'ikisi';
-  /** Tokmakla düzelecek genişlikte sacı var. */
-  sac?: boolean;
-  imza: Esya['imza'];
-  durus?: number;
-  kur: (c: C) => void;
-}
-
-/** Kapalı üçgen kesit; `u` 0–1 dışına taşsa da döner. */
-const ucgen = (n: P2[]) => (u: number): P2 => {
-  const t = (u - Math.floor(u)) * 3, i = Math.min(2, Math.floor(t)), q = t - i, p = n[i], r = n[(i + 1) % 3];
-  return [p[0] + (r[0] - p[0]) * q, p[1] + (r[1] - p[1]) * q];
-};
-const teker = (k: Kit, m: Malzeme, r: number, w: number, x: number, y: number, z: number) =>
-  k.torna(M.lastik, [[0, -w / 2], [r, -w / 2], [r, w / 2], [0, w / 2]], { kose: w * 0.3, y: [x, y, z], d: ON }).torna(m, [[0, -w * 0.56], [r * 0.55, -w * 0.56], [r * 0.55, w * 0.56], [0, w * 0.56]], { kose: 0.02, y: [x, y, z], d: ON });
+import { TURLER_2 } from './pazar2';
+import { D, ON, SAG, T, teker, ucgen, type P2, type Tur } from './pazarTakim';
 
 export const TURLER: Tur[] = [
   { id: 'vazo', bicim: 4, yuz: 'boya', imza: 'tok', kur: ({ k, f, o, b, m, des }) => {
@@ -464,6 +431,7 @@ export const TURLER: Tur[] = [
     for (const x of [-1, 1]) for (const i of [0, 1]) if (x < 0 || i) bur(k, x, t + n + 0.08 + i * 0.2);
     k.parca([1, 0.2, 0.8], (q) => bur(q, 1, t + n + 0.08));
   } },
+  ...TURLER_2,
 ];
 
 const TUR = new Map(TURLER.map((t) => [t.id, t]));

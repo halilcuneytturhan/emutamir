@@ -26,7 +26,8 @@ describe('bit pazarı', () => {
         const yuz = `${q.bicim}/${q.metal ?? q.renk}`;
         // Nadir gümüş rastgele düşer; aynı biçimde iki kez denk gelebilir.
         if (!q.nadir) expect(s.has(yuz), `${q.tur} ${yuz}`).toBe(false);
-        gor.set(q.tur, s.add(yuz));
+        if (!q.nadir) s.add(yuz);
+        gor.set(q.tur, s);
         expect(sira.slice(-8)).not.toContain(q.tur);
         sira.push(q.tur);
         topakAl(k, id, G);
