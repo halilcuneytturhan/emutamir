@@ -20,7 +20,7 @@ Son güncelleme: 27 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 - Mağaza görselleri baştan tasarlandı (8 kare, iki dil, iki boy). 1.0 reklamsız çıkacağı için mağaza metinleri, gizlilik sayfası ve Usta Kart maddeleri reklamsıza uyarlandı.
 - Sağ altta alet yuvası: aleti bırakınca tek parmak eşyayı çevirir, geri alınca iş sürer (kullanıcı iPhone'da eşyayı çeviremediğini bildirdi). 102 sürümüne girmeli.
 - Çeşit: iki yeni iş. Etiket sökme 11 eşyada, tokmakla göçük düzeltme 9 eşyada (sandığın 12 eşyasından 7'sinde). İş listesi değişen eşyanın eski sürümden yarım kaydı baştan başlar.
-- Bit Pazarı modu (26 Aralık 2026): 50 tür, 170 biçim. Kullanıcı isteğiyle `main`'e alındı; `main`'den alınacak ilk derlemeye girer. 14 eşya botla baştan sona bitirildi, 170 biçimin hepsine katalogda bakıldı. Mağaza metnine (`magaza/metinler.md`) eklendi, App Store Connect'e geçirilmedi; pazarın olmadığı bir sürüme (101) bu satırlar konmasın.
+- Bit Pazarı modu (26 Aralık 2026): 50 tür, 170 biçim. Kullanıcı isteğiyle `main`'e alındı; `main`'den alınacak ilk derlemeye girer. 14 eşya botla baştan sona bitirildi, 170 biçimin hepsine katalogda bakıldı. Mağaza metninde anlatılıyor; pazarın olmadığı 101 ve 102 bu yüzden mağazaya gönderilmesin.
 - 498 test geçiyor (`npm test`).
 
 ## Kalan
@@ -30,14 +30,12 @@ Kullanıcıda:
    - Codemagic'e uygulama eklendi; `com.emutamir.app` profili (`emutamir_appstore`, 15 Aralık 2027'ye kadar) oluşturuldu ve sertifikayla eşleşti. İlk derleme (1.0, 101; `35b4f78`, reklamsız) 25 Aralık 2026'da TestFlight'a yüklendi ve işlendi; iç test grubu `emugroup`.
 2. App Store Connect → sürüm sayfası → App Review Information: ad, soyad, telefon, e-posta. Boşken inceleme notu da kaydedilemiyor; oradaki not hâlâ eski, reklamlı hâli. Alanlar dolunca `magaza/metinler.md`'deki reklamsız not geçirilecek.
 
-App Store Connect'te yapılanlar (25 Aralık 2026): 32 mağaza görseli yüklendi, TR/EN açıklamalar reklamsız hâliyle kaydedildi, gizlilik yanıtları yayınlandı. Aylık aboneliğin iki dildeki kısa açıklaması "Reklamsız" sözünden arındırıldı.
+App Store Connect'te yapılanlar (27 Aralık 2026): 32 mağaza görseli yüklendi, TR/EN açıklamalar reklamsız ve pazarlı hâliyle kaydedildi, gizlilik yanıtları yayınlandı. Üç aboneliğin açıklaması, inceleme görseli (`node arac/abonelik_cek.mjs`) ve notu reklamsıza çevrildi.
 
 Sonra:
-3. Haftalık ve yıllık aboneliğin açıklamasını da değiştir: "Sınırsız tamir, yeni koliler, pirinç aletler" / "Unlimited repairs, new crates, brass tools".
-4. Üç abonelikte inceleme görselini `magaza/abonelik_inceleme.png` ile yenile, inceleme notundan "Removes ads" sözünü çıkar. Aylıkta görsel yüklemesi yarıda kesildi, önce ona bak.
-5. 102 Apple'a yüklendi ama `afc4eae`'den derlendi: alet yuvası, etiket sökme, göçük düzeltme, Bit Pazarı ve gerçek sesler içinde yok. Mağazaya 103 gitmeli: Codemagic'te `main`'den derle, sürüme bağla, iPhone'da dene.
-   103 bağlanınca `magaza/metinler.md`'deki pazarlı açıklamaları ve inceleme notunu App Store Connect'e geçir; oradaki açıklamalar şimdilik pazarsız.
-6. Üç abonelik sürümle birlikte "Add for Review" ile ekleniyor; bu düğmeye ve gönderime yalnız kullanıcı denemeden sonra "gönder" deyince basılır.
+3. 103 (`c8db93b`; Bit Pazarı, alet yuvası, etiket, göçük, gerçek sesler) 27 Aralık 2026'da TestFlight'a yüklendi, Apple işliyordu. İşlenince sürümde 101 yerine 103'ü seç ve kaydet, iPhone'da dene.
+4. Üç abonelik sürümle birlikte "Add for Review" ile ekleniyor; bu düğmeye ve gönderime yalnız kullanıcı denemeden sonra "gönder" deyince basılır.
+5. Mağaza görsellerinde Bit Pazarı ve alet yuvası yok; görseller 26 Aralık'tan önce çekildi.
 
 ## Denenmedi
 - Gerçek iPhone: kare hızı, açılış süresi, ses, titreşim, bildirim (izin penceresi ve 18.30 haberi). Tarayıcıda bildirim gitmez, yalnız ayar değişir.
@@ -46,4 +44,4 @@ Sonra:
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-Codemagic'te 103'ü derle; App Store Connect oturumu açıkken yukarıdaki 3, 4 ve 5. Kullanıcı 103'ü denesin, bulduğu eksikleri düzelt.
+103'ü sürüme bağla. Kullanıcı iletişim bilgilerini girsin ve 103'ü iPhone'da denesin, bulduğu eksikleri düzelt.
