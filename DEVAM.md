@@ -1,6 +1,6 @@
 # Emu Tamir: devam notu
 
-Son güncelleme: 25 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`'de.
+Son güncelleme: 27 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`'de.
 
 ## Yapılan
 - Oyun tamam: 36 eşya, raf, koliler, Usta Kart, reklam, TR/EN.
@@ -25,19 +25,21 @@ Kullanıcıda:
 1. Yükleme Codemagic'ten yapılıyor (`codemagic.yaml`; Apple anahtarı orada "EmuFit ASC" adıyla kayıtlı). `emutamir_yayin` grubunda `REVENUECAT_IOS_KEY` girili. GitHub'daki `iOS TestFlight` akışı yedek; onun 8 secret'ı boş.
    - AdMob hesabı geçersiz trafik nedeniyle geçici askıda (25 Aralık 2026'da görüldü; süresi Google'ın e-postasında). Kimlikler girilmezse uygulama reklamsız derlenir. Askı kalkınca `ADMOB_APP_ID_IOS`, `ADMOB_REWARDED_IOS`, `ADMOB_INTERSTITIAL_IOS` aynı gruba eklenecek. Kendi reklamına tıklama, denemede test cihazı kullan. Reklam eklentisi gerçek birimi yalnız App Store kurulumunda açar; TestFlight'ta Google'ın test reklamı çıkar (`ReklamGuvenligi`, 101 sürümünde yok).
    - Codemagic'e uygulama eklendi; `com.emutamir.app` profili (`emutamir_appstore`, 15 Aralık 2027'ye kadar) oluşturuldu ve sertifikayla eşleşti. İlk derleme (1.0, 101; `35b4f78`, reklamsız) 25 Aralık 2026'da TestFlight'a yüklendi ve işlendi; iç test grubu `emugroup`.
-2. App Store Connect'te inceleme iletişim bilgileri.
-3. App Privacy yanıtlarını yayınlama onayı. Yanıtlar dolduruldu, yayınlanmadı; onay gelmeden yayınlama.
+2. App Store Connect → sürüm sayfası → App Review Information: ad, soyad, telefon, e-posta. Boşken inceleme notu da kaydedilemiyor; oradaki not hâlâ eski, reklamlı hâli. Alanlar dolunca `magaza/metinler.md`'deki reklamsız not geçirilecek.
+
+App Store Connect'te yapılanlar (25 Aralık 2026): 32 mağaza görseli yüklendi, TR/EN açıklamalar reklamsız hâliyle kaydedildi, gizlilik yanıtları yayınlandı. Aylık aboneliğin iki dildeki kısa açıklaması "Reklamsız" sözünden arındırıldı.
 
 Sonra:
-4. Codemagic'te 102'yi derle, sürüme 101 yerine onu bağla, iPhone'da dene.
-5. Üç aboneliği sürüme ekle. İncelemeye yalnız kullanıcı açıkça isteyince gönder.
+3. Haftalık ve yıllık aboneliğin açıklamasını da değiştir: "Sınırsız tamir, yeni koliler, pirinç aletler" / "Unlimited repairs, new crates, brass tools".
+4. Üç abonelikte inceleme görselini `magaza/abonelik_inceleme.png` ile yenile, inceleme notundan "Removes ads" sözünü çıkar. Aylıkta görsel yüklemesi yarıda kesildi, önce ona bak.
+5. 102 Apple'a yüklendi, son bakıldığında işleniyordu. İşlendiyse sürüme 101 yerine onu bağla, iPhone'da dene.
+6. Üç abonelik sürümle birlikte "Add for Review" ile ekleniyor; bu düğmeye ve gönderime yalnız kullanıcı denemeden sonra "gönder" deyince basılır.
 
 ## Denenmedi
 - Gerçek iPhone: kare hızı, açılış süresi, ses, titreşim, bildirim (izin penceresi ve 18.30 haberi). Tarayıcıda bildirim gitmez, yalnız ayar değişir.
 - Gerçek reklam ve satın alma. Tarayıcıda ikisi de örnektir.
 - Düzeltmeden sonra parlatma görüntüsüne 8 eşyada gözle bakıldı: cezve, bisiklet zili, fotoğraf makinesi, gaz lambası, kahve değirmeni, telefon, terazi, ütü. Diğerlerinde yalnız testler var. Kullanıcı başka bir eşyada bozulma görürse adını sor.
-- `magaza/metinler.md`'ye dükkân, bildirim ve günün işi cümleleri eklendi; App Store Connect'teki metinlere henüz geçirilmedi.
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-Kullanıcı oyunu deniyor, bulduğu eksikleri düzelt. App Store Connect'te görselleri, metinleri ve sürümü (102) yenile, abonelikleri ekle. Kullanıcı 25 Aralık 2026'da gönderimi istedi; iletişim bilgileri ve gizlilik yayını onayı eksik.
+App Store Connect oturumu açıkken yukarıdaki 3, 4 ve 5. Kullanıcı 102'yi denesin, bulduğu eksikleri düzelt.
