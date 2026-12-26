@@ -61,6 +61,6 @@ baslat().catch((e) => {
   console.error(e);
   const p = document.createElement('p');
   p.textContent = navigator.language.startsWith('tr') ? HATA[0] : HATA[1];
-  p.style.cssText = 'position:absolute;left:32px;right:32px;bottom:12%;text-align:center;color:#FFF0D6;font:500 18px/1.4 Figtree,sans-serif';
+  p.style.cssText = 'position:absolute;left:32px;right:32px;bottom:12%;text-align:center;color:#FFF0D6;font:500 18px/1.4 Barlow,sans-serif';
   splash.append(p);
 });

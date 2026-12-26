@@ -21,6 +21,7 @@ Son güncelleme: 26 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 - Sağ altta alet yuvası: aleti bırakınca tek parmak eşyayı çevirir, geri alınca iş sürer (kullanıcı iPhone'da eşyayı çeviremediğini bildirdi). 102 sürümüne girmeli.
 - Çeşit: iki yeni iş. Etiket sökme 11 eşyada, tokmakla göçük düzeltme 9 eşyada (sandığın 12 eşyasından 7'sinde). İş listesi değişen eşyanın eski sürümden yarım kaydı baştan başlar.
 - Bit Pazarı modu (26 Aralık 2026): 50 tür, 170 biçim. Kullanıcı isteğiyle `main`'e alındı; `main`'den alınacak ilk derlemeye girer. 14 eşya botla baştan sona bitirildi, 170 biçimin hepsine katalogda bakıldı. Mağaza metnine (`magaza/metinler.md`) eklendi, App Store Connect'e geçirilmedi; pazarın olmadığı bir sürüme (101) bu satırlar konmasın.
+- Arayüz yenilendi (26 Aralık 2026): eski tamirci dükkânı görünümü, yeni yazı tipleri ve kendi ikonlarımız. Yerleşim, metin ve kurallar aynı. 390 ve 320 genişlikte tarayıcıda bakıldı; iPhone'da denenmedi. `magaza/ekran` görselleri eski yazı tipiyle ve eski görünümle duruyor, yeniden çekilmeli.
 - 498 test geçiyor (`npm test`).
 
 ## Kalan

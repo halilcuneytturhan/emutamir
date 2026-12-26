@@ -8,7 +8,7 @@ import { kimlikOku } from '/src/esya/pazar.ts';
 import { ortamHaritasi } from '/src/sahne/ortam.ts';
 const q = new URLSearchParams(location.search), [a, b] = (q.get('a') || '0,24').split(',').map(Number), s = +(q.get('s') || 6);
 const L = q.get('id') ? q.get('id').split(',') : pazarOrnekleri().slice(a, b);
-await document.fonts.load('700 20px "Baloo 2"').catch(() => {});
+await document.fonts.load('700 20px Barlow').catch(() => {});
 const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement);
 r.toneMapping = THREE.NeutralToneMapping; r.setClearColor(0xb98a5c);
 const S = new THREE.Scene(); S.environment = ortamHaritasi(r); S.environmentIntensity = 0.66;
@@ -22,7 +22,7 @@ L.forEach((id, i) => {
   g.position.set((i % s - (s - 1) / 2) * 3, H / 2 - 1.6 - Math.floor(i / s) * 3, 0); S.add(g);
   const k = kimlikOku(id), d = document.createElement('div');
   d.textContent = trPazar.tur[k.tur].bicim[k.bicim];
-  d.style.cssText = `position:fixed;left:${((i % s) * innerWidth) / s}px;top:${((Math.floor(i / s) + 0.88) * 3 * innerHeight) / H}px;width:${innerWidth / s}px;text-align:center;font:700 15px Figtree,sans-serif;color:#fff`;
+  d.style.cssText = `position:fixed;left:${((i % s) * innerWidth) / s}px;top:${((Math.floor(i / s) + 0.88) * 3 * innerHeight) / H}px;width:${innerWidth / s}px;text-align:center;font:700 15px Barlow,sans-serif;color:#fff`;
   document.body.append(d);
 });
 r.render(S, c); document.title = 'ok';

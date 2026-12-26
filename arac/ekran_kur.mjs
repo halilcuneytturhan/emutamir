@@ -53,20 +53,20 @@ for (const [i, [ad, renk, tr, en]] of L.entries()) {
   const [s1, s2] = dil === 'tr' ? tr : en, c = R[renk];
   const sahne = ad === 'hepsi' ? koleksiyon() : `<img class="sahne" style="bottom:${ad === 'raf' ? -W * 0.115 : 0}px" src="data:image/png;base64,${fs.readFileSync(`${ham}/${ekran}/${dil}/${ad}.png`).toString('base64')}">`;
   await p.setContent(`<style>
-@font-face{font-family:B;font-weight:800;src:url(${KOK}/fonts/Baloo2-800.ttf)}
+@font-face{font-family:B;src:url(${KOK}/fonts/CarterOne.ttf)}
 *{box-sizing:border-box;margin:0}
 body{width:${W}px;height:${H}px;overflow:hidden;position:relative;background:#4A2A1C}
 .sahne{position:absolute;left:0;bottom:0;width:${W}px;display:block}
 .tente{position:absolute;left:0;top:0}
-h1{position:absolute;left:0;right:0;top:0;height:${TENTE}px;padding-top:${W * 0.035}px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:800 ${W * 0.13}px/1 B;letter-spacing:-.015em;color:${c[2]};white-space:nowrap}
-h1 b{font-weight:800;color:${c[3]}}
+h1{position:absolute;left:0;right:0;top:0;height:${TENTE}px;padding-top:${W * 0.035}px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:400 ${W * 0.13}px/1 B;letter-spacing:-.015em;color:${c[2]};white-space:nowrap}
+h1 b{font-weight:400;color:${c[3]}}
 .dolap{position:absolute;inset:0;background:linear-gradient(100deg,#D9A566,#C08A4C 60%,#A87440)}
 .tahta{position:absolute;left:0;right:0;height:${W * 0.018}px;background:linear-gradient(#8A5636,#5A3524);box-shadow:0 ${W * 0.012}px ${W * 0.02}px rgba(60,25,8,.45)}
 .sira{position:absolute;left:3%;right:3%;display:flex;justify-content:space-around;align-items:flex-end}
 .sira img{filter:drop-shadow(${W * 0.006}px ${W * 0.004}px ${W * 0.006}px rgba(60,25,8,.45))}
 </style>${sahne}${tente(c)}<h1><span>${s1}</span><b>${s2}</b></h1>`, { waitUntil: 'load' });
   const t = await p.evaluate(async (W) => {
-    await document.fonts.load('800 40px B'); await Promise.all([...document.images].map((x) => x.decode()));
+    await document.fonts.load('400 40px B'); await Promise.all([...document.images].map((x) => x.decode()));
     // Eşyalar rafa otursun: saydam alt payı ölçülüp indirilir.
     for (const im of document.querySelectorAll('.sira img')) {
       const k = document.createElement('canvas'), n = (k.width = k.height = 160), x = k.getContext('2d'); x.drawImage(im, 0, 0, n, n);

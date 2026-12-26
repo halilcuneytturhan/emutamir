@@ -17,7 +17,7 @@ Komutlar: `npm run dev`, `npm test`, `npm run build`, `npm run ios` (Mac'te: der
 Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 
 - [x] Marka: `brand/logo.py` → `public/brand/*`, `brand/ikon_1024.png`, `brand/splash_2732.png`. Örnek kare: `brand/splash_ornek.png`
-- [x] Yazı tipleri: `public/fonts` (Baloo 2, Figtree)
+- [x] Yazı tipleri: `public/fonts` (Carter One, Barlow Semi Condensed; `Marka.ttf` yalnız logodaki TAMİR harfleri)
 - [x] 1. Kurulum: Vite, TypeScript, Three.js, vitest
 - [x] 2. **Dikey dilim: tek eşya (bakır cezve), pas kazıma + köpük + yıkama + parlatma.** Bu his iyi olmadan içerik üretme
 - [x] 3. Splash, dükkân ekranı, raf, kayıt, öğretici
@@ -107,7 +107,9 @@ Eşyalarda gerçek marka, logo ya da tanınan bir ürünün birebir tasarımı k
 
 ## Görsel dil
 - Renkler: kiremit `#86261A` (splash zemini), açık kiremit `#BE4228`, altın `#F6B840`, krem `#FFF0D6`, ceviz `#5A3524`, usta tulumu mavisi `#2F5D8A` (az, vurgu için).
-- Yazı: başlık Baloo 2, metin Figtree. Emoji ikon yok, SVG çiz. Mor-mavi geçişler, cam kartlar ve parlayan kenarlıklar yok.
+- Yazı: başlık ve düğme Carter One (`Tabela`), metin Barlow Semi Condensed (`Barlow`). Diğer Emu uygulamalarının yazı tipini kullanma.
+- Arayüz tamirci dükkânının eşyasıdır: emaye levha düğme, somun köşe düğmesi, kraft parça etiketi, pirinç çekmece etiketliği, kabartma şerit, koparma fişi sayfa, kırmızı damga. Yuvarlak kart ve hap düğme ekleme. İkonlar dolgun çizilir (`dolu`), çizgi ikon değil.
+- Emoji ikon yok, SVG çiz. Mor-mavi geçişler, cam kartlar ve parlayan kenarlıklar yok.
 - Dükkân: ahşap tezgâh, delikli alet panosu, pencereden giren öğleden sonra ışığı, havada toz. Aletler panodan alınır, menüden değil.
 - Eşyalar kodla üretilen, yumuşak kenarlı, oyuncağımsı ama malzemesi gerçek duran modeller: bakır, emaye, ceviz, pirinç. Parlayan metal için ortam haritası şart.
 - Raf: biten eşyalar yan yana durur, dokununca hikâyesi ve önce/sonrası açılır.

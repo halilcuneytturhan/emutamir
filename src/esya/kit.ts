@@ -342,7 +342,7 @@ export function yazi(c: C, S: number, s: string, x: number, y: number, boy: numb
   c.translate(x * S, y * S);
   c.rotate(aci);
   c.fillStyle = renk;
-  c.font = `700 ${boy * S}px "Baloo 2", sans-serif`;
+  c.font = `700 ${boy * S}px Barlow, sans-serif`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillText(s, 0, boy * S * 0.06);

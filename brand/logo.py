@@ -2,7 +2,7 @@
 import sys,math,numpy as np,cv2
 import kabartma as K
 from PIL import Image,ImageDraw,ImageFont
-FONT=K.R+'/public/fonts/Figtree-800.ttf'
+FONT=K.R+'/brand/Figtree-800.ttf'
 GOLD=(246,184,64); CREAM=(255,240,214)
 emu,arc=K.emu,K.arc
 r=np.random.default_rng(3)

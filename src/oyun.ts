@@ -367,7 +367,7 @@ export class Oyun {
     const ara = () => new Promise((c) => setTimeout(c, 0));
     const is = this.k.is, gel = this.siradaki(), sirada = is?.esya ?? gel?.esya ?? this.k.raf[this.k.raf.length - 1].esya;
     // Saatin kadranı ve takvim bu yazıyla çizilir.
-    await Promise.all([700, 800].map((a) => document.fonts.load(`${a} 60px 'Baloo 2'`))).catch(() => {});
+    await Promise.all(['400 60px Tabela', '700 60px Barlow'].map((a) => document.fonts.load(a))).catch(() => {});
     this.oduller.yaz();
     this.yuzey(sirada);
     await ara();

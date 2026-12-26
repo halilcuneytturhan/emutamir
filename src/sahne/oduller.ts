@@ -197,7 +197,7 @@ export class Oduller {
       x.fillRect(i % 5 ? -1.5 : -4, -238, i % 5 ? 3 : 8, i % 5 ? 11 : 20);
       x.restore();
     }
-    x.font = "700 62px 'Baloo 2', sans-serif";
+    x.font = "700 62px Barlow, sans-serif";
     x.textAlign = 'center';
     x.textBaseline = 'middle';
     for (let i = 1; i <= 12; i++) { const a = (i / 12) * Math.PI * 2; x.fillText(String(i), Math.sin(a) * 180, -Math.cos(a) * 180 + 5); }
@@ -383,14 +383,14 @@ export class Oduller {
     x.fillRect(0, 0, 330, 438);
     x.textAlign = 'center';
     x.fillStyle = '#3A2016';
-    x.font = "700 46px 'Baloo 2', sans-serif";
+    x.font = "700 46px Barlow, sans-serif";
     x.fillText(d.toLocaleDateString(dil, { month: 'long' }), 165, 82, 300);
     x.fillStyle = '#BE4228';
-    x.font = "800 210px 'Baloo 2', sans-serif";
+    x.font = "400 200px Tabela, sans-serif";
     x.fillText(String(d.getDate()), 165, 290);
     x.fillStyle = '#3A2016';
     x.fillRect(40, 330, 250, 4);
-    x.font = "700 40px 'Baloo 2', sans-serif";
+    x.font = "700 40px Barlow, sans-serif";
     x.fillText(d.toLocaleDateString(dil, { weekday: 'long' }), 165, 392, 300);
     this.takvimM.map?.dispose();
     this.takvimM.map = dokuYap(c);

@@ -10,18 +10,18 @@ import { esyaDurumu, koliKalan, tarihYaz, type Durum } from '../sim/erisim';
 import { ODULLER, rutbe, tamirSayisi } from '../sim/ilerleme';
 import type { Kayit } from '../sim/kayit';
 import { bulunan, MALLAR, type MalTur } from '../sim/pazar';
-import { el, svg } from './arayuz';
+import { dolu, el, svg } from './arayuz';
 
 const SARTLAR = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const ABONELIKLER = 'https://apps.apple.com/account/subscriptions';
 const CENTIK = svg('<path d="M5 12.5 10 17.5 19 7"/>');
-const KILIT = svg('<rect x="5.5" y="11" width="13" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>');
+const KILIT = dolu('<path d="M4.500 10.500H7V8a5 5 0 0 1 10 0v2.500h2.500V21h-15zM9.500 10.500h5V8a2.500 2.500 0 0 0-5 0zM11 13.500v4h2v-4z"/>');
 const MADDE_IKON = [
-  svg('<rect x="3.5" y="6" width="17" height="12" rx="2.5"/><path d="M10.500 9.500v5l4-2.500zM4 20.500 20 3.500"/>'),
-  svg('<path d="M14.5 6.5a4 4 0 0 0-5.3 5L4 16.7 7.3 20l5.2-5.2a4 4 0 0 0 5-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>'),
-  svg('<path d="M4 8.5 12 4.5l8 4v8l-8 4-8-4zM4 8.5l8 4 8-4M12 12.5v8M8 6.5l8 4"/>'),
-  svg('<path d="M9 13.5h6V20H9zM10 13.5V9.5L8.5 7V4h7v3L14 9.500v4"/>'),
-  svg('<path d="M4 6c5 4 11 4 16 0M7.500 8.300v2.500M12 9v3M16.500 8.300v2.500"/><circle cx="7.500" cy="13" r="2"/><circle cx="12" cy="14.500" r="2"/><circle cx="16.500" cy="13" r="2"/>'),
+  dolu('<path d="M2 5h12.500L4.200 19H2zM18 5h4v14H7.700z"/><path d="M19.500 1.500 21.800 3 4.500 22.500 2.200 21z"/>'),
+  dolu('<path d="M16.500 1.800a5.800 5.800 0 0 0-6.300 7.700L1.800 18l4.200 4.200 8.500-8.400a5.800 5.800 0 0 0 7.700-6.300L18.800 11l-4.200-1.600L13 5.200z"/>'),
+  dolu('<path d="M1.500 4h21v5h-21zM3 10.500h18V21H3zM9 12.500v2.200h6v-2.200z"/>'),
+  dolu('<path d="M9.800 1.500h4.400v7l4.300 1.700v3.300h-13v-3.300l4.300-1.700zM5.500 15h13v7.500h-2.200V18h-1.400v4.500h-2.200V18h-1.400v4.500H9V18H7.600v4.500H5.500z"/>'),
+  dolu('<path d="M1.500 3.500h21v2h-21zM4 5.500h3v3H4zM10.500 5.500h3v3h-3zM17 5.500h3v3h-3zM5.500 9a4 4 0 0 1 2.300 7.200v1.300H3.200v-1.300A4 4 0 0 1 5.500 9zM12 9a4 4 0 0 1 2.300 7.200v1.300H9.700v-1.300A4 4 0 0 1 12 9zM18.500 9a4 4 0 0 1 2.300 7.200v1.300h-4.600v-1.300A4 4 0 0 1 18.500 9z"/>'),
 ];
 const DUVAR_RENK = ['#E9D2AE', '#AFBE98', '#DCAB97', '#4A6688'];
 

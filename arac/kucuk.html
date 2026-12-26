@@ -5,7 +5,7 @@ import { ESYALAR } from '/src/esya/hepsi.ts';
 import { TURLER, pazarEsyasi } from '/src/esya/pazar.ts';
 import { esyaGeometrisi, rafCami, rafMalzemesi, resimDokusu } from '/src/sahne/esyaGorunum.ts';
 import { ortamHaritasi } from '/src/sahne/ortam.ts';
-await Promise.all(['700 20px "Baloo 2"'].map((f) => document.fonts.load(f)));
+await Promise.all(['700 20px Barlow'].map((f) => document.fonts.load(f)));
 const S = 320, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 r.setSize(S, S); r.toneMapping = THREE.NeutralToneMapping;
 const s = new THREE.Scene(); s.environment = ortamHaritasi(r); s.environmentIntensity = 0.7;

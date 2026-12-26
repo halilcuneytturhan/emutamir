@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {Yuzey} from '/src/sim/yuzey.ts'; import {Kir} from '/src/sim/kir.ts';
 import {EsyaGorunum} from '/src/sahne/esyaGorunum.ts'; import {inceGurultu} from '/src/sahne/dokular.ts'; import {ortamHaritasi} from '/src/sahne/ortam.ts';
 const q=new URLSearchParams(location.search); const mod=await import('/src/esya/'+q.get('d')+'.ts'); let L=Object.values(mod).find(Array.isArray); const [a,b]=(q.get('a')||'0,6').split(',').map(Number); L=L.slice(a,b);
-await document.fonts.load('700 20px "Baloo 2"').catch(()=>{});
+await document.fonts.load('700 20px Barlow').catch(()=>{});
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(innerWidth,innerHeight); document.body.append(r.domElement);
 r.toneMapping=THREE.NeutralToneMapping; r.setClearColor(0xb98a5c);
 const s=new THREE.Scene(); s.environment=ortamHaritasi(r); s.environmentIntensity=.66; const l=new THREE.DirectionalLight(0xffe9cc,2.3); l.position.set(-6,7,7); s.add(l);

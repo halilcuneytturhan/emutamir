@@ -11,7 +11,7 @@ type C = CanvasRenderingContext2D;
 interface Tur { oran: number; ciz: (c: C, h: number) => void }
 const yaz = (c: C, s: string, x: number, y: number, boy: number, renk: string, enCok = 210) => {
   c.fillStyle = renk;
-  c.font = `800 ${boy}px "Baloo 2", sans-serif`;
+  c.font = `700 ${boy}px Barlow, sans-serif`;
   c.textAlign = 'center';
   c.textBaseline = 'middle';
   c.fillText(s, x, y + boy * 0.06, enCok);
