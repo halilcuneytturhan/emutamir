@@ -116,7 +116,7 @@ Eşyalarda gerçek marka, logo ya da tanınan bir ürünün birebir tasarımı k
 Zemin düz `#86261A`, native splash ile aynı. Sıra: paslı EMU ve paslı yay (`layer_emu_pas`, `layer_arc_pas`) → raspa soldan sağa pası kazır, pullar dökülür, altından temizleri (`layer_emu`, `layer_arc`) çıkar, parıltı geçer → "— TAMİR —" belirir → altın yükleme çubuğu dolar. Arkada `cark.png` yavaş döner. Toplam en çok 2,5 sn; dokununca geçilir. "Hareketi azalt" açıksa çark dönmez, temiz logo yumuşakça belirir. Yükleme ana iş parçacığını doldurur; splash'ta yalnız `transform` ve `opacity` canlandır, yoksa kare atlar. Pulları `arac/splash_pul.py` üretir.
 
 ## Ses
-Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hızına göre değişir; WebAudio ile kodda üretilir. Müzik çok hafif, ayrı kapatılır. Oyun sessizken de eksiksiz oynanır.
+Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hızına göre değişir; hepsi gerçek kayıttır (`public/ses`, üretimi `arac/ses/tamir.py`, kaynaklar `arac/ses/KAYNAK.md`). Kodla sentez ses üretme. Müzik çok hafif, ayrı kapatılır. Oyun sessizken de eksiksiz oynanır.
 
 ## Yayın
 - Yükleme Codemagic'ten: `codemagic.yaml`, değişken grubu `emutamir_yayin`. AdMob kimlikleri yoksa reklamsız derlenir. Aşağıdaki GitHub akışı yedektir.
