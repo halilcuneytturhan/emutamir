@@ -18,7 +18,7 @@ const g = new Date().toLocaleDateString('sv');
 async function ac(k) {
   await p.goto(`${KOK}/`, { waitUntil: 'domcontentloaded' });
   await p.evaluate((k) => localStorage.setItem('CapacitorStorage.emutamir.kayit', JSON.stringify(k)), {
-    surum: 1, is: null, raf: [], ayar: { ses: false, muzik: false, titresim: false }, ogrenildi: ['kazima','alet','cevir','vida','takma','boya'], dil, usta: false, haberSoruldu: true, koliBas: null, gun: null, teklif: true, sus: { duvar: 0, isik: true, kedi: true }, ...k });
+    surum: 1, is: null, raf: [], ayar: { ses: false, muzik: false, titresim: false }, ogrenildi: ['kazima','alet','cevir','vida','takma','boya'], dil, usta: false, haberSoruldu: true, koliBas: null, gun: null, sus: { duvar: 0, isik: true, kedi: true }, ...k });
   await p.reload({ waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.oyun && window.oyun.hal !== 'bos' && !document.getElementById('splash'), { timeout: 30000 });
   await p.evaluate(() => { for (const d of [oyun.arayuz.geri, oyun.arayuz.ayarD]) d.style.visibility = 'hidden'; });
@@ -31,7 +31,7 @@ const yaklas = (y) => p.evaluate((y) => { oyun.yakinlik = y; oyun.bakisKur(oyun.
 async function is(esya, islem, tohum, yakin = 1) {
   await ac({ is: { esya, tohum, adim: 0, veri: null }, raf: raf(['cezve']) });
   await p.evaluate(async (i) => { const l = oyun.g.esya.islemler, n = l.indexOf(i); oyun.k.is.adim = n; oyun.adimKur(n); }, islem);
-  await dugme(T.devam);
+  await dugme(T.devam); await p.evaluate(() => oyun.arac && oyun.aletAl(oyun.arac));
   await uyu(1500);
   await yaklas(yakin); await uyu(200);
 }

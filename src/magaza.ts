@@ -5,7 +5,11 @@ import type { CustomerInfo, PurchasesPackage } from '@revenuecat/purchases-capac
 export const HAK = 'usta';
 const ANAHTAR: string = import.meta.env.VITE_REVENUECAT_IOS_KEY ?? '';
 
-export interface Paket { sure: 'hafta' | 'ay' | 'yil'; fiyat: string; paket: PurchasesPackage | null }
+export interface Paket { sure: 'hafta' | 'ay' | 'yil'; fiyat: string; tutar: number; /** Yıllıkta aya düşen fiyat. */ aylik?: string; paket: PurchasesPackage | null; /** İlk dönem indirimi; yalnız mağaza bu hesaba tanıyorsa. */ tanisma?: Tanisma }
+export interface Tanisma { fiyat: string; birim: 'gun' | 'hafta' | 'ay' | 'yil'; sayi: number }
+const BIRIM: Record<string, Tanisma['birim']> = { DAY: 'gun', WEEK: 'hafta', MONTH: 'ay', YEAR: 'yil' };
+/** RevenueCat: bu hesap ilk dönem fiyatını alabilir. */
+const UYGUN = 2;
 export type AlisSonucu = 'oldu' | 'vazgecti' | 'bekliyor' | 'hata';
 
 export class Magaza {
@@ -38,12 +42,22 @@ export class Magaza {
   }
 
   async paketler(): Promise<Paket[]> {
-    if (this.deneme) return [{ sure: 'yil', fiyat: '₺899,99', paket: null }, { sure: 'ay', fiyat: '₺109,99', paket: null }, { sure: 'hafta', fiyat: '₺29,99', paket: null }];
-    const o = (await (await this.baglan()).P.getOfferings()).current, l: Paket[] = [];
-    if (o?.annual) l.push({ sure: 'yil', fiyat: o.annual.product.priceString, paket: o.annual });
-    if (o?.monthly) l.push({ sure: 'ay', fiyat: o.monthly.product.priceString, paket: o.monthly });
-    if (o?.weekly) l.push({ sure: 'hafta', fiyat: o.weekly.product.priceString, paket: o.weekly });
+    if (this.deneme) return [{ sure: 'yil', fiyat: '₺899,99', tutar: 899.99, aylik: '₺74,99', paket: null }, { sure: 'ay', fiyat: '₺109,99', tutar: 109.99, paket: null, tanisma: { fiyat: '₺49,99', birim: 'ay', sayi: 1 } }, { sure: 'hafta', fiyat: '₺29,99', tutar: 29.99, paket: null }];
+    const { P } = await this.baglan(), o = (await P.getOfferings()).current, l: Paket[] = [];
+    if (o?.annual) l.push({ sure: 'yil', fiyat: o.annual.product.priceString, tutar: o.annual.product.price, aylik: o.annual.product.pricePerMonthString ?? undefined, paket: o.annual });
+    if (o?.monthly) l.push({ sure: 'ay', fiyat: o.monthly.product.priceString, tutar: o.monthly.product.price, paket: o.monthly });
+    if (o?.weekly) l.push({ sure: 'hafta', fiyat: o.weekly.product.priceString, tutar: o.weekly.product.price, paket: o.weekly });
     if (!l.length) throw new Error('teklif boş');
+    const indirimli = l.filter((p) => p.paket!.product.introPrice);
+    if (indirimli.length) {
+      try {
+        const u = await P.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: indirimli.map((p) => p.paket!.product.identifier) });
+        for (const p of indirimli) {
+          const i = p.paket!.product.introPrice!, birim = BIRIM[i.periodUnit];
+          if (birim && Number(u[p.paket!.product.identifier]?.status) === UYGUN) p.tanisma = { fiyat: i.priceString, birim, sayi: i.periodNumberOfUnits * i.cycles };
+        }
+      } catch { /* öğrenilemezse yalnız normal fiyat yazılır; satın alırken Apple kendi gösterir */ }
+    }
     return l;
   }
 

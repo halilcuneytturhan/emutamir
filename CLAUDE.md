@@ -43,6 +43,12 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - %85'ten sonra çalışılan her saniye bitiş eşiğini indirir (`Kir.sabret`); parmağın ulaşamadığı leke işi kilitlemez.
 - Ana sayfa (`Arayuz.ev`, `Oyun.evAc`) dükkânın kendisidir: tabela, ilerleme, büyük düğme, Raf / Koliler / Usta Kart. İlk açılış dahil her açılışta splash'tan sonra bu sayfa gelir. Geri oku her yerden buraya döner.
 - Büyüyen dükkân (`sim/ilerleme.ts`, `sahne/oduller.ts`): her tamir (tekrarlar dahil) sayılır, 10 ödül ve 5 rütbe bu sayıdan çıkar, ayrıca kaydedilmez. Ödüller ücretsiz ve kalıcıdır; Usta Kart süslerinden ayrıdır. Eşik değiştirirken kimsenin elindekini geri alma.
+- Aleti oyuncu seçer (`Oyun.secmeli`, `aletSec`): fırçalı işler, vida ve tokmakta metre soru sorar (`metin.sor`), panodaki doğru alet alınmadan iş başlamaz. Yanlış alet sallanır ve nedenini söyler, ceza yoktur; 6 saniye ya da iki yanlıştan sonra doğrusu sallanır. Yarım işe dönünce alet elde gelir. Takma ve etikette seçim yok.
+- Kazınan pas leğende birikir (`Dukkan.pasAyarla`), kazıma bitince oyuncu dokunup boşaltır (`Oyun.legenBosalt`).
+- Ücreti oyuncu söyler (`sim/ucret.ts`, `Oyun.fiyatSor`): hem müşteriye hem Hikmet'e satışta. İlk gösterilen fiyat hep kabul edilir, en geç üçüncü sözde son fiyat gelir. Ücret bir kez alınır (`YarimIs.odendi`).
+- Oyuncunun eline göre ayar (`sim/ritim.ts`): yalnız baştan yapılan fırçalı işte parmağın eşyada geçen süresi ölçülür; fırça en çok %10 daralır, %16 genişler. Oyuncuyu reklama ya da karta itmek için kullanılmaz.
+- Süsler (`sim/sus.ts`): 8 duvar, bayrak, ampul, kedi, balık. 3 duvar ve bayrak herkese açık. Kilitliye dokununca dükkânda denenir (`Oyun.susDene`), kaydedilmez.
+- Raftaki dükkân parçaları (`Dukkan.rafSusKur`): saksı, kaktüs, defterler, kavanozlar, bezler. Az sayıda, tamir eşyasına benzemez (kullanıcı ikisini karıştırmıştı, tamamen boş raf da çıplak geldi); eşya geldikçe yerini bırakır.
 - Yarının müşterisi (`sim/haber.ts`, `src/bildirim.ts`): gün dolunca ana sayfada silueti çıkar. Bildirim yalnız cihazda kurulur (18.30; 1., 3., 7. gün ve koli açılan gün), günde en çok bir. İzin yalnız oyuncu düğmeye basınca istenir. Seri, ceza ve suçlayan metin yok.
 - Günün işi (`sim/istek.ts`, metinler `metin/hikaye.ts`): ilk günden sonra her gün bir müşteri, raftaki bir eşyaya özel istekle gelir (renk ve pas yerine çamur, tuz, is ya da reçel). Önce 40 bölümlük hikâye (5 müşteri × 8) sırayla gelir, bitince istek raftan türetilir. Günlük haktan yer. Sandıktan sonra, sıradaki bölüm ödüllü reklamla (Usta Kart'ta reklamsız) günde bir kez öne alınır (`erkenIsi`, `erkenVer`); izlemeyene yarın aynı bölüm bedava gelir; kaçan gün bölüm kaybettirmez. Yeni eşya varsa zil önce onu getirir. Renk `BitenEsya.renk`te kalır, `boyali()` yalnız ana boyayı değiştirir. HIKAYE sırası ile metin sırası aynı kalmalı.
 - Müşteri eşyayı önünde taşır: uzaklığı her eşyanın biçimine göre hesaplanır (`Emu.tasimaUzakligi`), boyna ve tüylere girmez.
@@ -53,7 +59,7 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - Etiket (`sokme`, 11 eşya) ve göçük (`cekic`, 9 eşya) yerleri elle yazılmaz: `sim/yerBul.ts` tohumdan bulur, her gelişte başka yerdedir. Bu işler eşyaya eklenirken başka bir iş çıkarıldı (köpük ya da vida); eşyalar aynı sırayla ilerlemesin. Köpüksüz eşyada su isi doğrudan söker (`Kir.kopuklu`). Göçük köşe gölgelendiricisinde çöker (`GOCUK_BAS`), etiketi `sahne/etiket.ts` kıvırır. İşlerin sırası `SIRA`; yarım iş kayıtta adıyla da durur (`YarimIs.islem`).
 - Bit Pazarı (`src/esya/pazar.ts`, `sim/pazar.ts`, `sahne/pazar.ts`, metinler `metin/pazar.ts`): üç eşyadan sonra ana sayfadan açılır. Ne olduğu belli olmayan çamurlu topak alınır, kabuğu tokmakla kırılır (`kabuk` işi, `sim/kabuk.ts`, `sahne/kabuk.ts`), tamir edilir, rafa konur ya da pazarlıkla Hikmet'e satılır. 50 tür, 170 biçim (`pazar.ts` ve `pazar2.ts`). Bütün türler bir kez çıkmadan hiçbiri yinelenmez; yinelenen başka biçim ve renkte gelir (nadir gümüş, %8, aynı biçime denk gelebilir).
 - Pazar eşyasının kimliği her şeyini söyler: `pz_<tür>_<kaçıncı>_<tohum>`; `esyaBul` ikisini de çözer. Yeni tür listenin sonuna eklenir; sıra, biçim sayısı ya da renk hesabı değişirse oyuncunun rafındaki eşya değişir. Hepsi `/arac/pazar.html`de adlarıyla görünür; defter resimlerini `arac/kucuk.cjs` çizer.
-- Pazar eşyaları `k.pazar.raf`ta durur, `k.raf`a girmez (koleksiyon, günün işi ve koliler ondan türer). Tamir sayısına girerler. Ücretsiz günde bir topak, Usta Kart'ta sınırsız; müşterilerin günlük hakkından yemez, reklam yeri değildir. Akçe yalnız tamirle kazanılır, gerçek parayla satılmaz; leğen ve alet sapı alır (`MALLAR`).
+- Pazar eşyaları `k.pazar.raf`ta durur, `k.raf`a girmez (koleksiyon, günün işi ve koliler ondan türer). Tamir sayısına girerler. Ücretsiz günde bir topak, Usta Kart'ta sınırsız; ilk gümüş herkese, sonrakiler Usta Kart'a ayrılır (`nadirKilitli`), tezgâhta hep alınabilecek topak kalır; müşterilerin günlük hakkından yemez, reklam yeri değildir. Akçe yalnız tamir ücreti ve satışla kazanılır, gerçek parayla satılmaz; leğen ve alet sapı alır (`MALLAR`).
 - Yeni eşya kalmayınca zil, eski bir müşteriyi aynı eşyayla geri getirir.
 - Henüz gerçek iPhone'da denenmedi: kare hızı, açılış süresi (hedef 2,5 sn), ses ve titreşim cihazda ayarlanacak.
 
@@ -88,15 +94,16 @@ Mutfak, Okul Yılları, Balıkçı Barınağı, Plakçı, Bakkal, Berber, Lunapa
 Eşyalarda gerçek marka, logo ya da tanınan bir ürünün birebir tasarımı kullanılmaz.
 
 ### Müşteriler ve metin
-- Müşterilerin hepsi emu, adları ve huyları var, geri gelirler: Nuri Emu (maç hastası), Şükran Hanım (her şeyi "daha dün aldım" der), Kaptan Rıfat, küçük Defne, antikacı Hikmet (hep pazarlık eder).
+- Müşterilerin hepsi emu, adları ve huyları var, geri gelirler: Nuri Emu (maç hastası), Şükran Hanım (her şeyi ocakta unutur), Kaptan Rıfat, küçük Defne, antikacı Hikmet (hep pazarlık eder).
 - Ton: kısa, kuru mizah, günlük Türkçe. Örnek, radyo: "Maç anlatırken sustu. 1987'den beri skoru bilmiyorum."
 - Yasak: ünlem yağmuru, "Harika iş!" gibi genel övgü, motivasyon cümlesi, emoji.
 - İngilizce metin çeviri gibi durmaz; şaka tutmuyorsa İngilizcesi yeniden yazılır.
 
 ## Usta Kart (abonelik)
-- **Ücretsiz:** başlangıç koleksiyonu, ardından günde 1 eşya. Biten eşyalar hep oyuncuda kalır.
+- **Ücretsiz:** başlangıç koleksiyonu (günde 3 müşteri), ardından günde 1 eşya (`GUNLUK`). Biten eşyalar hep oyuncuda kalır.
 - **Usta Kart:** reklamsız, sınırsız tamir, her hafta yeni koli, özel aletler, dükkân süsleri. Haftalık, aylık ve yıllık seçenek; fiyatlar mağazadan okunur, koda yazılmaz.
-- İlk teklif en erken 3. eşyadan sonra gösterilir. Kapat düğmesi baştan görünür. Yenilenme koşulu, fiyat, geri yükleme, gizlilik ve şartlar bağlantıları ekranda. Sahte geri sayım ve sahte indirim yok.
+- Usta Kart ekranı kendiliğinden açılmaz (kullanıcı kararı, 27 Aralık 2026): yalnız sınıra, kilitli süse ya da gümüşe takılınca ve oyuncu isteyince. 3. eşyadan sonra bunun yerine Bit Pazarı tanıtılır. İlk dönem indirimi mağazada tanımlıysa ve hesap uygunsa yazılır. Kapat düğmesi baştan görünür. Yenilenme koşulu, fiyat, geri yükleme, gizlilik ve şartlar bağlantıları ekranda. Sahte geri sayım ve sahte indirim yok.
+- Ekran EmuFit üyelik ekranının düzenindedir (kullanıcı isteği, 27 Aralık 2026): tam ekran, logo, söz, yuvarlak simgeler, dönem seçici, kayan kartlar (`SayfaYoneticisi.usta`, `fiyatlar`). Ortadaki kart seçilidir; yıllık seçili açılır. Tasarruf yüzdesi mağaza fiyatından hesaplanır (`tasarruf`).
 - Abonelik biterse ilerleme silinmez, yalnız yeni abone içeriği kapanır.
 - Mağazada "her hafta yeni koli" vaadi, yalnız hazır koliler kadar verilebilir. 8 koli bitmeden yayına çıkma.
 
@@ -116,7 +123,7 @@ Eşyalarda gerçek marka, logo ya da tanınan bir ürünün birebir tasarımı k
 Zemin düz `#86261A`, native splash ile aynı. Sıra: paslı EMU ve paslı yay (`layer_emu_pas`, `layer_arc_pas`) → raspa soldan sağa pası kazır, pullar dökülür, altından temizleri (`layer_emu`, `layer_arc`) çıkar, parıltı geçer → "— TAMİR —" belirir → altın yükleme çubuğu dolar. Arkada `cark.png` yavaş döner. Toplam en çok 2,5 sn; dokununca geçilir. "Hareketi azalt" açıksa çark dönmez, temiz logo yumuşakça belirir. Yükleme ana iş parçacığını doldurur; splash'ta yalnız `transform` ve `opacity` canlandır, yoksa kare atlar. Pulları `arac/splash_pul.py` üretir.
 
 ## Ses
-Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hızına göre değişir; hepsi gerçek kayıttır (`public/ses`, üretimi `arac/ses/tamir.py`, kaynaklar `arac/ses/KAYNAK.md`). Kodla sentez ses üretme. Müzik çok hafif, ayrı kapatılır. Oyun sessizken de eksiksiz oynanır.
+Oyunun yarısı ses. Kazıma, köpük, su, vida ve parlatma sesleri parmak hızına göre değişir; hepsi gerçek kayıttır (`public/ses`, üretimi `arac/ses/tamir.py`, kaynaklar `arac/ses/KAYNAK.md`). Kazıma, köpük ve bez sesi yüzeyin sertliğine göre değişir (`sim/dokunus.ts`); bez ve splash sesleri `arac/ses/turet.py` ile eldeki kayıtlardan türetilir. Döngülerin kendi vuruşu olmamalı, sesi parmak yönetir. Kodla sentez ses üretme. Müzik çok hafif, ayrı kapatılır. Oyun sessizken de eksiksiz oynanır.
 
 ## Yayın
 - Yükleme Codemagic'ten: `codemagic.yaml`, değişken grubu `emutamir_yayin`. AdMob kimlikleri yoksa reklamsız derlenir. Aşağıdaki GitHub akışı yedektir.

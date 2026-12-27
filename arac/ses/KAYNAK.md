@@ -5,4 +5,5 @@ bu klasördeki betikte yazılıdır (`e:` ile başlayanlar earshot, diğerleri `
 
 - **earshot** (npm `@storytype/sounds-earshot`): Leon Lin, MIT, https://github.com/Leonxlnx/earshot; kaynak kayıtları CC0. Lisans metni seslerin yanında: `earshot.LICENSE.txt`.
 - **game-sound-effects** 0.2 (npm): OpenGameArt, Freesound (FSD50K) ve Kenney kayıtları, CC0 1.0.
+- **Türetilenler** (`turet.py`): `kazima`, `bez_sert`, `bez_yumusak` ve `splash`, yukarıdaki kayıtlardan kesilen `kaynak/kazima.mp3`, `kaynak/parlatma.mp3` ve `boya.mp3` işlenerek yapılır; yeni kayıt eklenmez.
 - **Müzik ve ezgiler** (`calgi`): notaları betikte yazılıdır, çalgılar MuseScore General ses bankasından (MIT).

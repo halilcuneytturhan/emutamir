@@ -8,7 +8,11 @@ import type { FircaIslem as Islem } from '../sim/islem';
 
 type Kaynak = { g: GainNode; f: BiquadFilterNode; s: AudioBufferSourceNode };
 
-const DONGU: Islem[] = ['kazima', 'kopuk', 'yikama', 'boya', 'parlatma'];
+/** Bezin iki kaydı var: sert yüzeyde kaygan, yumuşakta boğuk. */
+const DONGU = ['kazima', 'kopuk', 'yikama', 'boya', 'bez_sert', 'bez_yumusak'] as const;
+type Dongu = (typeof DONGU)[number];
+/** Splash'ta son vuruşun bittiği an (sn); sonrasında ses başlatılmaz. */
+const SPLASH_SON = 1.2;
 const TEK = ['cit1', 'cit2', 'cit3', 'dustu', 'damla', 'tak', 'tok', 'cekic1', 'cekic2', 'catir', 'kop', 'sok', 'koptu', 'hisirti', 'dis', 'vida', 'tuttu', 'oturdu', 'zil', 'bitti1', 'bitti2', 'bitti3', 'bitti4', 'tamam', 'emu'];
 /** Döngü süreleri (sn). Dosyanın sonunda 0,2 sn pay var: .1'den dönünce dikiş duyulmaz. */
 const DONGU_SN = 4, MUZIK_SN = 16 * 8 * 0.36;
@@ -17,8 +21,9 @@ export class Ses {
   private c: AudioContext | null = null;
   private efekt!: GainNode;
   private muzikG!: GainNode;
-  private kaynak: Partial<Record<Islem, Kaynak>> = {};
-  private seviye: Record<Islem, number> = { kazima: 0, kopuk: 0, yikama: 0, boya: 0, parlatma: 0 };
+  private kaynak: Partial<Record<Dongu, Kaynak>> = {};
+  private seviye: Record<Dongu, number> = { kazima: 0, kopuk: 0, yikama: 0, boya: 0, bez_sert: 0, bez_yumusak: 0 };
+  private sert = 0.5;
   private bellek = new Map<string, Promise<AudioBuffer | null>>();
   private muzikVar = false;
 
@@ -31,6 +36,24 @@ export class Ses {
   }
 
   uyu(): void { void this.c?.suspend(); }
+
+  /** Açılıştaki üç kazıma vuruşu. `gecen`: animasyon başlayalı kaç saniye oldu; ses motoru izinsizse çalmaz. */
+  splash(gecen: () => number): Promise<void> {
+    if (!this.ayar.ses) return Promise.resolve();
+    if (!this.c) this.kur('splash');
+    const c = this.c!;
+    return Promise.all([this.yukle('splash'), c.resume()]).then(([b]) => {
+      const t = gecen();
+      if (!b || this.c !== c || t > SPLASH_SON) return;
+      const s = c.createBufferSource(), g = c.createGain();
+      s.buffer = b;
+      // Vuruşun ortasından girilirse patlamasın.
+      g.gain.setValueAtTime(0, c.currentTime);
+      g.gain.linearRampToValueAtTime(0.7, c.currentTime + 0.04);
+      s.connect(g).connect(this.efekt);
+      s.start(0, Math.max(0, t));
+    }).catch(() => {});
+  }
 
   ayarla(a: { ses: boolean; muzik: boolean }): void {
     this.ayar = a;
@@ -65,7 +88,8 @@ export class Ses {
     return s;
   }
 
-  private kur(): void {
+  /** `once`: ötekilerden önce yüklenecek ses. */
+  private kur(once?: string): void {
     const c = (this.c = new AudioContext());
     const son = c.createDynamicsCompressor();
     son.threshold.value = -12;
@@ -75,6 +99,7 @@ export class Ses {
     this.efekt.connect(son);
     this.muzikG = c.createGain();
     this.muzikG.connect(son);
+    if (once) void this.yukle(once);
     for (const i of DONGU) {
       void this.yukle(i).then((b) => {
         if (!b || this.c !== c) return;
@@ -100,23 +125,24 @@ export class Ses {
     });
   }
 
-  /** Her karede çağrılır. hiz 0..1; is 0..1 fırça altında ne kadar kir olduğu. */
-  surt(islem: Islem | null, hiz: number, is: number, dt: number): void {
+  /** Her karede çağrılır. hiz 0..1; is 0..1 fırça altında ne kadar kir olduğu; sert 0..1 yüzeyin sertliği. */
+  surt(islem: Islem | null, hiz: number, is: number, dt: number, sert = 0.5): void {
     const c = this.c;
     if (!c) return;
-    const t = c.currentTime;
+    const t = c.currentTime, y = (this.sert += (sert - this.sert) * Math.min(1, dt * 14));
     for (const i of DONGU) {
-      const hedef = i === islem ? hiz : 0;
+      const bez = i === 'bez_sert' ? y : i === 'bez_yumusak' ? 1 - y : 0;
+      const hedef = (i === islem ? hiz : islem === 'parlatma' ? hiz * Math.sqrt(bez) : 0);
       const s = (this.seviye[i] += (hedef - this.seviye[i]) * Math.min(1, dt * (hedef ? 22 : 12)));
       const k = this.kaynak[i];
       if (!k) continue;
       // Kir çokken kaba ve dolgun, yüzey açıldıkça ince ve kısık; hızlandıkça parlak.
       const [ses, ton, hizlanma] =
-        i === 'kazima' ? [0.35 + is * 0.75, 6500 - is * 2500, 0.8 + s * 0.35 - is * 0.1]
-        : i === 'kopuk' ? [0.8, 3500 + s * 4000, 0.85 + s * 0.3]
+        i === 'kazima' ? [0.35 + is * 0.7, (6500 - is * 2500) * (0.6 + y * 0.45), 0.74 + s * 0.3 - is * 0.08 + y * 0.12]
+        : i === 'kopuk' ? [0.62 + y * 0.25, 1500 + y * 3200 + s * 3500, 0.72 + y * 0.24 + s * 0.26]
         : i === 'yikama' ? [0.7, 4500 + s * 4500, 0.95 + s * 0.12]
         : i === 'boya' ? [0.95, 2600 + s * 4500, 0.8 + s * 0.35]
-        : [0.65 + (1 - is) * 0.25, 5000 + (1 - is) * 5000, 0.85 + s * 0.3 + (1 - is) * 0.15];
+        : [0.7 + (1 - is) * 0.2, 4500 + (1 - is) * 5000, 0.84 + s * 0.26 + (1 - is) * 0.14];
       k.g.gain.setTargetAtTime(s * ses, t, 0.018);
       k.f.frequency.setTargetAtTime(ton, t, 0.03);
       k.s.playbackRate.setTargetAtTime(hizlanma, t, 0.04);
@@ -143,6 +169,11 @@ export class Ses {
   /** Pul koptu: boyuna göre kalın ya da ince çıt. */
   cit(boy: number): void { this.vur(`cit${1 + Math.floor(Math.random() * 3)}`, 0.4 + boy * 0.5, 1.45 - boy * 0.6, 0, 0.12); }
   dustu(): void { this.vur('dustu', 0.18, 1.3, 0, 0.2); }
+  /** Leğendeki pasın dökülüşü. */
+  dokul(): void {
+    this.vur('hisirti', 0.7, 0.7);
+    for (let i = 0; i < 16; i++) this.vur(i % 3 ? 'dustu' : `cit${1 + (i % 2)}`, 0.24 + Math.random() * 0.2, 0.85, i * 0.034, 0.3);
+  }
   damla(): void { this.vur('damla', 0.4, 1.1, 0, 0.25); }
   tak(): void { this.vur('tak', 0.8); }
   tok(): void { this.vur('tok', 0.9); }

@@ -3,7 +3,7 @@ import { ESYALAR, ICERIK, MUSTERI } from '../src/esya/hepsi';
 import en from '../src/metin/en';
 import tr from '../src/metin/tr';
 import { Adetli, elisiOku, elisiYaz, Takma, Vidalama } from '../src/sim/elisi';
-import { basladi, EK_HAK, ekHakKalan, ekHakVer, esyaDurumu, gunDoldu, gunFarki, koliBaslat, koliKalan, siradaki, teklifZamani } from '../src/sim/erisim';
+import { basladi, EK_HAK, ekHakKalan, ekHakVer, esyaDurumu, gunDoldu, gunFarki, koliBaslat, koliKalan, GUNLUK, siradaki } from '../src/sim/erisim';
 import { SIRA } from '../src/sim/islem';
 import { bosKayit, kayitOku, rafaKoy } from '../src/sim/kayit';
 
@@ -83,17 +83,26 @@ describe('el işi', () => {
 });
 
 describe('erişim', () => {
-  it('sandık herkese, sırayla ve sınırsız', () => {
-    const k = bosKayit();
-    for (const e of ICERIK.sandik) { expect(siradaki(k, ICERIK, false, G)).toBe(e); basladi(k, ICERIK, e, G); rafaKoy(k, e, 1, G); }
-    expect(gunDoldu(k, ICERIK, false, G)).toBe(false);
+  it('sandık herkese, sırayla; ücretsiz oyuncuya günde üç müşteri, Usta Kart sınırsız', () => {
+    const k = bosKayit(), u = bosKayit();
+    ICERIK.sandik.forEach((e, i) => {
+      const g = `2026-03-${10 + Math.floor(i / GUNLUK.sandik)}`;
+      expect(siradaki(k, ICERIK, false, g)).toBe(e);
+      basladi(k, e, g); rafaKoy(k, e, 1, g);
+      const doldu = (i + 1) % GUNLUK.sandik === 0;
+      expect(gunDoldu(k, ICERIK, false, g)).toBe(doldu);
+      if (doldu) expect(siradaki(k, ICERIK, false, g)).toBeNull();
+      expect(siradaki(u, ICERIK, true, G)).toBe(e);
+      basladi(u, e, G); rafaKoy(u, e, 1, G);
+      expect(gunDoldu(u, ICERIK, true, G)).toBe(false);
+    });
   });
   it('sandıktan sonra ücretsiz oyuncu günde bir eşya tamir eder', () => {
     const k = bitir(ICERIK.sandik);
     expect(koliBaslat(k, ICERIK, false, G)).toBe(true);
     const e = siradaki(k, ICERIK, false, G)!;
     expect(e).toBe(ICERIK.koliler[0].esyalar[0]);
-    basladi(k, ICERIK, e, G);
+    basladi(k, e, G);
     rafaKoy(k, e, 1, G);
     expect(siradaki(k, ICERIK, false, G)).toBeNull();
     // Ertesi gün, yeni ücretsiz eşya yoksa eski bir müşteri döner.
@@ -103,7 +112,7 @@ describe('erişim', () => {
   it('Usta Kart sınırı kaldırır, koliler yine haftada bir açılır', () => {
     const k = bitir(ICERIK.sandik);
     koliBaslat(k, ICERIK, true, G);
-    for (const e of ICERIK.koliler[0].esyalar) { expect(siradaki(k, ICERIK, true, G)).toBe(e); basladi(k, ICERIK, e, G); rafaKoy(k, e, 1, G); }
+    for (const e of ICERIK.koliler[0].esyalar) { expect(siradaki(k, ICERIK, true, G)).toBe(e); basladi(k, e, G); rafaKoy(k, e, 1, G); }
     expect(esyaDurumu(k, ICERIK, ICERIK.koliler[1].esyalar[0], true, G)).toBe('bekliyor');
     expect(koliKalan(k, 1, '2026-03-05')).toBe(3);
     expect(siradaki(k, ICERIK, true, '2026-03-08')).toBe(ICERIK.koliler[1].esyalar[0]);
@@ -114,15 +123,6 @@ describe('erişim', () => {
     k.koliBas = G;
     expect([a, b, c].map((e) => esyaDurumu(k, ICERIK, e, false, G))).toEqual(['bitti', 'bitti', 'usta']);
   });
-  it('teklif üçüncü eşyadan önce ve ikinci kez çıkmaz', () => {
-    const k = bitir(ICERIK.sandik.slice(0, 2));
-    expect(teklifZamani(k, false)).toBe(false);
-    bitir(ICERIK.sandik.slice(2, 3), k);
-    expect(teklifZamani(k, false)).toBe(true);
-    expect(teklifZamani(k, true)).toBe(false);
-    k.teklif = true;
-    expect(teklifZamani(k, false)).toBe(false);
-  });
   it('gün farkı yaz saatinden etkilenmez; saat geri alınınca koli kapanmaz', () => {
     expect(gunFarki('2026-03-28', '2026-03-30')).toBe(2);
     const k = bosKayit();
@@ -131,7 +131,7 @@ describe('erişim', () => {
   });
   it('yeni alanlar kayıtta gidip gelir', () => {
     const k = bitir(['cezve']);
-    Object.assign(k, { dil: 'en', usta: true, koliBas: G, teklif: true, gun: { tarih: G, say: 1, son: 'cezve', ek: 2 }, sus: { duvar: 3, isik: false, kedi: true } });
+    Object.assign(k, { dil: 'en', usta: true, koliBas: G, ritim: 1.1, gun: { tarih: G, say: 1, son: 'cezve', ek: 2 }, sus: { duvar: 3, isik: false, kedi: true, balik: false, bayrak: true } });
     expect(kayitOku(JSON.stringify(k), ESYALAR)).toEqual(k);
     expect(kayitOku('{"raf":[],"sus":{"duvar":99},"koliBas":"dün","gun":5,"dil":"xx"}', ESYALAR)).toEqual(bosKayit());
   });
@@ -142,21 +142,21 @@ describe('reklamla ek hak', () => {
   it('her izleme bir eşya açar, günde en çok üç kez', () => {
     const k = dolu();
     for (let i = 0; i < EK_HAK; i++) {
-      basladi(k, ICERIK, 'cezve', G);
+      basladi(k, 'cezve', G);
       expect(gunDoldu(k, ICERIK, false, G)).toBe(true);
       expect(ekHakKalan(k, G)).toBe(EK_HAK - i);
       ekHakVer(k, G);
       expect(gunDoldu(k, ICERIK, false, G)).toBe(false);
       expect(siradaki(k, ICERIK, false, G)).not.toBeNull();
     }
-    basladi(k, ICERIK, 'cezve', G);
+    basladi(k, 'cezve', G);
     ekHakVer(k, G);
     expect(gunDoldu(k, ICERIK, false, G)).toBe(true);
     expect(k.gun!.ek).toBe(EK_HAK);
   });
   it('ertesi gün sıfırlanır, eski kayıtta alan yoksa 0 sayılır', () => {
     const k = dolu();
-    basladi(k, ICERIK, 'cezve', G);
+    basladi(k, 'cezve', G);
     ekHakVer(k, G);
     expect(ekHakKalan(k, '2026-03-02')).toBe(EK_HAK);
     expect(gunDoldu(k, ICERIK, false, '2026-03-02')).toBe(false);

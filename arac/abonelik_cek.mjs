@@ -16,7 +16,7 @@ if (!reklamli) {
 }
 await p.goto(`${KOK}/?magaza=1`, { waitUntil: 'domcontentloaded' });
 await p.evaluate(() => localStorage.setItem('CapacitorStorage.emutamir.kayit', JSON.stringify({
-  surum: 1, is: null, raf: [{ esya: 'cezve', tohum: 3, tarih: new Date().toLocaleDateString('sv'), kac: 1 }], ayar: { ses: false, muzik: false, titresim: false }, ogrenildi: ['kazima'], dil: 'tr', usta: false, haberSoruldu: true, koliBas: null, gun: null, teklif: true, sus: { duvar: 0, isik: true, kedi: true } })));
+  surum: 1, is: null, raf: [{ esya: 'cezve', tohum: 3, tarih: new Date().toLocaleDateString('sv'), kac: 1 }], ayar: { ses: false, muzik: false, titresim: false }, ogrenildi: ['kazima'], dil: 'tr', usta: false, haberSoruldu: true, koliBas: null, gun: null, sus: { duvar: 0, isik: true, kedi: true } })));
 await p.reload({ waitUntil: 'domcontentloaded' });
 await p.waitForFunction(() => window.oyun && window.oyun.hal !== 'bos' && !document.getElementById('splash'), { timeout: 30000 });
 await p.evaluate(() => oyun.sayfalar.usta());

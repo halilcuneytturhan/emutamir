@@ -40,7 +40,7 @@ describe('yarının müşterisi', () => {
   it('günlük hak dolunca yarın yine biri gelir', () => {
     const k = dolu(ICERIK.sandik);
     k.koliBas = B;
-    basladi(k, ICERIK, ICERIK.koliler[0].esyalar[0], B);
+    basladi(k, ICERIK.koliler[0].esyalar[0], B);
     rafaKoy(k, ICERIK.koliler[0].esyalar[0], 1, B);
     expect(yarinki(k, ICERIK, BOYALI, false, B)).toBeTruthy();
   });

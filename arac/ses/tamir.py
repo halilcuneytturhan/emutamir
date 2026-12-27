@@ -5,13 +5,13 @@ O=(sys.argv[2] if len(sys.argv)>2 else 'public/ses')+'/'
 def ui(n,x,d,p=.7,b=.08):save(O+n+'.mp3',fade(peak(pad(x,d),p),.001,b),32000,6)
 def vur(x):e=np.abs(x);return x[max(0,int(np.argmax(e>e.max()*.35))-90):]
 def dongu(n,x,r):save(O+n+'.mp3',rms(wrap(x),r),32000,6)
-# Fırça döngüleri: ses parmak hızıyla açılır
+# Fırça döngüleri: ses parmak hızıyla açılır. Kazıma ve bez buradan ham çıkar, sonra turet.py işler.
 saw=src('e:saw-wood');rust=[hp(src(f'interface-sounds/scratch_00{i}'),500) for i in (1,2,3,4,5)]
-dongu('kazima',grains([src('opengameart/dig-1'),hp(saw[:int(.5*SR)],900)]+rust,4,9,(.4,1),(.75,1.05),2),.13)
+dongu('../../arac/ses/kaynak/kazima',grains([src('opengameart/dig-1'),hp(saw[:int(.5*SR)],900)]+rust,4,9,(.4,1),(.75,1.05),2),.13)
 dongu('kopuk',grains([src('e:hands-rub')[:int(.9*SR)],lp(src('opengameart/squish-3'),3000),lp(src('opengameart/squish-1'),3000)],4,6,(.3,.8),(.8,1.2),3)+grains([src('e:drip-tiny'),src('e:bubble-rise')],4,5,(.05,.16),(1,1.7),4),.12)
 dongu('yikama',loop(even(src('e:hose-spray')),4,.7),.13)
 dongu('boya',grains([src('e:swipe-velvet'),src('e:slide-sweep'),src('e:swipe-cloth')],4,6,(.4,1),(.7,1),5),.12)
-dongu('parlatma',grains([src('e:cloth-rustle')[:int(.8*SR)],src('e:swipe-hand'),src('rpg-audio/cloth2')],4,6,(.4,1),(.95,1.3),6),.11)
+dongu('../../arac/ses/kaynak/parlatma',grains([src('e:cloth-rustle')[:int(.8*SR)],src('e:swipe-hand'),src('rpg-audio/cloth2')],4,6,(.4,1),(.95,1.3),6),.11)
 # Parçalar
 for i,n in enumerate(['opengameart/twig_snap-1','opengameart/twig_snap-2','e:tick-wood'],1):ui(f'cit{i}',vur(src(n)),.14,.7,.05)
 ui('dustu',vur(src('e:nail-drop')),.3,.4,.15);ui('damla',src('e:water-drop'),.35,.5,.15)

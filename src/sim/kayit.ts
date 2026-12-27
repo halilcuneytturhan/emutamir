@@ -2,11 +2,15 @@
 import type { Musteri } from '../esya/hepsi';
 import { kimlikOku, pazarEsyasi } from '../esya/pazar';
 import type { Islem } from './islem';
+import { ritimSinirla } from './ritim';
+import { DUVAR_SAYI } from './sus';
 import { KIMLER, KIRLER, RENK, type Istek, type KirId, type RenkId } from './istek';
 import { bosPazar, malBul, type MalId, type Pazar } from './pazar';
 
-export interface YarimIs { esya: string; tohum: number; adim: number; veri: string | null; /** Sıradaki işin adı; eşyanın iş listesi değişirse yeri bundan bulunur. */ islem?: Islem; /** Günün işiyse. */ istek?: Istek }
+export interface YarimIs { esya: string; tohum: number; adim: number; veri: string | null; /** Sıradaki işin adı; eşyanın iş listesi değişirse yeri bundan bulunur. */ islem?: Islem; /** Günün işiyse. */ istek?: Istek; /** Ücreti alındı; oyun kapanıp açılırsa ikinci kez alınmaz. */ odendi?: true }
 export interface BitenEsya { esya: string; tohum: number; tarih: string; kac: number; /** Son istekte boyandığı renk; yoksa kendi rengi. */ renk?: RenkId }
+/** `bayrak` ve ilk duvarlar herkese açık, kalanı Usta Kart'la (`sim/sus.ts`). */
+export interface Sus { duvar: number; isik: boolean; kedi: boolean; balik: boolean; bayrak: boolean }
 export interface Kayit {
   surum: 1;
   is: YarimIs | null;
@@ -23,16 +27,16 @@ export interface Kayit {
   gun: { tarih: string; say: number; son: string; ek: number } | null;
   /** `no`: biten iş sayısı, sıradaki bölüm. `tarih`: son işin alındığı gün. */
   istek: { no: number; tarih: string; /** Bir sonraki bölümün öne alındığı gün. */ erken?: string };
-  /** Usta Kart kendiliğinden bir kez gösterilir. */
-  teklif: boolean;
+  /** Oyuncunun eli: 1 olağan, üstü hızlı, altı yavaş (`sim/ritim.ts`). */
+  ritim: number;
   /** Haber verme önerisi kendiliğinden bir kez çıkar. */
   haberSoruldu: boolean;
-  sus: { duvar: number; isik: boolean; kedi: boolean };
+  sus: Sus;
   pazar: Pazar;
 }
 
 export function bosKayit(): Kayit {
-  return { surum: 1, is: null, raf: [], ayar: { ses: true, muzik: true, titresim: true, bildirim: false }, ogrenildi: [], dil: null, usta: false, koliBas: null, gun: null, istek: { no: 0, tarih: '' }, teklif: false, haberSoruldu: false, sus: { duvar: 0, isik: true, kedi: true }, pazar: bosPazar() };
+  return { surum: 1, is: null, raf: [], ayar: { ses: true, muzik: true, titresim: true, bildirim: false }, ogrenildi: [], dil: null, usta: false, koliBas: null, gun: null, istek: { no: 0, tarih: '' }, ritim: 1, haberSoruldu: false, sus: { duvar: 0, isik: true, kedi: true, balik: true, bayrak: false }, pazar: bosPazar() };
 }
 
 type Nesne = Record<string, unknown>;
@@ -73,6 +77,7 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
   if (i && typeof i.esya === 'string' && isler && tam(i.tohum) && tam(i.adim) && i.adim <= isler.length) {
     const l = isler, adim = yeriniBul(l, i.adim, i.islem), ayni = i.islem === undefined ? adim === i.adim : l[adim] === i.islem;
     k.is = { esya: i.esya, tohum: i.tohum, adim, veri: ayni && typeof i.veri === 'string' ? i.veri : null, ...(l[adim] && i.islem !== undefined ? { islem: l[adim] } : {}) };
+    if (i.odendi === true) k.is.odendi = true;
     const s = nesne(i.istek);
     if (s && tam(s.no) && KIMLER.includes(s.kim as Musteri) && KIRLER.includes(s.kir as KirId) && (s.renk === null || renkMi(s.renk)))
       k.is.istek = { no: s.no, kim: s.kim as Musteri, esya: i.esya, renk: s.renk, kir: s.kir as KirId };
@@ -82,7 +87,7 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
   if (Array.isArray(h.ogrenildi)) k.ogrenildi = h.ogrenildi.filter((x): x is string => typeof x === 'string');
   if (h.dil === 'tr' || h.dil === 'en') k.dil = h.dil;
   k.usta = h.usta === true;
-  k.teklif = h.teklif === true;
+  if (typeof h.ritim === 'number') k.ritim = ritimSinirla(h.ritim);
   k.haberSoruldu = h.haberSoruldu === true;
   const gunMu = (x: unknown): x is string => typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x);
   if (gunMu(h.koliBas)) k.koliBas = h.koliBas;
@@ -92,8 +97,8 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
   if (q && tam(q.no)) k.istek = { no: q.no, tarih: gunMu(q.tarih) ? q.tarih : '', ...(gunMu(q.erken) ? { erken: q.erken } : {}) };
   const s = nesne(h.sus);
   if (s) {
-    if (tam(s.duvar) && s.duvar < 4) k.sus.duvar = s.duvar;
-    for (const q of ['isik', 'kedi'] as const) if (typeof s[q] === 'boolean') k.sus[q] = s[q];
+    if (tam(s.duvar) && s.duvar < DUVAR_SAYI) k.sus.duvar = s.duvar;
+    for (const q of ['isik', 'kedi', 'balik', 'bayrak'] as const) if (typeof s[q] === 'boolean') k.sus[q] = s[q];
   }
   pazarOku(nesne(h.pazar), k.pazar, gunMu);
   return k;
@@ -102,6 +107,7 @@ export function kayitOku(metin: string | null, esyalar: Record<string, { islemle
 function pazarOku(h: Nesne | null, p: Pazar, gunMu: (x: unknown) => x is string): void {
   if (!h) return;
   for (const a of ['para', 'tohum', 'no', 'biten'] as const) if (tam(h[a])) p[a] = h[a];
+  if (h.nadir === true) p.nadir = true;
   if (gunMu(h.tarih)) p.tarih = h.tarih;
   for (const [t, v] of Object.entries(nesne(h.tur) ?? {})) if (kimlikOku(`pz_${t}_0_1`) && Array.isArray(v) && tam(v[0]) && tam(v[1])) p.tur[t] = [v[0], v[1]];
   if (Array.isArray(h.raf)) for (const x of h.raf) {

@@ -7,7 +7,7 @@ import { tamirSayisi } from '../src/sim/ilerleme';
 import { SIRA } from '../src/sim/islem';
 import { kabukKur, KABUK_PARCA } from '../src/sim/kabuk';
 import { bosKayit, kayitOku, rafaKoy } from '../src/sim/kayit';
-import { bosPazar, deger, MALLAR, malSec, pazarAcik, pazarRafa, sat, teklifler, tezgah, topakAl, topakHakki } from '../src/sim/pazar';
+import { bosPazar, MALLAR, malSec, pazarAcik, pazarRafa, nadirKilitli, sat, tezgah, topakAl, topakHakki } from '../src/sim/pazar';
 import type { V3 } from '../src/sim/yuzey';
 
 const G = '2026-03-01';
@@ -47,13 +47,27 @@ describe('bit pazarı', () => {
     expect(topakHakki(a, false, '2026-03-02')).toBe(true);
     expect(a.gun).toEqual(acik().gun);
   });
-  it('teklifler yükselir, sonuncusu değeridir', () => {
-    for (const id of pazarOrnekleri()) {
-      const l = teklifler(id);
-      expect(l.length).toBeGreaterThanOrEqual(2);
-      for (let i = 1; i < l.length; i++) expect(l[i]).toBeGreaterThan(l[i - 1]);
-      expect(l.at(-1)).toBe(deger(id));
+  it('ilk gümüş herkese, sonrakiler Usta Kart’a; tezgâhta hep alınabilecek topak kalır', () => {
+    let kilitli = 0;
+    for (let tohum = 1; tohum < 400; tohum++) {
+      const k = acik();
+      k.pazar.tohum = tohum;
+      const l = tezgah(k.pazar), n = l.find((t) => kimlikOku(t)!.nadir);
+      for (const t of l) expect(nadirKilitli(k, t, false)).toBe(false);
+      if (!n) continue;
+      const once = k.pazar.no;
+      topakAl(k, n, G);
+      expect(k.pazar.nadir).toBe(true);
+      expect(kayitOku(JSON.stringify(k), ESYALAR).pazar.nadir).toBe(true);
+      // Aynı tezgâha gümüşü bir kez almış oyuncu bakarsa.
+      k.pazar.no = once; k.pazar.tur = {};
+      expect(tezgah(k.pazar)).toEqual(l);
+      const kapali = l.filter((t) => nadirKilitli(k, t, false));
+      expect(kapali.length).toBeLessThan(l.length);
+      kilitli += kapali.length;
+      expect(l.some((t) => nadirKilitli(k, t, true))).toBe(false);
     }
+    expect(kilitli).toBeGreaterThan(20);
   });
   it('raf, satış ve tezgâh altı', () => {
     const k = acik(), id = 'pz_vazo_0_5', once = tamirSayisi(k);

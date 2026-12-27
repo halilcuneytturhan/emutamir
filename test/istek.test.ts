@@ -58,7 +58,7 @@ describe('günün işi', () => {
         if (s.istek.renk) expect(s.istek.renk).not.toBe(once);
         expect(istekMetni(s.istek).dert.every(Boolean)).toBe(true);
       }
-      basladi(k, ICERIK, s.esya, bugun);
+      basladi(k, s.esya, bugun);
       rafaKoy(k, s.esya, g, bugun, s.istek ?? undefined);
       expect(gunDoldu(k, ICERIK, false, bugun)).toBe(true);
       expect(gelecek(k, ICERIK, BOYALI, false, bugun)).toBeNull();
@@ -67,7 +67,7 @@ describe('günün işi', () => {
     expect(nolar.length).toBeGreaterThan(75);
   });
   it('reklamla günde yalnız bir bölüm öne gelir, reklamı izlemeyene yarın aynı bölüm gelir', () => {
-    const k = dolu(ICERIK.sandik), al = (g: string, s: NonNullable<ReturnType<typeof gununIsi>>) => { k.istek.tarih = g; basladi(k, ICERIK, s.esya, g); rafaKoy(k, s.esya, 1, g, s); };
+    const k = dolu(ICERIK.sandik), al = (g: string, s: NonNullable<ReturnType<typeof gununIsi>>) => { k.istek.tarih = g; basladi(k, s.esya, g); rafaKoy(k, s.esya, 1, g, s); };
     expect(erkenIsi(k, ICERIK, BOYALI, false, B)).toBeNull();
     for (let g = 1; g <= 30; g++) {
       const b = gunEkle(B, g);

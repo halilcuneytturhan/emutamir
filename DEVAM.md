@@ -21,7 +21,9 @@ Son güncelleme: 27 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 - Sağ altta alet yuvası: aleti bırakınca tek parmak eşyayı çevirir, geri alınca iş sürer (kullanıcı iPhone'da eşyayı çeviremediğini bildirdi). 102 sürümüne girmeli.
 - Çeşit: iki yeni iş. Etiket sökme 11 eşyada, tokmakla göçük düzeltme 9 eşyada (sandığın 12 eşyasından 7'sinde). İş listesi değişen eşyanın eski sürümden yarım kaydı baştan başlar.
 - Bit Pazarı modu (26 Aralık 2026): 50 tür, 170 biçim. Kullanıcı isteğiyle `main`'e alındı; `main`'den alınacak ilk derlemeye girer. 14 eşya botla baştan sona bitirildi, 170 biçimin hepsine katalogda bakıldı. Mağaza metninde anlatılıyor; pazarın olmadığı 101 ve 102 bu yüzden mağazaya gönderilmesin.
-- 498 test geçiyor (`npm test`).
+- 27 Aralık 2026, kullanıcının iPhone'da 103'ü denerken saydıkları (103'te YOK, 104'e girecek): aleti oyuncu seçer, tornavida ortada, leğende biriken pas, fiyatı oyuncu söyler, sandıkta günde 3 müşteri, kendiliğinden Usta Kart ekranı yerine pazar tanıtımı, gümüş kilidi, herkese açık süsler (8 duvar, bayrak, balık), boş raf yazısı, rafta beş küçük dükkân parçası, yenilenen müşteri metinleri, malzemeye göre köpük ve bez sesi, splash'ta üç vuruş, oyuncunun eline göre ayar, ilk ay indirimi desteği, EmuFit düzeninde tam ekran Usta Kart sayfası. `magaza/abonelik_inceleme.png` yeni ekranla çekildi; App Store Connect'teki üç aboneliğe henüz yüklenmedi.
+- Splash'taki EMU logosunu yassıltan sınıf çakışması düzeltildi (süs rozeti de `.kilit` adını taşıyordu; hata 103'te yok). `test/splash.test.ts` splash sınıflarıyla çakışan stil yazılınca kalır.
+- `npm test` geçiyor.
 
 ## Kalan
 Kullanıcıda:
@@ -38,10 +40,13 @@ Sonra:
 5. Mağaza görsellerinde Bit Pazarı ve alet yuvası yok; görseller 26 Aralık'tan önce çekildi.
 
 ## Denenmedi
+- Yeni kazıma, bez ve splash sesleri kulakla dinlenmedi; yalnız ölçüldü. Kullanıcı beğenmezse yeni bez kaydı gerekir (indirmeden önce sor).
+- "Müşteri başına 2-3 eşya" isteği yapılmadı.
+- İlk ay indirimi App Store Connect'te kurulmadı (adımlar `magaza/metinler.md`); gerçek mağaza cevabıyla denenmedi.
 - Gerçek iPhone: kare hızı, açılış süresi, ses, titreşim, bildirim (izin penceresi ve 18.30 haberi). Tarayıcıda bildirim gitmez, yalnız ayar değişir.
 - Gerçek reklam ve satın alma. Tarayıcıda ikisi de örnektir.
 - Düzeltmeden sonra parlatma görüntüsüne 8 eşyada gözle bakıldı: cezve, bisiklet zili, fotoğraf makinesi, gaz lambası, kahve değirmeni, telefon, terazi, ütü. Diğerlerinde yalnız testler var. Kullanıcı başka bir eşyada bozulma görürse adını sor.
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-Kullanıcı 103'ü iPhone'da denesin, bulduğu eksikleri düzelt. "Gönder" derse abonelikleri sürüme ekle ve incelemeye yolla.
+104'ü derleyip TestFlight'a yükle ve sürüme bağla; App Store Connect'te açıklama, tanıtım metni ve inceleme notunu `magaza/metinler.md`'ye göre güncelle (üçü de kullanıcı onayıyla). Kullanıcı 104'ü iPhone'da denesin. "Gönder" derse abonelikleri sürüme ekle ve incelemeye yolla.

@@ -230,7 +230,7 @@ export class Alet {
     kanca.position.set(x, y + 0.02, z + 0.1);
     kanca.rotation.set(0, Math.PI / 2, 0);
     // Parmak için geniş görünmez hedef.
-    this.hedef = new THREE.Mesh(new THREE.BoxGeometry(0.6, 1.7, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
+    this.hedef = new THREE.Mesh(new THREE.BoxGeometry(0.52, 1.7, 0.4), new THREE.MeshBasicMaterial({ visible: false }));
     this.hedef.position.set(x, y - 0.6, z + 0.2);
     ebeveyn.add(this.g, kanca, this.hedef);
     this.kopuklu(false);
@@ -263,8 +263,8 @@ export class Alet {
 
   uyar(): void { this.salla = 1; }
 
-  /** Panodayken: sıradaki alet hafif hafif sallanır. */
-  panoda(dt: number, z: number, sirada: boolean): void {
+  /** Panodayken: `sirada` hafif hafif sallanır; `one` 1 ise alet seçilsin diye öne çıkar. */
+  panoda(dt: number, z: number, sirada: boolean, one: number): void {
     this.dikkat += ((sirada ? 1 : 0) - this.dikkat) * Math.min(1, dt * 5);
     this.salla = Math.max(0, this.salla - dt * 1.8);
     const a = Math.sin(z * 5) * 0.085 * this.dikkat + Math.sin(z * 26) * 0.12 * this.salla;
@@ -273,7 +273,7 @@ export class Alet {
     const b = BOY[this.islem] * PANO_BOY;
     this.boy += (PANO_BOY - this.boy) * Math.min(1, dt * 8);
     this.g.scale.setScalar(this.boy);
-    this.yer.set(this.asili.x + Math.sin(a) * b, this.asili.y + (1 - Math.cos(a)) * b, this.asili.z + 0.1 * this.dikkat);
+    this.yer.set(this.asili.x + Math.sin(a) * b, this.asili.y + (1 - Math.cos(a)) * b, this.asili.z + 0.1 * this.dikkat + 0.45 * one);
     this.git(this.yer, this.yerQ, dt, 9);
   }
 

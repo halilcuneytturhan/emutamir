@@ -43,6 +43,7 @@ export class Arayuz {
   private readonly karsi = el('div', 'karsi', `<div class="yaz o">${metin.once}</div><div class="yaz s">${metin.sonra}</div><div class="hat dokun" role="slider" aria-label="${metin.once} / ${metin.sonra}" tabindex="0"><i>${IKON.yanyana}</i></div>`);
   private readonly para = el('div', 'para', '<i></i><span></span>');
   private readonly perdeI = el('div', 'perde');
+  private readonly fiyatI = el('div', 'fiyat', '<button class="az">−</button><div><output></output><input type="range" class="dokun"></div><button class="cok">+</button>');
   private readonly kart = el('div', 'kart', '<h2></h2><p></p><small></small>');
   private readonly levhaI = el('div', 'levha', '', 'dokun');
   private readonly hat = this.karsi.querySelector<HTMLElement>('.hat')!;
@@ -60,8 +61,8 @@ export class Arayuz {
     let c = '';
     for (let i = 1; i < 60; i++) c += `<path d="M${i * 5} 0V${i % 10 === 0 ? 17 : i % 5 === 0 ? 12 : 7}"/>`;
     this.metre.querySelector('.cizgi')!.innerHTML = `<svg viewBox="0 0 300 30" preserveAspectRatio="none">${c}</svg>`;
-    kok.append(this.evI, this.karsi, this.balon, this.metre, this.yuva, this.kart, this.alt, this.elI, this.not, this.para, this.geri, this.ayarD, this.perdeI, this.levhaI);
-    for (const e of [this.evI, this.karsi, this.balon, this.metre, this.yuva, this.kart, this.alt, this.elI, this.not, this.para, this.perdeI, this.geri, this.levhaI]) goster(e, false);
+    kok.append(this.evI, this.karsi, this.balon, this.metre, this.yuva, this.kart, this.fiyatI, this.alt, this.elI, this.not, this.para, this.geri, this.ayarD, this.perdeI, this.levhaI);
+    for (const e of [this.evI, this.karsi, this.balon, this.metre, this.yuva, this.kart, this.fiyatI, this.alt, this.elI, this.not, this.para, this.perdeI, this.geri, this.levhaI]) goster(e, false);
 
     this.levhaI.onclick = (e) => { if (e.target === this.levhaI) this.levhaKapat(); };
     addEventListener('keydown', (e) => { if (e.key === 'Escape') this.levhaKapat(); });
@@ -241,6 +242,22 @@ export class Arayuz {
     this.kart.querySelector('small')!.textContent = k.alt;
   }
 
+  /** Oyuncunun söyleyeceği fiyat: sürgü ve iki yanında azalt, artır. */
+  fiyat(f: { enAz: number; enCok: number; deger: number; yazi: (n: number) => string; degisti: (n: number) => void } | null): void {
+    goster(this.fiyatI, !!f);
+    if (!f) return;
+    const s = this.fiyatI.querySelector('input')!, o = this.fiyatI.querySelector('output')!, ADIM = 5;
+    Object.assign(s, { min: String(f.enAz), max: String(f.enCok), step: String(ADIM), value: String(f.deger) });
+    s.setAttribute('aria-label', metin.fiyatSor);
+    const yaz = () => { const n = Number(s.value); o.textContent = f.yazi(n); s.style.setProperty('--o', String((n - f.enAz) / (f.enCok - f.enAz))); s.setAttribute('aria-valuetext', f.yazi(n)); f.degisti(n); };
+    s.oninput = yaz;
+    for (const [q, y, ad] of [['.az', -ADIM, metin.azalt], ['.cok', ADIM, metin.artir]] as const) {
+      const b = this.fiyatI.querySelector<HTMLButtonElement>(q)!;
+      b.setAttribute('aria-label', ad);
+      b.onclick = () => { this.tikla(); s.value = String(Number(s.value) + y); yaz(); };
+    }
+    yaz();
+  }
   /** Kesedeki akçe; yalnız pazarda ve pazarlıkta görünür. */
   paraGoster(s: string | null): void { goster(this.para, s !== null); if (s !== null) this.para.querySelector('span')!.textContent = s; }
   /** Sahne değişirken ekranı örter. */

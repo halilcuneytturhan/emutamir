@@ -2,8 +2,10 @@
 import type { Kayit } from './kayit';
 
 export const KOLI_ESYA = 3;
-/** İlk teklif bundan önce gösterilmez. */
-export const TEKLIF_ESIGI = 3;
+/** Ücretsiz oyuncunun günlük müşterisi: sandık bitene kadar üç, sonra bir. */
+export const GUNLUK = { sandik: 3, sonra: 1 };
+/** Araya reklam bu kadar eşyadan önce girmez. */
+export const ARA_ESIGI = 3;
 /** Reklam izleyerek bir günde kazanılabilecek ek hak. */
 export const EK_HAK = 3;
 export interface Icerik { sandik: string[]; koliler: { id: string; esyalar: string[] }[] }
@@ -44,8 +46,9 @@ export function esyaDurumu(k: Kayit, i: Icerik, esya: string, usta: boolean, bug
 
 const gunluk = (k: Kayit, bugun: string) => (k.gun?.tarih === bugun ? k.gun.say : 0);
 const ek = (k: Kayit, bugun: string) => (k.gun?.tarih === bugun ? k.gun.ek : 0);
-/** Ücretsiz oyuncunun günlük hakkı doldu mu? Sandık bitene kadar sınır yoktur. */
-export const gunDoldu = (k: Kayit, i: Icerik, usta: boolean, bugun: string) => !usta && sandikBitti(k, i) && gunluk(k, bugun) >= 1 + ek(k, bugun);
+export const gunlukHak = (k: Kayit, i: Icerik) => (sandikBitti(k, i) ? GUNLUK.sonra : GUNLUK.sandik);
+/** Ücretsiz oyuncunun günlük hakkı doldu mu? */
+export const gunDoldu = (k: Kayit, i: Icerik, usta: boolean, bugun: string) => !usta && gunluk(k, bugun) >= gunlukHak(k, i) + ek(k, bugun);
 export const ekHakKalan = (k: Kayit, bugun: string) => Math.max(0, EK_HAK - ek(k, bugun));
 /** Reklam sonuna kadar izlendi: bugün bir eşya daha. */
 export function ekHakVer(k: Kayit, bugun: string): void {
@@ -60,9 +63,9 @@ export function acikYeni(k: Kayit, i: Icerik, usta: boolean, bugun: string): str
 
 /** Zil çalınca gelecek eşya; bugünlük hak bittiyse null. */
 export function siradaki(k: Kayit, i: Icerik, usta: boolean, bugun: string): string | null {
+  if (gunDoldu(k, i, usta, bugun)) return null;
   const s = i.sandik.find((e) => !bitti(k, e));
   if (s) return s;
-  if (gunDoldu(k, i, usta, bugun)) return null;
   const y = acikYeni(k, i, usta, bugun);
   if (y) return y;
   // Yeni eşya kalmadı: en az gelen, en eski müşteri geri döner.
@@ -71,10 +74,10 @@ export function siradaki(k: Kayit, i: Icerik, usta: boolean, bugun: string): str
   return l.reduce((a, b) => (b.kac < a.kac ? b : a)).esya;
 }
 
-/** İş tezgâha alındığında günün hakkı düşer; sandıktakiler sayılmaz. */
-export function basladi(k: Kayit, i: Icerik, esya: string, bugun: string): void {
-  const say = gunluk(k, bugun) + (sandikBitti(k, i) ? 1 : 0);
-  k.gun = { tarih: bugun, say, son: esya, ek: ek(k, bugun) };
-}
+/** Yıllık kartın, on iki ay aylık ödemeye göre yüzde kaç az tuttuğu; aşağı yuvarlanır, kazanç yoksa 0. */
+export const tasarruf = (yil: number, ay: number) => (yil > 0 && ay > 0 ? Math.max(0, Math.floor((1 - yil / (ay * 12)) * 100)) : 0);
 
-export const teklifZamani = (k: Kayit, usta: boolean) => !usta && !k.teklif && k.raf.length >= TEKLIF_ESIGI;
+/** İş tezgâha alındığında günün hakkı düşer. */
+export function basladi(k: Kayit, esya: string, bugun: string): void {
+  k.gun = { tarih: bugun, say: gunluk(k, bugun) + 1, son: esya, ek: ek(k, bugun) };
+}

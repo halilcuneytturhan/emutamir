@@ -143,6 +143,15 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 
 #arayuz:has(#alt.iki:not(.gizli)) #kart { bottom: calc(var(--alt) + 148px); }
 
+/* Fiyatı oyuncu söyler */
+#fiyat { position: absolute; left: 20px; right: 20px; max-width: 420px; margin: 0 auto; bottom: calc(var(--alt) + 86px); display: grid; grid-template-columns: 54px 1fr 54px; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 22px; background: var(--ceviz); color: var(--krem); transition: opacity .2s, visibility .2s; }
+#arayuz:has(#alt.iki:not(.gizli)) #fiyat { bottom: calc(var(--alt) + 148px); }
+#fiyat button { height: 54px; border-radius: 17px; background: var(--krem); color: var(--koyu); font: 700 30px/1 'Baloo 2'; box-shadow: 0 4px 0 #C9A67C; }
+#fiyat button:active { transform: translateY(4px); box-shadow: none; }
+#fiyat output { display: block; text-align: center; font: 700 28px/1.1 'Baloo 2'; }
+#fiyat input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 34px; margin: 0; background: linear-gradient(90deg, var(--altin) calc(var(--o) * 100%), #38190F 0) center / 100% 9px no-repeat; touch-action: none; }
+#fiyat input::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: var(--krem); border: 4px solid var(--altin); }
+
 /* Bit pazarı */
 #para { position: absolute; top: calc(var(--ust) + 5px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 42px; padding: 2px 17px 0 9px; border-radius: 21px; background: var(--ceviz); color: var(--krem); font: 700 19px/1 'Baloo 2'; white-space: nowrap; transition: opacity .25s, visibility .25s; }
 #para i, .kese::before { content: ''; flex: none; width: 27px; height: 27px; margin-top: -2px; border-radius: 50%; background: radial-gradient(circle, transparent 30%, #B97A1C 32% 37%, transparent 39%), var(--altin); border: 2.5px solid #B97A1C; }
@@ -198,21 +207,73 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 .goz .rozet svg { width: 15px; height: 15px; stroke-width: 3; }
 .goz.usta .rozet { background: var(--ceviz); color: var(--altin); }
 
-/* Usta Kart */
-.usta .ic { padding-top: 0; }
-.vitrin { display: flex; gap: 8px; margin: 4px -24px 12px; padding: 10px 24px; background: var(--kiremit); overflow: hidden; justify-content: center; }
-.vitrin img { width: 20%; max-width: 84px; aspect-ratio: 1; object-fit: contain; }
-.usta .giris { margin: 0 0 8px; font-size: 18px; }
-.usta ul { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 9px; }
-.usta li { display: grid; grid-template-columns: 30px 1fr; gap: 0 12px; font-size: 15.5px; line-height: 1.35; }
-.usta li svg { width: 28px; height: 28px; grid-row: span 2; color: var(--acik-kiremit); }
-.usta li b { font: 700 18px/1.2 'Baloo 2'; }
-.planlar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 9px; }
-.plan { min-height: 78px; border-radius: 18px; border: 3px solid #DDBF93; padding: 10px 4px 8px; text-align: center; }
-.plan b { display: block; font: 700 19px/1.1 'Baloo 2'; }
-.plan span { font-size: 15.5px; font-weight: 700; }
-.plan[aria-checked=true] { border-color: var(--mavi); background: #FFFAF0; }
-.usta .dugme { display: block; width: 100%; max-width: none; margin: 14px 0 4px; }
+/* Usta Kart: tam ekran, EmuFit üyelik ekranının düzeni */
+.kagit.usta { height: 100%; max-height: none; border-radius: 0; background: radial-gradient(120% 62% at 50% -8%, #A93A25 0, var(--kiremit) 58%); color: var(--krem); }
+.usta header { padding: calc(var(--ust) + 4px) 18px 0 22px; }
+.usta h2 { width: 74px; height: 71px; background: url('/brand/logo.png') left center / contain no-repeat; text-indent: 200px; overflow: hidden; white-space: nowrap; }
+.usta .carpi { background: #6B1D13; }
+.usta .ic { flex: 1; display: flex; flex-direction: column; padding: 0; }
+.usta .ic > * { flex: none; }
+.soz { margin: 10px 24px 18px; font: 700 23px/1.22 'Baloo 2'; text-wrap: pretty; }
+.simgeler { display: flex; margin-bottom: 18px; padding: 0 14px; }
+.simgeler div { flex: 1 1 0; min-width: 0; padding: 0 4px; text-align: center; font-size: 12.5px; font-weight: 700; line-height: 1.25; }
+.simgeler div + div { border-left: 1px solid rgba(255,240,214,.22); }
+.simgeler i { width: 48px; height: 48px; margin: 0 auto 7px; border-radius: 50%; display: grid; place-items: center; background: #6B1D13; color: var(--altin); }
+.simgeler svg { width: 25px; height: 25px; }
+.donem { display: flex; gap: 2px; width: min(330px, calc(100% - 36px)); height: 52px; margin: 0 auto 14px; padding: 4px; border-radius: 26px; background: #6B1D13; }
+.donem button { flex: 1; border-radius: 22px; font-size: 16px; font-weight: 700; transition: background .2s, color .2s; }
+.donem .secili { background: var(--altin); color: var(--koyu); }
+.donem.bekler { visibility: hidden; }
+.donem.yok { display: none; }
+.usta .ic > .panel { flex: 1 0 auto; padding: 0 22px calc(var(--alt) + 14px); border-radius: 30px 30px 0 0; background: #5F190F; }
+.elyazi { display: flex; justify-content: center; gap: 5px; height: 36px; margin: 0; padding-top: 8px; font: 700 18px/1 'Baloo 2'; color: var(--altin); transition: opacity .2s; }
+.elyazi span { transform: rotate(-4deg); }
+.elyazi svg { width: 21px; height: 21px; margin-top: 5px; }
+.elyazi.yok { opacity: 0; }
+.planlar { position: relative; display: flex; margin: 0 -22px; padding: 4px 17% 14px; overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+.planlar::-webkit-scrollbar { display: none; }
+.plan { flex: 0 0 100%; min-height: 196px; display: flex; flex-direction: column; align-items: center; padding: 16px 14px 13px; border-radius: 22px; border: 3px solid #B04A33; background: #8A2C1B; text-align: center; scroll-snap-align: center; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.plan b { font: 700 22px/1 'Baloo 2'; }
+.plan hr { width: 22px; height: 3px; margin: 6px 0 9px; border: 0; border-radius: 2px; background: currentColor; opacity: .4; }
+.plan strong { font: 800 35px/1 'Baloo 2'; }
+.plan span { font-size: 15px; font-weight: 700; }
+.plan em { margin: 7px 0 10px; padding: 5px 14px 4px; border-radius: 15px; background: #5F190F; font: 700 15.5px/1.2 'Baloo 2'; }
+.plan small { width: 80%; margin-top: auto; padding-top: 9px; border-top: 1px solid rgba(255,240,214,.25); font-size: 13.5px; line-height: 1.3; }
+.plan.secili { border-color: var(--altin); background: var(--krem); color: var(--koyu); }
+.plan.secili em { background: var(--altin); }
+.plan.secili small { border-color: #DDBF93; }
+.usta .dugme { display: flex; align-items: center; justify-content: center; gap: 11px; width: 100%; max-width: none; margin: 4px 0 12px; }
+.usta .dugme svg { width: 24px; height: 24px; }
+.usta .kosul { margin: 0; text-align: center; color: #EBC9AA; }
+.usta .baglar { margin-top: 4px; }
+.usta .baglar button { color: var(--krem); }
+.usta .hataY { color: var(--altin); }
+.usta h3 { margin: 16px 0 12px; }
+.usta ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.usta li { display: grid; grid-template-columns: 26px 1fr; gap: 0 10px; font-size: 15px; line-height: 1.35; color: #EBC9AA; }
+.usta li svg { width: 22px; height: 22px; stroke-width: 3; color: var(--altin); }
+.usta li b { font: 700 17px/1.3 'Baloo 2'; color: var(--krem); }
+.usta li span { grid-column: 2; }
+.usta .durumY { padding: 14px 0 6px; }
+.usta .govde > .dugme:first-child { margin-top: 24px; }
+/* Küçük iPhone: fiyat ve düğme kaydırmadan görünsün. */
+@media (max-height: 740px) {
+  .usta header { padding-top: var(--ust); }
+  .usta h2 { width: 56px; height: 54px; }
+  .soz { margin: 4px 24px 10px; font-size: 20px; line-height: 1.18; }
+  .simgeler { margin-bottom: 11px; }
+  .simgeler i { width: 38px; height: 38px; margin-bottom: 4px; }
+  .simgeler svg { width: 21px; height: 21px; }
+  .simgeler div { font-size: 12px; line-height: 1.2; }
+  .donem { height: 46px; margin-bottom: 9px; }
+  .elyazi { height: 29px; padding-top: 5px; font-size: 16.5px; }
+  .planlar { padding-bottom: 9px; }
+  .plan { min-height: 168px; padding: 11px 14px 9px; }
+  .plan strong { font-size: 31px; }
+  .plan em { margin: 5px 0 7px; }
+  .plan small { padding-top: 6px; }
+  .usta .govde .dugme { min-height: 54px; }
+}
 .dugme[disabled] { opacity: .55; }
 .kosul { font-size: 13px; line-height: 1.45; color: #6B4530; margin: 12px 0 0; }
 .durumY { min-height: 78px; display: grid; place-items: center; text-align: center; font-size: 16px; margin: 0; }
@@ -240,6 +301,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round
 .renkler button { font-size: 13px; font-weight: 700; line-height: 1.2; }
 .renkler i { display: block; aspect-ratio: 1.25; border-radius: 14px; margin-bottom: 6px; border: 3px solid transparent; box-shadow: inset 0 0 0 3px var(--krem); }
 .renkler [aria-checked=true] i { border-color: var(--mavi); }
+.renkler button { position: relative; }
+.kartliR { position: absolute; right: -3px; top: -5px; width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center; background: var(--ceviz); color: var(--altin); }
+.kartliR svg { width: 16px; height: 16px; stroke-width: 2.6; }
+.sat .kartliR { position: static; display: inline-grid; margin-left: 9px; vertical-align: middle; }
+.sat em { display: flex; align-items: center; }
+.susS .giris { margin: 0 0 12px; font-size: 16.5px; line-height: 1.4; }
 .gizlilikC { width: 100%; height: 62vh; border: 0; border-radius: 14px; }
 
 /* Splash: brand/logo.py içindeki splash() ile aynı ölçüler */

@@ -42,6 +42,8 @@ export interface Pazar {
   mal: MalId[];
   legen: MalId | null;
   sap: MalId | null;
+  /** İlk gümüş alındı; sonrakiler Usta Kart'a ayrılır. */
+  nadir?: true;
 }
 export const bosPazar = (): Pazar => ({ para: 0, tarih: '', tohum: 0, no: 0, tur: {}, biten: 0, raf: [], mal: [], legen: null, sap: null });
 
@@ -68,19 +70,18 @@ export function topakAl(k: Kayit, id: string, bugun: string): void {
   p.no++;
   p.tur[t] = [(p.tur[t]?.[0] ?? 0) + 1, p.no];
   p.tarih = bugun;
+  if (kimlikOku(id)!.nadir) p.nadir = true;
 }
+/** Gümüş topak: ilki herkese, sonrakiler Usta Kart'a. Tezgâhta başka topak yoksa kimse boş dönmez. */
+export const nadirKilitli = (k: Kayit, id: string, usta: boolean) =>
+  !usta && !!k.pazar.nadir && !!kimlikOku(id)?.nadir && tezgah(k.pazar).some((t) => !kimlikOku(t)!.nadir);
 
 export const bulunan = (p: Pazar) => TURLER.filter((t) => p.tur[t.id]).length;
 
-/** Hikmet'in vereceği son fiyat. */
+/** Hikmet'in çıkacağı en yüksek fiyat; oyuncu fiyatı kendisi söyler (`sim/ucret.ts`). */
 export function deger(id: string): number {
   const q = kimlikOku(id)!, e = pazarEsyasi(id)!, r = rastgele(q.tohum + 3);
   return Math.round((26 + e.islemler.length * 4 + r() * 18) * (q.nadir ? 3 : 1));
-}
-/** Pazarlık: ilk teklif düşüktür, her "olmaz" onu yükseltir; sonuncusu hep değeridir. */
-export function teklifler(id: string): number[] {
-  const d = deger(id), r = rastgele(kimlikOku(id)!.tohum + 9), n = 2 + Math.floor(r() * 3);
-  return Array.from({ length: n }, (_, i) => (i === n - 1 ? d : Math.round(d * (0.45 + (0.5 * i) / (n - 1) + r() * 0.06))));
 }
 
 export function pazarRafa(k: Kayit, id: string, tohum: number, bugun: string): PazarEsya {

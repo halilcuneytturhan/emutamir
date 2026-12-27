@@ -7,6 +7,7 @@ import { Magaza } from './magaza';
 import { cihazDili, dilSec } from './metin/metin';
 import { Oyun } from './oyun';
 import { Reklam } from './reklam';
+import { Ses } from './ses/ses';
 import { kayitOku, type Kayit } from './sim/kayit';
 
 const ANAHTAR = 'emutamir.kayit';
@@ -33,9 +34,12 @@ async function baslat(): Promise<void> {
   const kayit = await Preferences.get({ key: ANAHTAR }).then((x) => x.value).catch(() => null);
   const k = kayitOku(kayit, ESYALAR);
   dilSec(k.dil ?? cihazDili());
+  const ses = new Ses(k.ayar), kazi = splash.querySelector('.sil')?.getAnimations()[0];
   await bekle(0);
+  // Sahne kurulurken ana iş parçacığı dolar; vuruşlar ondan önce sıraya girmeli. Ses izni yoksa beklemez.
+  if (!hizli && !matchMedia('(prefers-reduced-motion: reduce)').matches) await Promise.race([ses.splash(() => Number(kazi?.currentTime ?? performance.now() - bas) / 1000), bekle(300)]);
   const bildirim = new Bildirim(k);
-  const oyun = new Oyun(document.getElementById('sahne') as HTMLCanvasElement, document.getElementById('arayuz')!, k, (x) => { void kaydet(x); bildirim.tazele(); });
+  const oyun = new Oyun(document.getElementById('sahne') as HTMLCanvasElement, document.getElementById('arayuz')!, ses, k, (x) => { void kaydet(x); bildirim.tazele(); });
   oyun.haberAyarla = (v) => bildirim.ayarla(v).then((r) => { void kaydet(k); return r; });
   const reklam = new Reklam({ usta: () => k.usta, dur: (v) => oyun.reklamAcik(v) });
   let acildi = false;
