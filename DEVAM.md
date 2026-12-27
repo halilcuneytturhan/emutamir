@@ -17,7 +17,7 @@ Son güncelleme: 27 Aralık 2026. Oyunun kuralları ve kodun düzeni `CLAUDE.md`
 - Eldeki alet eşyanın içinden geçmez; değen alet hep eşyanın önünde çizilir. Yalnız cezvede gözle bakıldı.
 - Yansıma odasının zemini düz renk değil; parlayan eşyanın altı artık mat durmuyor. Cezve, gaz lambası ve çalar saate bakıldı.
 - Siyah pas hatası düzeltildi: özel kiri olmayan eşyalarda pas simsiyah çiziliyordu (boş `Vector4`). TestFlight 101'de var, 102'de yok.
-- Mağaza görselleri baştan tasarlandı (8 kare, iki dil, iki boy). 1.0 reklamsız çıkacağı için mağaza metinleri, gizlilik sayfası ve Usta Kart maddeleri reklamsıza uyarlandı.
+- Mağaza görselleri baştan tasarlandı (10 kare, iki dil, iki boy; 104'ün hâliyle yeniden çekildi: Bit Pazarı, kabuk kırma ve fiyat söyleme eklendi, raf karesi çıktı). 1.0 reklamsız çıkacağı için mağaza metinleri, gizlilik sayfası ve Usta Kart maddeleri reklamsıza uyarlandı.
 - Sağ altta alet yuvası: aleti bırakınca tek parmak eşyayı çevirir, geri alınca iş sürer (kullanıcı iPhone'da eşyayı çeviremediğini bildirdi). 102 sürümüne girmeli.
 - Çeşit: iki yeni iş. Etiket sökme 11 eşyada, tokmakla göçük düzeltme 9 eşyada (sandığın 12 eşyasından 7'sinde). İş listesi değişen eşyanın eski sürümden yarım kaydı baştan başlar.
 - Bit Pazarı modu (26 Aralık 2026): 50 tür, 170 biçim. Kullanıcı isteğiyle `main`'e alındı; `main`'den alınacak ilk derlemeye girer. 14 eşya botla baştan sona bitirildi, 170 biçimin hepsine katalogda bakıldı. Mağaza metninde anlatılıyor; pazarın olmadığı 101 ve 102 bu yüzden mağazaya gönderilmesin.
@@ -32,12 +32,11 @@ Kullanıcıda:
    - Codemagic'e uygulama eklendi; `com.emutamir.app` profili (`emutamir_appstore`, 15 Aralık 2027'ye kadar) oluşturuldu ve sertifikayla eşleşti. İlk derleme (1.0, 101; `35b4f78`, reklamsız) 25 Aralık 2026'da TestFlight'a yüklendi ve işlendi; iç test grubu `emugroup`.
 2. 104'ü iPhone'da denemek. İletişim bilgileri girildi, inceleme notu 104'e göre kaydedildi (27 Aralık 2026).
 
-App Store Connect'te yapılanlar (27 Aralık 2026): 32 mağaza görseli yüklendi, TR/EN açıklamalar reklamsız ve pazarlı hâliyle kaydedildi, gizlilik yanıtları yayınlandı. Üç aboneliğin açıklaması, inceleme görseli (`node arac/abonelik_cek.mjs`) ve notu reklamsıza çevrildi.
+App Store Connect'te yapılanlar (27 Aralık 2026): 40 mağaza görseli yüklendi (104'ün hâli, her dil ve boyda 10; Media Manager yükleme sırasında bir iki dakika donar, sekmeyi kapatma), TR/EN açıklamalar reklamsız ve pazarlı hâliyle kaydedildi, gizlilik yanıtları yayınlandı. Üç aboneliğin açıklaması, inceleme görseli (`node arac/abonelik_cek.mjs`) ve notu reklamsıza çevrildi.
 
 Sonra:
 3. 103 (`c8db93b`; Bit Pazarı, alet yuvası, etiket, göçük, gerçek sesler) 27 Aralık 2026'da TestFlight'a yüklendi, işlendi. 104 (`2bad23a`) aynı gün yüklendi, işlendi, `emugroup`'a düştü ve App Store sürümüne (1.0) 103'ün yerine bağlandı. TR/EN açıklama, tanıtım metni ve inceleme notu `magaza/metinler.md` ile aynı. iPhone'da denenmedi.
 4. Üç abonelik sürümle birlikte "Add for Review" ile ekleniyor; bu düğmeye ve gönderime yalnız kullanıcı denemeden sonra "gönder" deyince basılır.
-5. Mağaza görsellerinde Bit Pazarı ve alet yuvası yok; görseller 26 Aralık'tan önce çekildi.
 
 ## Denenmedi
 - Yeni kazıma, bez ve splash sesleri kulakla dinlenmedi; yalnız ölçüldü. Kullanıcı beğenmezse yeni bez kaydı gerekir (indirmeden önce sor).

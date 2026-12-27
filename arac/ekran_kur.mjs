@@ -17,9 +17,11 @@ const L = [
   ['yikama', 'mavi', ['Köpükle, yıka,', 'kir akıp gitsin'], ['Soap it, rinse it,', 'watch it run clear']],
   ['parlatma', 'altin', ['Bezi gezdir,', 'metal uyansın'], ['Rub it down', 'till it glows']],
   ['dert', 'krem', ['Her eşyanın', 'bir derdi var'], ['Everything broken', 'has a story']],
+  ['pazar', 'mavi', ['Topağın içinde', 'ne var, bilinmez'], ['Nobody knows', 'what’s inside']],
+  ['kabuk', 'ceviz', ['Kabuğu kır,', 'içindekini bul'], ['Crack it open,', 'see what you got']],
+  ['ucret', 'altin', ['Fiyatı sen söyle,', 'pazarlık serbest'], ['Name your price,', 'expect a haggle']],
   ['ev', 'kiremit', ['Tamir ettikçe', 'dükkân dolar'], ['Keep fixing,', 'fill the shop']],
-  ['raf', 'mavi', ['Onardığın eşya', 'rafında durur'], ['What you fix', 'stays on the shelf']],
-  ['hepsi', 'ceviz', ['Onarılacak', '36 eşya var'], ['36 old things', 'to bring back']],
+  ['hepsi', 'mavi', ['Onarılacak', '36 eşya var'], ['36 old things', 'to bring back']],
 ];
 const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--hide-scrollbars', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 const p = await b.newPage();
@@ -51,7 +53,7 @@ const koleksiyon = () => {
 };
 for (const [i, [ad, renk, tr, en]] of L.entries()) {
   const [s1, s2] = dil === 'tr' ? tr : en, c = R[renk];
-  const sahne = ad === 'hepsi' ? koleksiyon() : `<img class="sahne" style="bottom:${ad === 'raf' ? -W * 0.115 : 0}px" src="data:image/png;base64,${fs.readFileSync(`${ham}/${ekran}/${dil}/${ad}.png`).toString('base64')}">`;
+  const sahne = ad === 'hepsi' ? koleksiyon() : `<img class="sahne" src="data:image/png;base64,${fs.readFileSync(`${ham}/${ekran}/${dil}/${ad}.png`).toString('base64')}">`;
   await p.setContent(`<style>
 @font-face{font-family:B;font-weight:800;src:url(${KOK}/fonts/Baloo2-800.ttf)}
 *{box-sizing:border-box;margin:0}
@@ -79,7 +81,7 @@ h1 b{font-weight:800;color:${c[3]}}
     if (en() > W * 0.9) { b *= (W * 0.9) / en(); h.style.fontSize = `${b}px`; }
     return { yazi: +(b / W).toFixed(3), en: +(en() / W).toFixed(2), font: document.fonts.check('800 40px B') };
   }, W);
-  await p.screenshot({ path: `${cikti}/${ekran}/${dil}/${i + 1}_${ad}.jpg`, type: 'jpeg', quality: 93 });
+  await p.screenshot({ path: `${cikti}/${ekran}/${dil}/${String(i + 1).padStart(2, '0')}_${ad}.jpg`, type: 'jpeg', quality: 93 });
   console.log(ekran, dil, ad, JSON.stringify(t));
 }
 await b.close();
