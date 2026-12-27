@@ -28,7 +28,7 @@ Son durum, kalanlar ve sıradaki adım: `DEVAM.md`.
 - [x] 7. iOS projesi, ikon seti, TestFlight akışı, gizlilik sayfası, mağaza metinleri
 - [x] 8. Baştan sona oynayarak test, ekran görüntüleri (`magaza/ekran/6.9` 1320×2868, `magaza/ekran/6.3` 1206×2622; `arac/ekran_cek.mjs` + `ekran_kur.mjs` üretir: üstte başlığı taşıyan dükkân tentesi, altta oyun). 36 eşya tarayıcıda botla bitirildi; iPhone denemesi bekliyor
 - [x] 9. Paneller (24 Aralık 2026): App Store Connect kaydı (metinler, görseller, yaş 4+, ücretsiz, 145 ülke; AB, Çin, Güney Kore ve Vietnam kapalı), "Usta Kart" grubu ve üç abonelik, AdMob uygulaması, iki reklam birimi ve GDPR mesajı, RevenueCat projesi (`usta` hakkı, `default` teklif)
-- [ ] 10. Kalan: App Privacy yanıtlarını yayınla, inceleme iletişim bilgileri, Codemagic'te `iOS TestFlight` çalıştır (`codemagic.yaml`), iPhone'da reklam ve satın alma denemesi, abonelikleri sürüme ekle, incelemeye gönder
+- [ ] 10. 1.0 (104) üç abonelikle 27 Aralık 2026'da incelemeye gönderildi. Kalan: Apple'ın cevabı, iPhone'da satın alma denemesi, AdMob askısı kalkınca reklam
 
 ### Kodun düzeni
 - `src/sim`: yüzey atlası (`yuzey`), fırçalı işler (`kir`), vida ve parça (`elisi`), kayıt, erişim kuralları (`erisim`: günlük hak, koli takvimi, teklif zamanı).

@@ -36,7 +36,7 @@ App Store Connect'te yapılanlar (27 Aralık 2026): 40 mağaza görseli yüklend
 
 Sonra:
 3. 103 (`c8db93b`; Bit Pazarı, alet yuvası, etiket, göçük, gerçek sesler) 27 Aralık 2026'da TestFlight'a yüklendi, işlendi. 104 (`2bad23a`) aynı gün yüklendi, işlendi, `emugroup`'a düştü ve App Store sürümüne (1.0) 103'ün yerine bağlandı. TR/EN açıklama, tanıtım metni ve inceleme notu `magaza/metinler.md` ile aynı. iPhone'da denenmedi.
-4. Üç abonelik sürümle birlikte "Add for Review" ile ekleniyor; bu düğmeye ve gönderime yalnız kullanıcı denemeden sonra "gönder" deyince basılır.
+4. **1.0 (104) 27 Aralık 2026, 15.03'te kullanıcının onayıyla incelemeye gönderildi**, üç abonelik ve "Usta Kart" grubuyla birlikte (5 öğe, durum: Waiting for Review). Onaylanınca kendiliğinden yayına girer. İnceleme sürerken sürüme dokunma. Sonraki sürümde grup ve her abonelik ayrı ayrı kendi sayfasından taslağa eklenir.
 
 ## Denenmedi
 - Yeni kazıma, bez ve splash sesleri kulakla dinlenmedi; yalnız ölçüldü. Kullanıcı beğenmezse yeni bez kaydı gerekir (indirmeden önce sor).
@@ -48,4 +48,4 @@ Sonra:
 - Günün işi tarayıcıda lamba ile baştan sona (adımlar kodla geçilerek) denendi; saat, daktilo, tramvay ve telefon tek adımda görüldü. Reklamla erken bölüm deneme reklamıyla baştan sona denendi. Kalan bölümlerin görüntüsüne ve İngilizce ekranına bakılmadı.
 
 ## Sıradaki adım
-Kullanıcı 104'ü iPhone'da denesin. "Gönder" derse abonelikleri sürüme ekle ve incelemeye yolla.
+Apple'ın cevabını bekle (App Store Connect → App Review; en çok 48 saat diyor). Ret gelirse gerekçeyi oku, düzelt, yeni derlemeyle yeniden gönder (yine kullanıcı onayıyla). Bu arada kullanıcı 104'ü TestFlight'tan iPhone'da denesin, özellikle satın almayı.
